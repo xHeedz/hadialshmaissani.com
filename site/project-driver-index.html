@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver Aggressiveness Index | Hadi Al Shmaissani</title>
+<meta name="description" content="Driver Aggressiveness Index. Scoring how aggressively a driver behaves, for autonomous vehicles.">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="canonical" href="https://hadialshmaissani.com/project-driver-index.html">
+<meta property="og:title" content="Driver Aggressiveness Index | Hadi Al Shmaissani">
+<meta property="og:description" content="Driver Aggressiveness Index. Scoring how aggressively a driver behaves, for autonomous vehicles.">
+<meta property="og:url" content="https://hadialshmaissani.com/project-driver-index.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hadi Al Shmaissani">
+<meta property="og:image" content="https://hadialshmaissani.com/assets/img/og/driver-index.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Driver Aggressiveness Index">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Driver Aggressiveness Index | Hadi Al Shmaissani">
+<meta name="twitter:description" content="Driver Aggressiveness Index. Scoring how aggressively a driver behaves, for autonomous vehicles.">
+<meta name="twitter:image" content="https://hadialshmaissani.com/assets/img/og/driver-index.jpg">
+<meta name="author" content="Hadi Al Shmaissani">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
+</head>
+<body data-page="project" id="top" style="--accent:#ce2d2d;--accent-l:#ce2d2d;--accent-d:#ff6b6b">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-static" data-nav>
+  <div class="nav-in wrap">
+    <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+    <nav class="nav-links" aria-label="Main"><a href="projects.html" class="on" aria-current="page">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="nav-tools"><button class="theme-btn" type="button" data-theme-btn aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button></div>
+  </div>
+</header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav class="wrap" aria-label="Mobile"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+</div>
+<main id="main">
+<nav class="local" aria-label="Driver Aggressiveness Index">
+  <div class="local-in wrap">
+    <a class="local-title" href="#top">Driver Aggressiveness Index</a>
+    <div class="local-links"><a href="#overview">Overview</a><a href="#depth">In depth</a><a href="#shots">Gallery</a><a href="#try">Try it</a><a href="#specs">Specs</a><a class="btn solid sm" href="https://github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <span class="local-progress" data-progress aria-hidden="true"></span>
+</nav>
+<article class="project">
+  <header class="p-hero" data-tone="dark" style="--tile:#000000">
+    <div class="p-hero-copy wrap">
+      <p class="p-result">Research<span>VIPP research group, AUB, with Prof. Naseem Daher</span></p>
+      <h1 class="p-title">Driver Aggressiveness Index</h1>
+      <p class="p-tag">How aggressive is the driver in the next lane?</p>
+    </div>
+    <div class="p-hero-media" data-rise><div class="scene" data-scene="road" data-mode="view"><img class="render" src="assets/img/render/driver-index.webp" alt="" width="1200" height="900" loading="eager" decoding="async"><canvas aria-hidden="true"></canvas></div></div>
+  </header>
+
+  <section class="p-overview wrap" id="overview">
+    <p class="statement" data-words>An autonomous car that assumes everyone follows the rules will not survive Beirut traffic. This index scores a driver from four kinematic signals, labels simulated traffic in SUMO and rewards reinforcement learning agents. Next step: a paper aimed at IEEE ITSC or the IEEE Transactions on Intelligent Transportation Systems.</p>
+    <ul class="highlights"><li>Closed form index from speed, acceleration, proximity and lateral drift, with categories at 35 and 70.</li><li>Every vehicle scored twice: once from ground truth, once from noisy sensors only, so agreement means something.</li><li>Trained on UAH DriveSet, replayed real NGSIM US 101 traffic in SUMO, with DQN and PPO agents.</li></ul>
+  </section>
+
+  <section class="p-depth wrap" id="depth">
+    <h2 class="sec-title">In depth</h2>
+    
+    <div class="depth"><div class="depth-row"><h3>The problem</h3><div class="depth-body"><p>Autonomous driving stacks assume the drivers around them are rational and follow the rules. Beirut traffic does not work that way, so a car needs a way to recognise an aggressive driver and plan around them.</p></div></div><div class="depth-row"><h3>The index</h3><div class="depth-body"><p>A closed form score from four kinematic signals: AI = min(100, 100 × (0.5 s² + 0.2 a + 0.8 p² + 0.4 d)). Speed s is normalised over 150 km/h, absolute acceleration a over 5 m/s², proximity p is one minus the gap over 50 m when a lead car is within 50 m, and lateral drift d is normalised over 1.5 m. Below 35 is conservative, 35 to 70 is normal, 70 and above is aggressive.</p></div></div><div class="depth-row"><h3>Validation</h3><div class="depth-body"><ul><li>Every vehicle is scored twice by two assessors that never share data: one reads the simulation’s ground truth, the other sees only the noisy observation vector an agent would get.</li><li>Nine sensor noise models test how the score holds up when the sensors lie.</li><li>Agreement between the two assessors is what makes the score trustworthy.</li></ul></div></div><div class="depth-row"><h3>Data and simulation</h3><div class="depth-body"><ul><li>Trained on UAH DriveSet.</li><li>Real NGSIM US 101 freeway traffic replayed inside SUMO through TraCI.</li><li>Each car is drawn as a body ellipse plus an influence zone ellipse, sized and coloured by its score.</li></ul></div></div><div class="depth-row"><h3>Agents</h3><div class="depth-body"><ul><li>DQN and PPO ablations in highway env and SUMO, with the index as the reward signal.</li><li>A dynamic weight agent in PyTorch that predicts simplex constrained weights, with a gating network for regime changes.</li><li>The exploration bonus β and the social latency weight λ were reformulated, with a separate addendum on how the hyperparameters were chosen.</li></ul></div></div><div class="depth-row"><h3>Deliverables</h3><div class="depth-body"><p>A 27 page final report, a 22 slide presentation with a 15 minute script, and the hyperparameter methodology addendum, all for VIPP 201A in spring 2026. The work continues as VIPP 301A.</p></div></div><div class="depth-row"><h3>What is next</h3><div class="depth-body"><ul><li>A paper aimed at IEEE ITSC or the IEEE Transactions on Intelligent Transportation Systems.</li><li>A labelled dataset of aggressive drivers as ground truth, plus validation on highD and exiD.</li><li>Non Gaussian noise, CARLA co simulation and multi agent social latency reinforcement learning.</li></ul></div></div></div>
+  </section>
+
+  <section class="p-stats wrap"><dl class="figures"><div><dt>kinematic signals</dt><dd data-count>4</dd></div><div><dt>sensor noise models</dt><dd data-count>9</dd></div><div><dt>page spring report</dt><dd data-count>27</dd></div></dl></section>
+
+  <section class="p-shots" id="shots" aria-label="Gallery">
+    <div class="shots" data-shots><figure class="shot"><div class="shot-img"><img src="assets/img/work/driver-index.jpg" alt="Driver Aggressiveness Index, from the project" loading="lazy" decoding="async"></div><figcaption>Driver Aggressiveness Index, from the project</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/driver-index-3.jpg" alt="Index of real NGSIM drivers, scored against the traffic around them" loading="lazy" decoding="async"></div><figcaption>Index of real NGSIM drivers, scored against the traffic around them</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/driver-index-2.jpg" alt="Training check for the dynamic weight agent" loading="lazy" decoding="async"></div><figcaption>Training check for the dynamic weight agent</figcaption></figure></div>
+    <div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>
+  </section>
+
+  <section class="p-try" id="try" data-tone="dark" style="--tile:#000000">
+    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2><p class="p-try-sub">The index, with its real weights</p></div>
+    <div class="wrap"><div class="demo-card"><div class="demo-bar"><h3>The index, with its real weights</h3><p>AI = 100 · (0.5 speed² + 0.2 accel + 0.8 proximity² + 0.4 drift)</p></div><div class="demo" data-demo="index"><noscript><p class="demo-noscript">This demo needs JavaScript.</p></noscript></div></div></div>
+  </section>
+
+  
+
+  <section class="block wrap" id="specs">
+    <h2 class="block-title">Specs</h2>
+    <div class="block-body"><dl class="specs"><div><dt>Year</dt><dd>2026 to now</dd></div><div><dt>Role</dt><dd>Author</dd></div><div><dt>Context</dt><dd>VIPP research group, AUB, with Prof. Naseem Daher</dd></div><div><dt>Outcome</dt><dd>Research</dd></div><div><dt>Built with</dt><dd><span class="pills"><span>Python</span><span>PyTorch</span><span>SUMO</span><span>TraCI</span><span>highway env</span><span>DQN</span><span>PPO</span></span></dd></div><div><dt>Links</dt><dd><a href="https://github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher" target="_blank" rel="noopener">GitHub</a><br><a href="https://github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher/blob/main/docs/reports/final_report_spring2026.pdf" target="_blank" rel="noopener">Spring report</a></dd></div></dl></div>
+  </section>
+
+  <nav class="p-next" aria-label="Next project">
+    <a class="tile tile-next" href="project-automl.html" data-tone="light" style="--tile:#ecebff">
+      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">Unknown Dataset Solver</span><span class="tile-tag">Any table in. A tuned model out. Under 60 seconds.</span></div>
+      <div class="tile-media"><img class="render" src="assets/img/render/automl.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
+    </a>
+  </nav>
+</article></main>
+<section class="cta" data-tone="dark">
+  <div class="cta-in wrap">
+    <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
+    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+  </div>
+</section>
+<footer class="foot">
+  <div class="foot-in wrap">
+    <div class="foot-brand">
+      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+      <p>Electrical and Computer Engineering, American University of Beirut.</p>
+    </div>
+    <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+  </div>
+  <div class="foot-bottom wrap">
+    <p>&copy; 2026 Hadi Al Shmaissani. Hosted on <a href="project-homelab.html">my own server</a>.</p>
+    <a class="foot-top" href="#top">Back to top</a>
+  </div>
+</footer>
+<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
+<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
+<script src="assets/js/site.js?v=64640992" defer></script>
+<script src="assets/js/demos.js?v=64640992" defer></script>
+<script type="module" src="assets/js/scenes.js?v=64640992"></script>
+</body>
+</html>

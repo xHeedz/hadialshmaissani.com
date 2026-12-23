@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ByteMed | Hadi Al Shmaissani</title>
+<meta name="description" content="ByteMed. From a patient’s own words to a structured intake for the triage nurse.">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="canonical" href="https://hadialshmaissani.com/project-bytemed.html">
+<meta property="og:title" content="ByteMed | Hadi Al Shmaissani">
+<meta property="og:description" content="ByteMed. From a patient’s own words to a structured intake for the triage nurse.">
+<meta property="og:url" content="https://hadialshmaissani.com/project-bytemed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hadi Al Shmaissani">
+<meta property="og:image" content="https://hadialshmaissani.com/assets/img/og/bytemed.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ByteMed">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ByteMed | Hadi Al Shmaissani">
+<meta name="twitter:description" content="ByteMed. From a patient’s own words to a structured intake for the triage nurse.">
+<meta name="twitter:image" content="https://hadialshmaissani.com/assets/img/og/bytemed.jpg">
+<meta name="author" content="Hadi Al Shmaissani">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
+</head>
+<body data-page="project" id="top" style="--accent:#a61e4d;--accent-l:#a61e4d;--accent-d:#ff5c8a">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-static" data-nav>
+  <div class="nav-in wrap">
+    <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+    <nav class="nav-links" aria-label="Main"><a href="projects.html" class="on" aria-current="page">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="nav-tools"><button class="theme-btn" type="button" data-theme-btn aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button></div>
+  </div>
+</header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav class="wrap" aria-label="Mobile"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+</div>
+<main id="main">
+<nav class="local" aria-label="ByteMed">
+  <div class="local-in wrap">
+    <a class="local-title" href="#top">ByteMed</a>
+    <div class="local-links"><a href="#overview">Overview</a><a href="#depth">In depth</a><a href="#shots">Gallery</a><a href="#specs">Specs</a><a class="btn solid sm" href="https://github.com/xHeedz/harvard-hackathon-bytemed" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <span class="local-progress" data-progress aria-hidden="true"></span>
+</nav>
+<article class="project">
+  <header class="p-hero" data-tone="dark" style="--tile:#7a0c2e">
+    <div class="p-hero-copy wrap">
+      <p class="p-result">Hackathon<span>Harvard HSIL Hackathon, 7th edition, Beirut</span></p>
+      <h1 class="p-title">ByteMed</h1>
+      <p class="p-tag">From a patient’s words to a clinician’s chart.</p>
+    </div>
+    <div class="p-hero-media" data-rise><img class="cover-img" src="assets/img/work/bytemed-cover.jpg" alt="" loading="eager" decoding="async"></div>
+  </header>
+
+  <section class="p-overview wrap" id="overview">
+    <p class="statement" data-words>A patient describes symptoms in plain language. ByteMed turns it into a structured, validated intake record, hands it to the triage nurse through a QR code with a summary and suggested labs, then reads the lab results against the original symptoms.</p>
+    <ul class="highlights"><li>Gemini function calling bound to a Pydantic schema, so the intake comes back as typed JSON.</li><li>Three Streamlit apps, patient chat, nurse dashboard and results portal, sharing one session.</li><li>Uploaded lab reports read by Gemini, with abnormal values flagged for specialist routing.</li></ul>
+  </section>
+
+  <section class="p-depth wrap" id="depth">
+    <h2 class="sec-title">In depth</h2>
+    <figure class="dg-fig" data-dg><div class="dg-scroll"><svg class="dg" viewBox="0 0 992 270" role="img" aria-label="ByteMed flow: patient chat, Gemini intake, nurse view, results portal, routing"><defs><marker id="dg-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" class="dg-head"/></marker></defs><g class="dg-node " style="--n:0"><rect x="16" y="60" width="168" height="112" rx="16"/><text class="dg-t" x="100" y="94" text-anchor="middle">Patient chat</text><text class="dg-s" x="100" y="118" text-anchor="middle">Symptoms in</text><text class="dg-s" x="100" y="138" text-anchor="middle">plain language</text></g><g class="dg-node " style="--n:1"><rect x="212" y="60" width="168" height="112" rx="16"/><text class="dg-t" x="296" y="94" text-anchor="middle">Gemini intake</text><text class="dg-s" x="296" y="118" text-anchor="middle">Function calling into</text><text class="dg-s" x="296" y="138" text-anchor="middle">a PatientContext</text></g><g class="dg-node " style="--n:2"><rect x="408" y="60" width="168" height="112" rx="16"/><text class="dg-t" x="492" y="94" text-anchor="middle">Nurse view</text><text class="dg-s" x="492" y="118" text-anchor="middle">Typed record, labs</text><text class="dg-s" x="492" y="138" text-anchor="middle">suggested, via QR</text></g><g class="dg-node " style="--n:3"><rect x="604" y="60" width="168" height="112" rx="16"/><text class="dg-t" x="688" y="94" text-anchor="middle">Results portal</text><text class="dg-s" x="688" y="118" text-anchor="middle">Labs read against</text><text class="dg-s" x="688" y="138" text-anchor="middle">the symptoms</text></g><g class="dg-node dg-end" style="--n:4"><rect x="800" y="60" width="168" height="112" rx="16"/><text class="dg-t" x="884" y="94" text-anchor="middle">Routing</text><text class="dg-s" x="884" y="118" text-anchor="middle">Abnormal values</text><text class="dg-s" x="884" y="138" text-anchor="middle">sent onward</text></g><path class="dg-w " d="M187 116 H207" pathLength="1" style="--w:0" marker-end="url(#dg-a)"/><path class="dg-w " d="M383 116 H403" pathLength="1" style="--w:1" marker-end="url(#dg-a)"/><path class="dg-w " d="M579 116 H599" pathLength="1" style="--w:2" marker-end="url(#dg-a)"/><path class="dg-w " d="M775 116 H795" pathLength="1" style="--w:3" marker-end="url(#dg-a)"/><path class="dg-band" d="M28 198 V212 H760 V198"/><text class="dg-l " x="394" y="242" text-anchor="middle">Three Streamlit apps share one session handshake</text><text class="dg-l " x="884" y="242" text-anchor="middle">n8n webhook</text></svg></div><figcaption>How a case moves through ByteMed</figcaption></figure>
+    <div class="depth"><div class="depth-row"><h3>The problem</h3><div class="depth-body"><p>Triage starts with a patient describing how they feel in their own words. ByteMed turns that into a record a nurse can act on.</p></div></div><div class="depth-row"><h3>How it works</h3><div class="depth-body"><ul><li>The patient chats in plain language in a Streamlit app.</li><li>Gemini’s native function calling is bound to a Pydantic PatientContext schema, so the intake comes back as typed, validated JSON.</li><li>The nurse opens the record from a QR code and sees a clinical summary and suggested labs.</li><li>Uploaded lab reports are read by Gemini against the original symptoms, and abnormal values are flagged for specialist routing.</li><li>Three Streamlit apps (patient chat, nurse dashboard, results portal) share state through a session keyed handshake, with an n8n webhook downstream.</li></ul></div></div><div class="depth-row"><h3>My part</h3><div class="depth-body"><p>The FastAPI backend and the Gemini pipeline that turns a conversation into a record.</p></div></div><div class="depth-row"><h3>Event and team</h3><div class="depth-body"><p>Harvard HSIL Hackathon, 7th edition, Beirut hub, 17 to 18 April 2026, on building high value health systems with AI. Team Byte: Marita Gereige, William Chalhoub, Charlie Haddad, Celena Saadeh and me.</p></div></div><div class="depth-row"><h3>Writing</h3><div class="depth-body"><p>I wrote about it on LinkedIn in “The Magic Isn’t the Model, It’s the Handshake”.</p></div></div></div>
+  </section>
+
+  <section class="p-stats wrap"><dl class="figures"><div><dt>connected apps</dt><dd data-count>4</dd></div><div><dt>person team</dt><dd data-count>5</dd></div></dl></section>
+
+  <section class="p-shots" id="shots" aria-label="Gallery">
+    <div class="shots" data-shots><figure class="shot"><div class="shot-img"><img src="assets/img/work/bytemed.jpg" alt="Patient chat to lab results, the full flow" loading="lazy" decoding="async"></div><figcaption>Patient chat to lab results, the full flow</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/bytemed-2.jpg" alt="Patient intake chat and QR handoff" loading="lazy" decoding="async"></div><figcaption>Patient intake chat and QR handoff</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/bytemed-3.jpg" alt="Intake and nurse views" loading="lazy" decoding="async"></div><figcaption>Intake and nurse views</figcaption></figure></div>
+    <div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>
+  </section>
+
+  
+
+  
+
+  <section class="block wrap" id="specs">
+    <h2 class="block-title">Specs</h2>
+    <div class="block-body"><dl class="specs"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Role</dt><dd>FastAPI backend, Gemini pipeline</dd></div><div><dt>Team</dt><dd>Team Byte, five people</dd></div><div><dt>Context</dt><dd>Harvard HSIL Hackathon, 7th edition, Beirut</dd></div><div><dt>Outcome</dt><dd>Hackathon</dd></div><div><dt>Built with</dt><dd><span class="pills"><span>FastAPI</span><span>Pydantic</span><span>Gemini 2.5 Flash</span><span>Streamlit</span><span>n8n</span></span></dd></div><div><dt>Links</dt><dd><a href="https://github.com/xHeedz/harvard-hackathon-bytemed" target="_blank" rel="noopener">GitHub</a><br><a href="certs/harvard-team-byte.pdf" target="_blank" rel="noopener">Certificate</a></dd></div></dl></div>
+  </section>
+
+  <nav class="p-next" aria-label="Next project">
+    <a class="tile tile-next" href="project-arm-riscv-report.html" data-tone="dark" style="--tile:#0e1828">
+      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">ARM or RISC-V for IoT</span><span class="tile-tag">Which chip should IoT in Lebanon run on?</span></div>
+      <div class="tile-media"><img class="render" src="assets/img/render/arm-riscv.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
+    </a>
+  </nav>
+</article></main>
+<section class="cta" data-tone="dark">
+  <div class="cta-in wrap">
+    <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
+    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+  </div>
+</section>
+<footer class="foot">
+  <div class="foot-in wrap">
+    <div class="foot-brand">
+      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+      <p>Electrical and Computer Engineering, American University of Beirut.</p>
+    </div>
+    <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+  </div>
+  <div class="foot-bottom wrap">
+    <p>&copy; 2026 Hadi Al Shmaissani. Hosted on <a href="project-homelab.html">my own server</a>.</p>
+    <a class="foot-top" href="#top">Back to top</a>
+  </div>
+</footer>
+<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
+<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
+<script src="assets/js/site.js?v=64640992" defer></script>
+</body>
+</html>

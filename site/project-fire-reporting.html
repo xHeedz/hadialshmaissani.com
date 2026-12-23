@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp Fire Reporting | Hadi Al Shmaissani</title>
+<meta name="description" content="WhatsApp Fire Reporting. Emergency reports over WhatsApp, scored for severity and routed to help.">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="canonical" href="https://hadialshmaissani.com/project-fire-reporting.html">
+<meta property="og:title" content="WhatsApp Fire Reporting | Hadi Al Shmaissani">
+<meta property="og:description" content="WhatsApp Fire Reporting. Emergency reports over WhatsApp, scored for severity and routed to help.">
+<meta property="og:url" content="https://hadialshmaissani.com/project-fire-reporting.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hadi Al Shmaissani">
+<meta property="og:image" content="https://hadialshmaissani.com/assets/img/og/fire-reporting.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WhatsApp Fire Reporting">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WhatsApp Fire Reporting | Hadi Al Shmaissani">
+<meta name="twitter:description" content="WhatsApp Fire Reporting. Emergency reports over WhatsApp, scored for severity and routed to help.">
+<meta name="twitter:image" content="https://hadialshmaissani.com/assets/img/og/fire-reporting.jpg">
+<meta name="author" content="Hadi Al Shmaissani">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
+</head>
+<body data-page="project" id="top" style="--accent:#c3410d;--accent-l:#c3410d;--accent-d:#ff7a59">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-static" data-nav>
+  <div class="nav-in wrap">
+    <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+    <nav class="nav-links" aria-label="Main"><a href="projects.html" class="on" aria-current="page">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="nav-tools"><button class="theme-btn" type="button" data-theme-btn aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button></div>
+  </div>
+</header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav class="wrap" aria-label="Mobile"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+</div>
+<main id="main">
+<nav class="local" aria-label="WhatsApp Fire Reporting">
+  <div class="local-in wrap">
+    <a class="local-title" href="#top">WhatsApp Fire Reporting</a>
+    <div class="local-links"><a href="#overview">Overview</a><a href="#depth">In depth</a><a href="#shots">Gallery</a><a href="#try">Try it</a><a href="#specs">Specs</a><a class="btn solid sm" href="https://github.com/xHeedz/HackathonAI4Purpose-2026" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <span class="local-progress" data-progress aria-hidden="true"></span>
+</nav>
+<article class="project">
+  <header class="p-hero" data-tone="dark" style="--tile:#160806">
+    <div class="p-hero-copy wrap">
+      <p class="p-result">1st place<span>AI4Purpose hackathon, EU funded MEDAIGENCY</span></p>
+      <h1 class="p-title">WhatsApp Fire Reporting</h1>
+      <p class="p-tag">Report a fire with one WhatsApp message.</p>
+    </div>
+    <div class="p-hero-media" data-rise><img class="render" src="assets/img/render/fire-reporting.webp" alt="" width="1200" height="900" loading="eager" decoding="async"></div>
+  </header>
+
+  <section class="p-overview wrap" id="overview">
+    <p class="statement" data-words>A witness messages a WhatsApp number. The system works out what happened, scores how serious it is and routes it to the nearest hospital or fire station. First place in the Student Track with team Hackabytes, and still in development under MEDAIGENCY.</p>
+    <ul class="highlights"><li>Built the multi step WhatsApp flow on n8n, with sessions per sender that survive late replies.</li><li>Severity from 0 to 100, weighted by urgency, danger, people affected and reporter role.</li><li>After the win: moved the bot to the Meta WhatsApp Cloud API on a VPS and added a public health intake flow.</li></ul>
+  </section>
+
+  <section class="p-depth wrap" id="depth">
+    <h2 class="sec-title">In depth</h2>
+    
+    <div class="depth"><div class="depth-row"><h3>The idea</h3><div class="depth-body"><p>Report an emergency through an app people already use, with one message.</p></div></div><div class="depth-row"><h3>How it works</h3><div class="depth-body"><ul><li>A witness messages the number and a multi turn conversation on n8n collects what happened and where.</li><li>Each sender has a session stored in files with atomic writes, so a reply minutes late or a dropped thread does not lose the report.</li><li>A geocoding webhook on Nominatim turns the place into coordinates for the rest of the pipeline.</li><li>Java code scores severity from 0 to 100 using urgency, danger, people affected and reporter role, classifies keywords and ranks hotspots.</li><li>A FastAPI dispatch coordinator ranks stations by distance and equipment for the dashboard.</li></ul></div></div><div class="depth-row"><h3>My part</h3><div class="depth-body"><p>The conversation flow, the n8n workflows and the session store, plus the geocoding webhook that a teammate’s workflow consumed.</p></div></div><div class="depth-row"><h3>After the hackathon</h3><div class="depth-body"><ul><li>The project continues under the EU funded MEDAIGENCY programme (Interreg NEXT MED), where I own the WhatsApp side.</li><li>Moved the bot from the Twilio sandbox to the Meta WhatsApp Cloud API, and from a local ngrok tunnel to a VPS.</li><li>Added a public health intake flow next to fire reporting, and a batched report endpoint for dispatch.</li><li>AUB point of contact, with Imad H. Elhajj and Daniel Asmar, on three tracker items: post disaster damage assessment, a disaster fleet tracker and fire incident triage. Wrote the responses to the Ethics Advisory Board recommendations.</li></ul></div></div><div class="depth-row"><h3>Team</h3><div class="depth-body"><p>Hackabytes: William, Rayen Tabet, Celena, Moe and me.</p></div></div><div class="depth-row"><h3>Result</h3><div class="depth-body"><p>First place in the Student Track of the AI4Purpose hackathon, 30 January to 1 February 2026, after a 48 hour build.</p></div></div></div>
+  </section>
+
+  <section class="p-stats wrap"><dl class="figures"><div><dt>place, Student Track</dt><dd data-count>1st</dd></div><div><dt>severity score</dt><dd data-count>0 to 100</dd></div><div><dt>build</dt><dd data-count>48 h</dd></div></dl></section>
+
+  <section class="p-shots" id="shots" aria-label="Gallery">
+    <div class="shots" data-shots><figure class="shot"><figure class="screen"><div class="screen-glass"><video data-loop muted playsinline loop preload="none" poster="assets/video/fire.jpg" aria-label="Dispatch dashboard, recorded from the demo"><source src="assets/video/fire.mp4" type="video/mp4"></video></div><div class="screen-base" aria-hidden="true"></div></figure><figcaption>Dispatch dashboard, recorded from the demo</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/fire-reporting.jpg" alt="WhatsApp Fire Reporting, from the project" loading="lazy" decoding="async"></div><figcaption>WhatsApp Fire Reporting, from the project</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/fire-reporting-2.jpg" alt="The n8n workflow behind the bot" loading="lazy" decoding="async"></div><figcaption>The n8n workflow behind the bot</figcaption></figure></div>
+    <div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>
+  </section>
+
+  <section class="p-try" id="try" data-tone="dark" style="--tile:#160806">
+    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2><p class="p-try-sub">The severity model</p></div>
+    <div class="wrap"><div class="demo-card"><div class="demo-bar"><h3>The severity model</h3><p>Same weights as SeverityCalculator.java.</p></div><div class="demo" data-demo="severity"><noscript><p class="demo-noscript">This demo needs JavaScript.</p></noscript></div></div></div>
+  </section>
+
+  
+
+  <section class="block wrap" id="specs">
+    <h2 class="block-title">Specs</h2>
+    <div class="block-body"><dl class="specs"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Role</dt><dd>Conversation flow, n8n, sessions</dd></div><div><dt>Team</dt><dd>Hackabytes, five people</dd></div><div><dt>Context</dt><dd>AI4Purpose hackathon, EU funded MEDAIGENCY</dd></div><div><dt>Outcome</dt><dd>1st place</dd></div><div><dt>Built with</dt><dd><span class="pills"><span>n8n</span><span>Twilio</span><span>Meta WhatsApp Cloud API</span><span>Java</span><span>Python</span><span>FastAPI</span><span>Docker</span><span>Gemini</span></span></dd></div><div><dt>Links</dt><dd><a href="https://github.com/xHeedz/HackathonAI4Purpose-2026" target="_blank" rel="noopener">GitHub</a><br><a href="https://github.com/rayentabet/emergency-dispatch" target="_blank" rel="noopener">Dispatch pipeline</a><br><a href="certs/ai4purpose-first-place.jpg" target="_blank" rel="noopener">Certificate</a></dd></div></dl></div>
+  </section>
+
+  <nav class="p-next" aria-label="Next project">
+    <a class="tile tile-next" href="project-digital-safe.html" data-tone="dark" style="--tile:#121214">
+      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">Digital Safe</span><span class="tile-tag">A keypad safe tested against every key press.</span></div>
+      <div class="tile-media"><img class="render" src="assets/img/render/digital-safe.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
+    </a>
+  </nav>
+</article></main>
+<section class="cta" data-tone="dark">
+  <div class="cta-in wrap">
+    <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
+    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+  </div>
+</section>
+<footer class="foot">
+  <div class="foot-in wrap">
+    <div class="foot-brand">
+      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+      <p>Electrical and Computer Engineering, American University of Beirut.</p>
+    </div>
+    <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+  </div>
+  <div class="foot-bottom wrap">
+    <p>&copy; 2026 Hadi Al Shmaissani. Hosted on <a href="project-homelab.html">my own server</a>.</p>
+    <a class="foot-top" href="#top">Back to top</a>
+  </div>
+</footer>
+<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
+<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
+<script src="assets/js/site.js?v=64640992" defer></script>
+<script src="assets/js/demos.js?v=64640992" defer></script>
+</body>
+</html>

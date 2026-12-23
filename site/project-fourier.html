@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fourier Signal Design | Hadi Al Shmaissani</title>
+<meta name="description" content="Fourier Signal Design. Fourier transforms and convolution from scratch, applied to my own voice.">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="canonical" href="https://hadialshmaissani.com/project-fourier.html">
+<meta property="og:title" content="Fourier Signal Design | Hadi Al Shmaissani">
+<meta property="og:description" content="Fourier Signal Design. Fourier transforms and convolution from scratch, applied to my own voice.">
+<meta property="og:url" content="https://hadialshmaissani.com/project-fourier.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hadi Al Shmaissani">
+<meta property="og:image" content="https://hadialshmaissani.com/assets/img/og/fourier.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fourier Signal Design">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fourier Signal Design | Hadi Al Shmaissani">
+<meta name="twitter:description" content="Fourier Signal Design. Fourier transforms and convolution from scratch, applied to my own voice.">
+<meta name="twitter:image" content="https://hadialshmaissani.com/assets/img/og/fourier.jpg">
+<meta name="author" content="Hadi Al Shmaissani">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
+</head>
+<body data-page="project" id="top" style="--accent:#c2255c;--accent-l:#c2255c;--accent-d:#f783ac">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-static" data-nav>
+  <div class="nav-in wrap">
+    <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+    <nav class="nav-links" aria-label="Main"><a href="projects.html" class="on" aria-current="page">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="nav-tools"><button class="theme-btn" type="button" data-theme-btn aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button></div>
+  </div>
+</header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav class="wrap" aria-label="Mobile"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+</div>
+<main id="main">
+<nav class="local" aria-label="Fourier Signal Design">
+  <div class="local-in wrap">
+    <a class="local-title" href="#top">Fourier Signal Design</a>
+    <div class="local-links"><a href="#overview">Overview</a><a href="#depth">In depth</a><a href="#shots">Gallery</a><a href="#try">Try it</a><a href="#specs">Specs</a><a class="btn solid sm" href="fourier-report.pdf" target="_blank" rel="noopener">Report</a></div>
+  </div>
+  <span class="local-progress" data-progress aria-hidden="true"></span>
+</nav>
+<article class="project">
+  <header class="p-hero" data-tone="light" style="--tile:#fde9ee">
+    <div class="p-hero-copy wrap">
+      <p class="p-result">Course project<span>EECE 340 Signals and Systems</span></p>
+      <h1 class="p-title">Fourier Signal Design</h1>
+      <p class="p-tag">Fourier from scratch, tested on my own voice.</p>
+    </div>
+    <div class="p-hero-media" data-rise><img class="render" src="assets/img/render/fourier.webp" alt="" width="1200" height="900" loading="eager" decoding="async"></div>
+  </header>
+
+  <section class="p-overview wrap" id="overview">
+    <p class="statement" data-words>Every transform and convolution written by hand in MATLAB, with no fft or conv. The last task filters and resamples a real recording of my voice.</p>
+    <ul class="highlights"><li>Hand written convolution matches the convolution theorem within 0.74%.</li><li>82.5% of the voice energy sits below 3 kHz, so a 3.4 kHz low pass removes the noise.</li><li>Rebuilt from 5 kHz samples, the error is about 2000 times worse than from 8 kHz, and you can hear it.</li></ul>
+  </section>
+
+  <section class="p-depth wrap" id="depth">
+    <h2 class="sec-title">In depth</h2>
+    
+    <div class="depth"><div class="depth-row"><h3>The rule</h3><div class="depth-body"><p>No built in fft, conv or symbolic tools. Every transform is a Riemann sum approximation of the Fourier integral and every convolution is an explicit nested loop.</p></div></div><div class="depth-row"><h3>Results</h3><div class="depth-body"><ul><li>A Gaussian pulse gives a time bandwidth product of 0.080, matching the 1/(4π) bound.</li><li>The hand written convolution agrees with the convolution theorem to within 0.74 percent.</li><li>On a nine second recording of my voice, 82.5 percent of the energy sits below 3 kHz, so a 3.4 kHz low pass removes the broadband noise with 0.01 percent stopband leakage.</li><li>Reconstruction error is 1.3 × 10⁻⁸ from 8 kHz samples and 2.5 × 10⁻⁵ from 5 kHz, about two thousand times worse, and you can hear it below.</li></ul></div></div><div class="depth-row"><h3>Checking the work</h3><div class="depth-body"><p>A tests.m script checks every task against theory. 940 lines of MATLAB, a full report and four audio files.</p></div></div></div>
+  </section>
+
+  <section class="p-stats wrap"><dl class="figures"><div><dt>convolution error</dt><dd data-count>0.74%</dd></div><div><dt>worse when aliased</dt><dd data-count>2000×</dd></div><div><dt>lines of MATLAB</dt><dd data-count>940</dd></div></dl></section>
+
+  <section class="p-shots" id="shots" aria-label="Gallery">
+    <div class="shots" data-shots><figure class="shot"><div class="shot-img"><img src="assets/img/work/fourier.jpg" alt="Fourier Signal Design, from the project" loading="lazy" decoding="async"></div><figcaption>Fourier Signal Design, from the project</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/fourier-2.jpg" alt="The full voice pipeline" loading="lazy" decoding="async"></div><figcaption>The full voice pipeline</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/fourier-3.jpg" alt="Reconstructions at safe and unsafe sample rates" loading="lazy" decoding="async"></div><figcaption>Reconstructions at safe and unsafe sample rates</figcaption></figure></div>
+    <div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>
+  </section>
+
+  <section class="p-try" id="try" data-tone="light" style="--tile:#fde9ee">
+    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2><p class="p-try-sub">Sampling and aliasing</p></div>
+    <div class="wrap"><div class="demo-card"><div class="demo-bar"><h3>Sampling and aliasing</h3><p>Drop the sample rate below twice the signal frequency.</p></div><div class="demo" data-demo="alias"><noscript><p class="demo-noscript">This demo needs JavaScript.</p></noscript></div></div></div>
+  </section>
+
+  <section class="block wrap"><h2 class="block-title">Listen</h2><div class="block-body"><div class="audio"><figure><figcaption>Original</figcaption><audio controls preload="none" src="fourier-original.wav"></audio></figure><figure><figcaption>Filtered</figcaption><audio controls preload="none" src="fourier-filtered.wav"></audio></figure><figure><figcaption>Rebuilt from 8 kHz</figcaption><audio controls preload="none" src="fourier-recon-8khz.wav"></audio></figure><figure><figcaption>Rebuilt from 5 kHz</figcaption><audio controls preload="none" src="fourier-aliased-5khz.wav"></audio></figure></div></div></section>
+
+  <section class="block wrap" id="specs">
+    <h2 class="block-title">Specs</h2>
+    <div class="block-body"><dl class="specs"><div><dt>Year</dt><dd>2026</dd></div><div><dt>Role</dt><dd>Solo</dd></div><div><dt>Context</dt><dd>EECE 340 Signals and Systems</dd></div><div><dt>Outcome</dt><dd>Course project</dd></div><div><dt>Built with</dt><dd><span class="pills"><span>MATLAB</span><span>Signal processing</span><span>Numerical methods</span></span></dd></div><div><dt>Links</dt><dd><a href="fourier-report.pdf" target="_blank" rel="noopener">Report</a><br><a href="https://github.com/xHeedz/EECE-340-Fourier-Signal-Design" target="_blank" rel="noopener">GitHub</a></dd></div></dl></div>
+  </section>
+
+  <nav class="p-next" aria-label="Next project">
+    <a class="tile tile-next" href="project-fpga-labs.html" data-tone="light" style="--tile:#fbe9e6">
+      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">FPGA and Bare Metal RISC-V Labs</span><span class="tile-tag">From logic gates to bare metal RISC-V.</span></div>
+      <div class="tile-media"><img class="render" src="assets/img/render/fpga-labs.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
+    </a>
+  </nav>
+</article></main>
+<section class="cta" data-tone="dark">
+  <div class="cta-in wrap">
+    <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
+    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+  </div>
+</section>
+<footer class="foot">
+  <div class="foot-in wrap">
+    <div class="foot-brand">
+      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+      <p>Electrical and Computer Engineering, American University of Beirut.</p>
+    </div>
+    <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+  </div>
+  <div class="foot-bottom wrap">
+    <p>&copy; 2026 Hadi Al Shmaissani. Hosted on <a href="project-homelab.html">my own server</a>.</p>
+    <a class="foot-top" href="#top">Back to top</a>
+  </div>
+</footer>
+<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
+<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
+<script src="assets/js/site.js?v=64640992" defer></script>
+<script src="assets/js/demos.js?v=64640992" defer></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Driven SOC Pipeline | Hadi Al Shmaissani</title>
+<meta name="description" content="AI Driven SOC Pipeline. Firewall logs in, triaged incidents out.">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="canonical" href="https://hadialshmaissani.com/project-soc-pipeline.html">
+<meta property="og:title" content="AI Driven SOC Pipeline | Hadi Al Shmaissani">
+<meta property="og:description" content="AI Driven SOC Pipeline. Firewall logs in, triaged incidents out.">
+<meta property="og:url" content="https://hadialshmaissani.com/project-soc-pipeline.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hadi Al Shmaissani">
+<meta property="og:image" content="https://hadialshmaissani.com/assets/img/og/soc-pipeline.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI Driven SOC Pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Driven SOC Pipeline | Hadi Al Shmaissani">
+<meta name="twitter:description" content="AI Driven SOC Pipeline. Firewall logs in, triaged incidents out.">
+<meta name="twitter:image" content="https://hadialshmaissani.com/assets/img/og/soc-pipeline.jpg">
+<meta name="author" content="Hadi Al Shmaissani">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
+</head>
+<body data-page="project" id="top" style="--accent:#0b7a8d;--accent-l:#0b7a8d;--accent-d:#3bc9db">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-static" data-nav>
+  <div class="nav-in wrap">
+    <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+    <nav class="nav-links" aria-label="Main"><a href="projects.html" class="on" aria-current="page">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="nav-tools"><button class="theme-btn" type="button" data-theme-btn aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button></div>
+  </div>
+</header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav class="wrap" aria-label="Mobile"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+</div>
+<main id="main">
+<nav class="local" aria-label="AI Driven SOC Pipeline">
+  <div class="local-in wrap">
+    <a class="local-title" href="#top">AI Driven SOC Pipeline</a>
+    <div class="local-links"><a href="#overview">Overview</a><a href="#depth">In depth</a><a href="#shots">Gallery</a><a href="#specs">Specs</a><a class="btn solid sm" href="https://github.com/xHeedz/Hackathon-42-Beirut-x-Tecknologia-2025" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <span class="local-progress" data-progress aria-hidden="true"></span>
+</nav>
+<article class="project">
+  <header class="p-hero" data-tone="dark" style="--tile:#0b1018">
+    <div class="p-hero-copy wrap">
+      <p class="p-result">Hackathon<span>Technologia x 42 Beirut, Agentic AI and Cybersecurity Hackathon</span></p>
+      <h1 class="p-title">AI Driven SOC Pipeline</h1>
+      <p class="p-tag">Firewall logs in. Triaged incidents out.</p>
+    </div>
+    <div class="p-hero-media" data-rise><figure class="screen"><div class="screen-glass"><video data-loop muted playsinline loop preload="none" poster="assets/video/soc.jpg" aria-label="AI Driven SOC Pipeline, recorded from the working demo"><source src="assets/video/soc.mp4" type="video/mp4"></video></div><div class="screen-base" aria-hidden="true"></div></figure></div>
+  </header>
+
+  <section class="p-overview wrap" id="overview">
+    <p class="statement" data-words>An n8n pipeline that reads firewall logs, keeps what matters, enriches every source IP and hands the events to three LLM agents that write incident summaries.</p>
+    <ul class="highlights"><li>Filters by severity, anomaly score and action before any model runs.</li><li>Enrichment from AbuseIPDB, VirusTotal, AlienVault OTX and GeoIP; a timed out lookup degrades instead of dropping the event.</li><li>GPT, Gemini and DeepSeek agents compared side by side.</li></ul>
+  </section>
+
+  <section class="p-depth wrap" id="depth">
+    <h2 class="sec-title">In depth</h2>
+    
+    <div class="depth"><div class="depth-row"><h3>The event</h3><div class="depth-body"><p>Technologia x 42 Beirut, Lebanon’s first agentic AI and cybersecurity hackathon, in 2025.</p></div></div><div class="depth-row"><h3>The pipeline</h3><div class="depth-body"><ul><li>Reads firewall logs and filters by severity, anomaly score and action before any model runs.</li><li>Enriches every source IP from AbuseIPDB, VirusTotal, AlienVault OTX and GeoIP.</li><li>If an enrichment call times out, the event goes through with less context instead of being dropped.</li><li>Three LLM agents (GPT, Gemini and DeepSeek) write incident summaries, compared side by side.</li></ul></div></div><div class="depth-row"><h3>My part</h3><div class="depth-body"><p>The n8n pipeline and the prompts.</p></div></div></div>
+  </section>
+
+  
+
+  <section class="p-shots" id="shots" aria-label="Gallery">
+    <div class="shots" data-shots><figure class="shot"><div class="shot-img"><img src="assets/img/work/soc-pipeline.jpg" alt="AI Driven SOC Pipeline, from the project" loading="lazy" decoding="async"></div><figcaption>AI Driven SOC Pipeline, from the project</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/soc-pipeline-2.jpg" alt="Enrichment branch of the workflow" loading="lazy" decoding="async"></div><figcaption>Enrichment branch of the workflow</figcaption></figure></div>
+    <div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>
+  </section>
+
+  
+
+  
+
+  <section class="block wrap" id="specs">
+    <h2 class="block-title">Specs</h2>
+    <div class="block-body"><dl class="specs"><div><dt>Year</dt><dd>2025</dd></div><div><dt>Role</dt><dd>Pipeline and prompts</dd></div><div><dt>Context</dt><dd>Technologia x 42 Beirut, Agentic AI and Cybersecurity Hackathon</dd></div><div><dt>Outcome</dt><dd>Hackathon</dd></div><div><dt>Built with</dt><dd><span class="pills"><span>n8n</span><span>JavaScript</span><span>Threat intelligence APIs</span><span>LLM agents</span></span></dd></div><div><dt>Links</dt><dd><a href="https://github.com/xHeedz/Hackathon-42-Beirut-x-Tecknologia-2025" target="_blank" rel="noopener">GitHub</a><br><a href="soc-brief.pdf" target="_blank" rel="noopener">Brief</a></dd></div></dl></div>
+  </section>
+
+  <nav class="p-next" aria-label="Next project">
+    <a class="tile tile-next" href="project-science-fair.html" data-tone="light" style="--tile:#e8edfb">
+      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">Science Fair Builds</span><span class="tile-tag">Where it started.</span></div>
+      <div class="tile-media"><img class="render" src="assets/img/render/science-fair.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
+    </a>
+  </nav>
+</article></main>
+<section class="cta" data-tone="dark">
+  <div class="cta-in wrap">
+    <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
+    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+  </div>
+</section>
+<footer class="foot">
+  <div class="foot-in wrap">
+    <div class="foot-brand">
+      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+      <p>Electrical and Computer Engineering, American University of Beirut.</p>
+    </div>
+    <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
+    <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+  </div>
+  <div class="foot-bottom wrap">
+    <p>&copy; 2026 Hadi Al Shmaissani. Hosted on <a href="project-homelab.html">my own server</a>.</p>
+    <a class="foot-top" href="#top">Back to top</a>
+  </div>
+</footer>
+<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
+<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
+<script src="assets/js/site.js?v=64640992" defer></script>
+</body>
+</html>

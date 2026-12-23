@@ -1,0 +1,484 @@
+// Generates every page from content.mjs into ../site. Run: node src/build.mjs
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as C from './content.mjs';
+import { diagrams } from './diagrams.mjs';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const out = path.resolve(root, '../site');
+// cache key for css and js: changes only when those files change, so rebuilds without asset edits leave the HTML untouched
+const assetDir = path.join(out, 'assets');
+const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js'].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+
+// visible text never shows a hyphen; names that need one are kept
+const KEEP = ['RISC-V', 'RED-V', 'NCA-GENL', 'NCA-AIIO', 'Cortex-M'];
+const nod = (s) => {
+  let t = String(s);
+  KEEP.forEach((k, i) => (t = t.split(k).join(`\u0001${i}\u0001`)));
+  t = t.replace(/([\p{L}\d])-(?=[\p{L}\d])/gu, '$1 ');
+  KEEP.forEach((k, i) => (t = t.split(`\u0001${i}\u0001`).join(k)));
+  return t;
+};
+const esc = (s = '') => nod(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const isExt = (h) => /^https?:/.test(h) || /\.(pdf|jpe?g|png)$/i.test(h);
+const attrs = (h) => (isExt(h) ? ' target="_blank" rel="noopener"' : '');
+const P = Object.fromEntries(C.projects.map((p) => [p.slug, { ...p, ...C.looks[p.slug] }]));
+const all = Object.values(P);
+const sorted = [...all].sort((a, b) => b.sort - a.sort);
+const featured = all.filter((p) => p.featured).sort((a, b) => a.featured - b.featured);
+const work = (n) => `assets/img/work/${n}.jpg`;
+const renderSrc = (p) => `assets/img/render/${p.render || p.slug}.webp`;
+const thumbSrc = (p) => p.coverImg ? `assets/img/work/${p.coverImg}.jpg` : renderSrc(p);
+const tone = (p) => (p.dark ? 'dark' : 'light');
+const titleHtml = (p) => `${esc(p.title)}${p.titleAr ? ` <span class="ar" lang="ar">${p.titleAr}</span>` : ''}`;
+
+const NAV = [['projects.html', 'Projects'], ['about.html', 'About'], ['skills.html', 'Skills'], ['courses.html', 'Courses'], ['contact.html', 'Contact']];
+const THEME_ICON = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>';
+
+/* ------------------------------------------------------------ media */
+const coverImg = (p, eager = false) => `<img class="cover-img" src="${work(p.coverImg)}" alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
+const renderImg = (p, eager = false) => p.coverImg ? coverImg(p, eager) : `<img class="render" src="${renderSrc(p)}" alt="" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
+
+// a live three.js scene with the static render underneath as fallback
+const scene = (p, mode, eager) => `<div class="scene" data-scene="${p.scene}" data-mode="${mode}">${renderImg(p, eager)}<canvas aria-hidden="true"></canvas></div>`;
+
+// a screen with a looping recording from the project demo
+const screen = (name, label) => `<figure class="screen"><div class="screen-glass"><video data-loop muted playsinline loop preload="none" poster="assets/video/${name}.jpg" aria-label="${esc(label)}"><source src="assets/video/${name}.mp4" type="video/mp4"></video></div><div class="screen-base" aria-hidden="true"></div></figure>`;
+
+function heroMedia(p, where) {
+  if (p.scene && (where === 'feature' || where === 'page')) return scene(p, 'view', where === 'page');
+  if (p.video && (where === 'feature' || p.heroVideo)) return screen(p.video, `${p.title}, recorded from the working demo`);
+  return renderImg(p, where === 'page');
+}
+
+const btn = (label, href, cls = '') => `<a class="btn ${cls}" href="${href}"${attrs(href)}>${esc(label)}</a>`;
+
+/* ------------------------------------------------------------ tiles */
+function featureTile(p) {
+  return `<section class="tile tile-xl" data-tone="${tone(p)}" style="--tile:${p.bg}">
+    <div class="tile-copy">
+      <h3 class="tile-title">${titleHtml(p)}</h3>
+      <p class="tile-tag">${esc(p.tagline)}</p>
+      <div class="actions">${btn('View project', p.file, 'solid')}${p.demo ? btn('Try the demo', `${p.file}#try`) : ''}</div>
+    </div>
+    <div class="tile-media" data-rise>${heroMedia(p, 'feature')}</div>
+  </section>`;
+}
+
+function cardTile(p) {
+  return `<a class="tile tile-card" href="${p.file}" data-tone="${tone(p)}" data-cat="${p.cat}" style="--tile:${p.bg}">
+    <div class="tile-copy">
+      <span class="tile-meta">${esc(p.result)}, ${esc(p.year)}</span>
+      <span class="tile-title">${titleHtml(p)}</span>
+      <span class="tile-tag">${esc(p.tagline)}</span>
+    </div>
+    <div class="tile-media">${p.heroVideo ? screen(p.video, `${p.title}, recorded from the working demo`) : renderImg(p)}</div>
+  </a>`;
+}
+
+/* ------------------------------------------------------------ shell */
+// darken a colour until it reads at AA contrast against a background
+const lum = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const readable = (hex, bg, need = 4.6) => {
+  if (!hex) return hex;
+  let k = 1, out = hex;
+  const mix = (t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  while (ratio(out, bg) < need && k > 0.3) { k -= 0.02; out = mix(k); }
+  return out;
+};
+
+const LD = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: C.site.name,
+  url: C.site.url,
+  image: `${C.site.url}/assets/img/portrait.jpg`,
+  email: `mailto:${C.site.email}`,
+  jobTitle: 'Electrical and Computer Engineering student',
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'American University of Beirut' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'American University of Beirut' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Beirut', addressCountry: 'LB' },
+  knowsAbout: ['Machine learning', 'Reinforcement learning', 'Autonomous driving', 'Digital hardware', 'RISC-V', 'Control systems', 'Self hosted infrastructure'],
+  sameAs: [C.site.linkedin, C.site.github],
+};
+
+function head({ title, desc = C.site.description, page, file, three = false, accent = null, og = null }) {
+  const full = title ? `${title} | ${C.site.name}` : `${C.site.name} | Electrical and Computer Engineering`;
+  const url = `${C.site.url}/${file === 'index.html' ? '' : file}`;
+  const isProject = page === 'project';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(full)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="${esc(full)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:type" content="${isProject ? 'article' : 'website'}">
+<meta property="og:site_name" content="${C.site.name}">
+<meta property="og:image" content="${C.site.url}/assets/img/og/${og || 'home'}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(title || C.site.name)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(full)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${C.site.url}/assets/img/og/${og || 'home'}.jpg">
+<meta name="author" content="${C.site.name}">${page === 'nf' ? '\n<meta name="robots" content="noindex">' : ''}
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">${page === 'home' || page === 'about' ? `
+<script type="application/ld+json">${JSON.stringify(LD)}</script>` : ''}
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=${V}">
+${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>\n` : ''}<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
+</head>
+<body data-page="${page}" id="top"${accent ? ` style="--accent:${accent[0]};--accent-l:${accent[0]};--accent-d:${accent[1]}"` : ''}>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav${isProject ? ' nav-static' : ''}" data-nav>
+  <div class="nav-in wrap">
+    <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+    <nav class="nav-links" aria-label="Main">${NAV.map(([h, l]) => `<a href="${h}"${file === h || (h === 'projects.html' && isProject) ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+    <div class="nav-tools"><button class="theme-btn" type="button" data-theme-btn aria-label="Dark mode" aria-pressed="false">${THEME_ICON}</button><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button></div>
+  </div>
+</header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav class="wrap" aria-label="Mobile">${[['index.html', 'Home'], ...NAV].map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</nav>
+</div>
+<main id="main">`;
+}
+
+function foot({ scripts = [], three = false, page = '' } = {}) {
+  const s = ['assets/vendor/gsap.min.js', 'assets/vendor/ScrollTrigger.min.js', 'assets/vendor/lenis.min.js', 'assets/js/site.js', ...scripts];
+  const cta = page === 'contact' ? '' : `
+<section class="cta" data-tone="dark">
+  <div class="cta-in wrap">
+    <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
+    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions">${btn('Get in touch', 'contact.html', 'solid')}${btn('Download CV', 'cv.pdf')}</div>
+  </div>
+</section>`;
+  return `</main>${cta}
+<footer class="foot">
+  <div class="foot-in wrap">
+    <div class="foot-brand">
+      <a class="logo" href="index.html">${C.site.name}</a>
+      <p>Electrical and Computer Engineering, American University of Beirut.</p>
+    </div>
+    <nav class="foot-col" aria-label="Footer"><h2>Site</h2>${[['index.html', 'Home'], ...NAV].map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</nav>
+    <div class="foot-col"><h2>Contact</h2><a href="mailto:${C.site.email}">${C.site.email}</a><a href="mailto:${C.site.email2}">${C.site.email2}</a><a href="${C.site.phoneHref}">${C.site.phone}</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+  </div>
+  <div class="foot-bottom wrap">
+    <p>&copy; 2026 ${C.site.name}. Hosted on <a href="project-homelab.html">my own server</a>.</p>
+    <a class="foot-top" href="#top">Back to top</a>
+  </div>
+</footer>
+${s.map((x) => `<script src="${x}?v=${V}" defer></script>`).join('\n')}
+${three ? `<script type="module" src="assets/js/scenes.js?v=${V}"></script>\n` : ''}</body>
+</html>`;
+}
+
+function rows(list, cls = '') {
+  return `<ul class="rows ${cls}">${list.map(([a, b, c, href]) => `<li>${href ? `<a href="${href}"${attrs(href)}>` : '<div>'}<span class="r1">${esc(a)}</span><span class="r2">${esc(b)}</span>${c ? `<span class="r3">${esc(c)}</span>` : ''}${href ? '</a>' : '</div>'}</li>`).join('')}</ul>`;
+}
+const block = (title, inner, cls = '') => `<section class="block wrap ${cls}"><h2 class="block-title">${title}</h2><div class="block-body">${inner}</div></section>`;
+const pageHead = (title, sub = '') => `<header class="page-head wrap"><h1 class="page-title">${title}</h1>${sub ? `<p class="page-sub">${sub}</p>` : ''}</header>`;
+
+/* ------------------------------------------------------------ home */
+function home() {
+  const grid = featured.slice(4);
+  return head({ page: 'home', file: 'index.html', three: true }) + `
+<section class="hero" data-tone="dark" data-hero>
+  <div class="hero-pin">
+    <div class="hero-copy" data-hero-copy>
+      <h1 class="hero-name">Hadi Al Shmaissani</h1>
+      <p class="hero-role">Electrical and Computer Engineering at the American University of Beirut</p>
+    </div>
+    <div class="scene hero-scene" data-scene="laptop" data-mode="hero"><img class="render" src="assets/img/render/hero.webp" alt="" width="1200" height="900" loading="eager"><canvas aria-hidden="true"></canvas></div>
+    <div class="hero-after" data-hero-after>
+      <p class="hero-intro">I build AI systems, digital hardware and the infrastructure they run on.</p>
+      <div class="actions">${btn('View projects', 'projects.html', 'solid')}${btn('Contact', 'contact.html')}</div>
+    </div>
+  </div>
+</section>
+
+<div class="hero-fade" aria-hidden="true"></div>
+<section class="intro wrap" data-intro>
+  <p class="statement" data-words>Third year at AUB, on the Dean’s Honor List every term. Research in autonomous driving and privacy. Two podium finishes in 2026.</p>
+  <dl class="figures">
+    <div><dt>GPA</dt><dd data-count>4.0</dd></div>
+    <div><dt>AI4Purpose hackathon</dt><dd data-count>1st</dd></div>
+    <div><dt>Amazon Industry Program</dt><dd data-count>2nd</dd></div>
+    <div><dt>Projects on this site</dt><dd data-count>${all.length}</dd></div>
+  </dl>
+</section>
+
+<section class="showcase" aria-labelledby="sel">
+  <h2 class="sr" id="sel">Selected work</h2>
+  ${featured.slice(0, 4).map(featureTile).join('\n  ')}
+  <div class="cards">${grid.map(cardTile).join('')}</div>
+  <p class="showcase-more">${btn(`See all ${all.length} projects`, 'projects.html', 'solid')}</p>
+</section>
+
+<section class="now-sec wrap">
+  <h2 class="sec-title">What I’m working on</h2>
+  <ul class="now">${C.now.map(([k, t, s]) => `<li><span class="now-k">${esc(k)}</span><strong>${esc(t)}</strong><span>${esc(s)}</span></li>`).join('')}</ul>
+</section>
+` + foot({ three: true });
+}
+
+/* ------------------------------------------------------------ work */
+function workPage() {
+  const counts = Object.fromEntries(Object.keys(C.categories).map((k) => [k, all.filter((p) => p.cat === k).length]));
+  return head({ title: 'Projects', page: 'work', file: 'projects.html', og: 'projects', desc: `${all.length} projects by Hadi Al Shmaissani.` }) + `
+${pageHead('Projects', 'Research, hackathon builds, coursework and personal projects. Drag the ring or scroll down for the full list.')}
+<section class="ring-stage" data-ring aria-label="All projects">
+  <div class="ring">${sorted.map((p, i) => `<a class="ring-card" href="${p.file}" data-tone="${tone(p)}" style="--tile:${p.bg};--i:${i}"><span class="rc-media">${renderImg(p)}</span><span class="rc-name">${esc(p.title)}</span><span class="rc-year">${esc(p.year)}</span></a>`).join('')}</div>
+</section>
+<div class="wrap work-tools">
+  <div class="filters" role="group" aria-label="Filter projects">
+    <button type="button" class="chip on" data-filter="all" aria-pressed="true">All <sup>${all.length}</sup></button>
+    ${Object.entries(C.categories).map(([k, l]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="false">${l} <sup>${counts[k]}</sup></button>`).join('')}
+  </div>
+  <div class="seg" role="group" aria-label="Layout"><button type="button" class="on" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
+</div>
+<section class="showcase showcase-work"><div class="cards" data-grid>${sorted.map(cardTile).join('')}</div></section>
+` + foot();
+}
+
+/* ------------------------------------------------------------ project */
+function project(p) {
+  const next = sorted[(sorted.indexOf(p) + 1) % sorted.length];
+  const live = !!p.scene;
+  const shots = [];
+  if (p.video && !p.heroVideo) shots.push(['video', p.video, p.video === 'fire' ? 'Dispatch dashboard, recorded from the demo' : 'Log analyzer, recorded from the demo']);
+  if (p.cover === 'img') shots.push(['img', p.slug, p.shotCaption || `${p.title}, from the project`]);
+  (p.gallery || []).forEach(([n, c]) => shots.push(['img', n, c]));
+  const local = [['#overview', 'Overview'], ...((C.details[p.slug] || []).length ? [['#depth', 'In depth']] : []), ...(shots.length ? [['#shots', 'Gallery']] : []), ...(p.demo ? [['#try', 'Try it']] : []), ['#specs', 'Specs']];
+  const primary = p.links[0];
+  const specs = [['Year', esc(p.year)], ['Role', esc(p.role)], ...(p.team ? [['Team', esc(p.team)]] : []), ['Context', esc(p.context)], ['Outcome', esc(p.result)], ['Built with', `<span class="pills">${p.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`]];
+  if (p.links.length) specs.push(['Links', p.links.map(([l, h]) => `<a href="${h}"${attrs(h)}>${esc(l)}</a>`).join('<br>')]);
+
+  return head({ title: p.title, page: 'project', file: p.file, desc: `${p.title}. ${p.summary}`, three: live, accent: [readable(p.accent, p.dark ? '#f5f5f7' : p.bg), p.accentD], og: p.slug }) + `
+<nav class="local" aria-label="${esc(p.title)}">
+  <div class="local-in wrap">
+    <a class="local-title" href="#top">${esc(p.title)}</a>
+    <div class="local-links">${local.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}${primary ? `<a class="btn solid sm" href="${primary[1]}"${attrs(primary[1])}>${esc(primary[0])}</a>` : ''}</div>
+  </div>
+  <span class="local-progress" data-progress aria-hidden="true"></span>
+</nav>
+<article class="project">
+  <header class="p-hero" data-tone="${tone(p)}" style="--tile:${p.bg}">
+    <div class="p-hero-copy wrap">
+      <p class="p-result">${esc(p.result)}<span>${esc(p.context)}</span></p>
+      <h1 class="p-title">${titleHtml(p)}</h1>
+      <p class="p-tag">${esc(p.tagline)}</p>
+    </div>
+    <div class="p-hero-media" data-rise>${heroMedia(p, 'page')}</div>
+  </header>
+
+  <section class="p-overview wrap" id="overview">
+    <p class="statement" data-words>${esc(p.overview)}</p>
+    <ul class="highlights">${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+  </section>
+
+  ${(C.details[p.slug] || []).length ? `<section class="p-depth wrap" id="depth">
+    <h2 class="sec-title">In depth</h2>
+    ${diagrams[p.slug] ? `<figure class="dg-fig" data-dg><div class="dg-scroll">${diagrams[p.slug][1]()}</div><figcaption>${esc(diagrams[p.slug][0])}</figcaption></figure>` : ''}
+    <div class="depth">${C.details[p.slug].map(([h, body]) => `<div class="depth-row"><h3>${esc(h)}</h3><div class="depth-body">${Array.isArray(body) ? `<ul>${body.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : `<p>${esc(body)}</p>`}</div></div>`).join('')}</div>
+  </section>` : ''}
+
+  ${p.stats ? `<section class="p-stats wrap"><dl class="figures">${p.stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd data-count>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
+
+  ${shots.length ? `<section class="p-shots" id="shots" aria-label="Gallery">
+    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot">${k === 'video' ? screen(n, c) : `<div class="shot-img"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
+    ${shots.length > 1 ? `<div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>` : ''}
+  </section>` : ''}
+
+  ${p.demo ? `<section class="p-try" id="try" data-tone="${tone(p)}" style="--tile:${p.bg}">
+    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2><p class="p-try-sub">${esc(p.demo.title)}</p></div>
+    <div class="wrap"><div class="demo-card"><div class="demo-bar"><h3>${esc(p.demo.title)}</h3><p>${esc(p.demo.hint)}</p></div><div class="demo" data-demo="${p.demo.key}"><noscript><p class="demo-noscript">This demo needs JavaScript.</p></noscript></div></div></div>
+  </section>` : ''}
+
+  ${p.audio ? `<section class="block wrap"><h2 class="block-title">Listen</h2><div class="block-body"><div class="audio">${p.audio.map(([l, s]) => `<figure><figcaption>${esc(l)}</figcaption><audio controls preload="none" src="${s}"></audio></figure>`).join('')}</div></div></section>` : ''}
+
+  <section class="block wrap" id="specs">
+    <h2 class="block-title">Specs</h2>
+    <div class="block-body"><dl class="specs">${specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+  </section>
+
+  <nav class="p-next" aria-label="Next project">
+    <a class="tile tile-next" href="${next.file}" data-tone="${tone(next)}" style="--tile:${next.bg}">
+      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">${titleHtml(next)}</span><span class="tile-tag">${esc(next.tagline)}</span></div>
+      <div class="tile-media">${renderImg(next)}</div>
+    </a>
+  </nav>
+</article>` + foot({ scripts: p.demo ? ['assets/js/demos.js'] : [], three: live });
+}
+
+/* ------------------------------------------------------------ about */
+function aboutPage() {
+  const A = C.about;
+  return head({ title: 'About', page: 'about', file: 'about.html', og: 'about', desc: 'About Hadi Al Shmaissani: education, experience, research, clubs, awards and certificates.' }) + `
+<section class="about wrap">
+  <figure class="portrait" data-parallax><img src="assets/img/portrait.jpg" alt="Hadi Al Shmaissani" width="720" height="900" loading="eager" onerror="this.parentNode.classList.add('none')"><span aria-hidden="true">HA</span></figure>
+  <div class="about-text">
+    <h1 class="page-title">About</h1>
+    ${A.bio.map((t) => `<p>${esc(t)}</p>`).join('')}
+    <div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</div>
+  </div>
+</section>
+<section class="wrap"><dl class="facts">${A.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
+<section class="wrap about-nums"><dl class="figures"><div><dt>Research groups</dt><dd data-count>3</dd></div><div><dt>Clubs and organizations</dt><dd data-count>${A.orgs.length}</dd></div><div><dt>Certificates</dt><dd data-count>${A.certificates.length}</dd></div><div><dt>Projects</dt><dd data-count>${all.length}</dd></div></dl></section>
+${block('Education', rows(C.education))}
+${block('Experience', `<ol class="tl" data-timeline><span class="tl-fill" aria-hidden="true"></span>${C.experience.map(([role, org, when, det]) => `<li><span class="tl-dot" aria-hidden="true"></span><p class="tl-when">${esc(when)}</p><h3 class="tl-role">${esc(role)}</h3><p class="tl-org">${esc(org)}</p><p class="tl-det">${esc(det)}</p></li>`).join('')}</ol>`)}
+${block('Clubs and organizations', `<ul class="orgs">${A.orgs.map(([org, role, det]) => `<li><strong>${esc(org)}</strong><span>${esc(role)}</span>${det ? `<small>${esc(det)}</small>` : ''}</li>`).join('')}</ul>`)}
+${block('Awards and honors', `<ul class="awards">${C.honors.map(([y, t, by, h]) => { const m = t.match(/^(\d+(st|nd|rd|th))\b/); const big = m ? m[1] : y.replace(' to now', ''); return `<li>${h ? `<a href="${h}"${attrs(h)}>` : '<div>'}<span class="aw-big">${esc(big)}</span><span class="aw-t">${esc(m ? t.slice(m[0].length).replace(/^[ ,]+/, '').replace(/^place, /, '') : t)}</span><span class="aw-by">${esc(by)}${m || / to /.test(y) ? `, ${esc(y)}` : ''}</span>${h ? '</a>' : '</div>'}</li>`; }).join('')}</ul>`)}
+${block('Hackathons and programs', rows(C.events))}
+${block('Writing', rows(C.writing.map(([k, t, h]) => [k, t, 'LinkedIn', h])))}
+${block('Certificates', `<div class="ctabs" data-ctabs>
+  <div class="seg" role="group" aria-label="Certificates">${[['earned', 'Earned', A.certificates.length], ['progress', 'In progress', A.working.length], ['ws', 'Workshops', A.workshops.length]].map(([k, l, n], i) => `<button type="button" data-ct="${k}" aria-pressed="${!i}"${i ? '' : ' class="on"'}>${l} <sup>${n}</sup></button>`).join('')}</div>
+  <div class="ct-panel on" data-cp="earned"><h3 class="ct-h">Earned</h3>${rows(A.certificates.map(([t, y, h]) => [y, t, 'View', h]))}</div>
+  <div class="ct-panel" data-cp="progress"><h3 class="ct-h">In progress</h3>${rows(A.working.map(([t, s]) => [s, t, '']))}</div>
+  <div class="ct-panel" data-cp="ws"><h3 class="ct-h">Workshops</h3><p class="pills">${A.workshops.map((o) => `<span>${esc(o)}</span>`).join('')}</p></div>
+</div>`)}
+${block('Outside of work', `<p class="pills big">${A.outside.map((o) => `<span>${esc(o)}</span>`).join('')}</p>`)}
+` + foot();
+}
+
+/* ------------------------------------------------------------ skills */
+function skillsPage() {
+  const slug = (t) => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+  const nSkills = C.skills.reduce((a, [, l]) => a + l.length, 0);
+  const used = new Set(C.skills.flatMap(([, l]) => l.flatMap(([, u]) => u)));
+  return head({ title: 'Skills', page: 'skills', file: 'skills.html', og: 'skills', desc: 'Skills and tools of Hadi Al Shmaissani, each linked to the projects that used it.' }) + `
+${pageHead('Skills', 'Pick an area, then hover a skill to see where I used it, or a project to see what went into it.')}
+<section class="wrap"><dl class="figures figures-left"><div><dt>Skills and tools</dt><dd data-count>${nSkills}</dd></div><div><dt>Projects they connect to</dt><dd data-count>${used.size}</dd></div><div><dt>Areas</dt><dd data-count>${C.skills.length}</dd></div></dl></section>
+<div class="wrap skill-tabs" role="tablist" aria-label="Skill areas">${C.skills.map(([g], i) => `<button type="button" role="tab" id="tab-${slug(g)}" aria-controls="panel-${slug(g)}" aria-selected="${!i}" class="${i ? '' : 'on'}" data-tab="${slug(g)}">${esc(g)}</button>`).join('')}</div>
+<div class="wrap skill-panels">
+${C.skills.map(([g, list], i) => {
+    const projs = [...new Set(list.flatMap(([, u]) => u))];
+    return `<section class="skill-panel${i ? '' : ' on'}" id="panel-${slug(g)}" role="tabpanel" aria-labelledby="tab-${slug(g)}" data-panel="${slug(g)}">
+  <h2 class="skill-group">${esc(g)}</h2>
+  <div class="sgraph" data-sgraph>
+    <ul class="sg-skills">${list.map(([sk, u, note]) => `<li tabindex="0" data-links="${u.join(' ')}"><span>${esc(sk)}</span><small>${u.length ? `${u.length} project${u.length > 1 ? 's' : ''}` : esc(note || 'Coursework')}</small></li>`).join('')}</ul>
+    <svg class="sg-lines" aria-hidden="true"></svg>
+    <ul class="sg-projects">${projs.map((u) => `<li data-p="${u}"><a href="${P[u].file}"><img src="${thumbSrc(P[u])}" alt="" loading="lazy" width="56" height="42"${P[u].coverImg ? ' class="sg-cover"' : ''}><span>${esc(P[u].title)}</span></a></li>`).join('')}</ul>
+  </div>
+  <ul class="skills sk-list">${list.map(([sk, u, note]) => `<li><span class="sk">${esc(sk)}</span><span class="sk-used">${u.length ? u.map((x) => `<a href="${P[x].file}"><img src="${thumbSrc(P[x])}" alt="" loading="lazy" width="28" height="21"${P[x].coverImg ? ' class="sg-cover"' : ''}>${esc(P[x].title)}</a>`).join('') : `<em>${esc(note || 'Coursework')}</em>`}</span></li>`).join('')}</ul>
+</section>`;
+  }).join('\n')}
+</div>
+` + foot();
+}
+
+/* ------------------------------------------------------------ courses */
+function coursesPage() {
+  const cat = { ece: 'ECE', math: 'Math', sci: 'Science', gen: 'General' };
+  return head({ title: 'Courses', page: 'courses', file: 'courses.html', og: 'courses', desc: 'Every course Hadi Al Shmaissani has taken and plans to take in Electrical and Computer Engineering at AUB.' }) + `
+${pageHead('Courses', 'Every course so far, by term. Open one for a short description.')}
+<section class="wrap"><dl class="figures figures-left">${C.coursesMeta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+<dl class="facts">${C.tracks.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
+${(() => {
+  const total = 173, done = 103;
+  const now = C.terms[0][2].reduce((a, c) => a + (Number(c[2]) || 0), 0);
+  const left = total - done - now;
+  const pct = (n) => ((n / total) * 100).toFixed(2);
+  return `<section class="wrap degree" data-degree>
+  <h2 class="sec-title">Degree progress</h2>
+  <div class="degree-bar" role="img" aria-label="${done} of ${total} credits completed, ${now} in progress, ${left} to go"><i class="d-done" style="--w:${pct(done)}%"></i><i class="d-now" style="--w:${pct(now)}%"></i></div>
+  <dl class="degree-key"><div><dt><i class="d-done"></i>Completed</dt><dd>${done}</dd></div><div><dt><i class="d-now"></i>This term</dt><dd>${now}</dd></div><div><dt><i class="d-left"></i>To go</dt><dd>${left}</dd></div><div><dt>Total credits</dt><dd>${total}</dd></div></dl>
+</section>`;
+})()}
+${(() => {
+  const catOf = (code) => (/^(EECE|CMPS|VIPP)/.test(code) ? 'ece' : /^(MATH|STAT)/.test(code) ? 'math' : /^(PHYS|CHEM)/.test(code) ? 'sci' : 'gen');
+  const cols = [...C.terms].reverse().map(([name, status, list]) => ({ label: name, state: status === 'In progress' ? 'now' : 'done', items: list.map(([code, t, cr, c]) => ({ code, t, cat: c })) }))
+    .concat(C.plan.map(([name, , list]) => ({ label: name, state: 'plan', items: list.map(([code, t]) => ({ code: code || 'Elective', t, cat: code ? catOf(code) : (/Hardware/.test(t) ? 'ece' : 'gen') })) })));
+  let n = 0;
+  return `<section class="wrap cmap-sec">
+  <h2 class="sec-title">Curriculum map</h2>
+  <p class="page-sub">Every course, one block each, from transfer credits to graduation.</p>
+  <p class="cmap-legend"><span><i class="cat-ece"></i>ECE</span><span><i class="cat-math"></i>Math</span><span><i class="cat-sci"></i>Science</span><span><i class="cat-gen"></i>General</span><span><i class="lg-now"></i>This term</span><span><i class="lg-plan"></i>Planned</span></p>
+  <div class="cmap" data-cmap>${cols.map((col) => `<div class="cm-col cm-${col.state}"><div class="cm-stack">${col.items.map((it) => `<span class="cm-b cat-${it.cat}" style="--d:${(n++ * 0.012).toFixed(3)}s" title="${esc(it.code + ', ' + it.t)}"><b>${esc(it.code)}</b></span>`).join('')}</div><p class="cm-term">${esc(col.label.replace('Transferred', 'Transfer'))}</p></div>`).join('')}</div>
+</section>`;
+})()}
+<section class="wrap plan">
+  <h2 class="sec-title">Plan to graduation</h2>
+  <div class="plan-grid">${C.plan.map(([term, note, list]) => `<div class="plan-term"><h3>${term}</h3><p class="plan-note">${esc(note)}</p><ul>${list.map(([code, t, d]) => `<li>${code ? `<span class="cc">${code}</span>` : ''}<span class="ct">${esc(t)}</span>${d ? `<small>${esc(d)}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</div>
+</section>
+<section class="wrap c-head"><h2 class="sec-title">Completed and in progress</h2></section>
+<section class="wrap c-tools">
+  <div class="filters" role="group" aria-label="Category">${[['all', 'All'], ...Object.entries(cat)].map(([k, l], i) => `<button type="button" class="chip${i ? '' : ' on'}" data-cfilter="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
+  <input class="search" type="search" placeholder="Search courses" aria-label="Search courses" data-csearch>
+</section>
+<div data-terms>
+${C.terms.map(([name, status, list]) => `<section class="block wrap term" data-term><h2 class="block-title">${name}${status ? `<small>${status}</small>` : ''}</h2><div class="block-body"><ul class="courses">${list.map(([code, t, cr, c, d]) => `<li data-cat="${c}" data-q="${esc((code + ' ' + t).toLowerCase())}">${d ? `<details><summary><span class="cc">${code}</span><span class="ct">${esc(t)}</span><span class="cr">${cr} cr</span></summary><p>${esc(d)} <a href="${C.courseLink(code)}" target="_blank" rel="noopener">Catalogue</a></p></details>` : `<div class="crow"><span class="cc">${code}</span><span class="ct">${esc(t)}</span><span class="cr">${cr} cr</span></div>`}</li>`).join('')}</ul></div></section>`).join('')}
+<p class="wrap empty" data-cempty hidden>No course matches that search.</p>
+</div>
+` + foot();
+}
+
+/* ------------------------------------------------------------ journey */
+const redirect = (to) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${C.site.name}</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"><link rel="canonical" href="${C.site.url}/${to}"></head><body><p><a href="${to}">Continue</a></p></body></html>`;
+
+function journeyPage() {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${C.site.name}</title><meta http-equiv="refresh" content="0; url=about.html"><link rel="canonical" href="${C.site.url}/about.html"></head><body><p><a href="about.html">About</a></p></body></html>`;
+}
+
+/* ------------------------------------------------------------ contact */
+function contactPage() {
+  const copy = (e) => `<button class="btn sm" type="button" data-copy="${e}">Copy</button>`;
+  return head({ title: 'Contact', page: 'contact', file: 'contact.html', three: true, og: 'contact', desc: 'Contact Hadi Al Shmaissani. Open to summer 2027 internships and research.' }) + `
+${pageHead('Contact', 'Open to summer 2027 internships and research. I reply within a day.')}
+<section class="globe-tile" data-tone="dark">
+  <div class="globe-copy">
+    <p class="globe-k">Where I am</p>
+    <h2 class="globe-title">Beirut now. Barcelona from spring 2027.</h2>
+    <p class="c-clock" data-clock>Local time in Beirut</p>
+    <p class="globe-legend"><span><i class="pin-a"></i>Beirut</span><span><i class="pin-b"></i>Barcelona</span></p>
+  </div>
+  <div class="scene globe-scene" data-scene="globe" data-mode="view"><img class="render" src="assets/img/render/globe.webp" alt="" width="1200" height="900" loading="lazy"><canvas aria-hidden="true"></canvas></div>
+</section>
+<section class="wrap contact">
+  <div class="c-card c-mail">
+    <h2>Email</h2>
+    <div class="c-line"><a href="mailto:${C.site.email}">${C.site.email}</a>${copy(C.site.email)}</div>
+    <div class="c-line"><a href="mailto:${C.site.email2}">${C.site.email2}</a>${copy(C.site.email2)}</div>
+  </div>
+  <div class="c-card"><h2>Phone</h2><a class="c-big" href="${C.site.phoneHref}">${C.site.phone}</a></div>
+  <a class="c-card c-link" href="${C.site.linkedin}" target="_blank" rel="noopener"><h2>LinkedIn</h2><p class="c-big">Hadi Al Shmaissani</p></a>
+  <a class="c-card c-link" href="${C.site.github}" target="_blank" rel="noopener"><h2>GitHub</h2><p class="c-big">xHeedz</p></a>
+  <div class="c-card"><h2>Open to</h2><p class="c-big">Summer 2027 internships</p><p>AI, hardware and systems roles, and research.</p></div>
+  <div class="c-card c-docs"><div><h2>Documents</h2><p class="c-big">CV and portfolio</p></div><div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</div></div>
+</section>
+<section class="wrap compose" data-compose data-to="${C.site.email}">
+  <h2 class="sec-title">Write to me</h2>
+  <p class="page-sub">Pick a topic, write a few lines, and it opens in your email app ready to send.</p>
+  <div class="filters" role="group" aria-label="Topic">${['Internship', 'Research', 'A project', 'Something else'].map((t, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-topic="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
+  <label class="sr" for="c-name">Your name</label><input class="field" id="c-name" type="text" placeholder="Your name" autocomplete="name" data-cname>
+  <label class="sr" for="c-msg">Message</label><textarea class="field" id="c-msg" rows="5" placeholder="Your message" data-cmsg></textarea>
+  <div class="actions"><button class="btn solid" type="button" data-csend>Open in your email app</button></div>
+</section>
+` + foot({ page: 'contact', three: true });
+}
+
+function notFound() {
+  return head({ title: 'Not found', page: 'nf', file: '404.html' }) + `
+${pageHead('Page not found', 'This page moved or never existed.')}
+<div class="wrap actions nf">${btn('Home', 'index.html', 'solid')}${btn('Projects', 'projects.html')}</div>` + foot();
+}
+
+const pages = { 'index.html': home(), 'projects.html': workPage(), 'work.html': redirect('projects.html'), 'about.html': aboutPage(), 'skills.html': skillsPage(), 'courses.html': coursesPage(), 'journey.html': journeyPage(), 'contact.html': contactPage(), '404.html': notFound() };
+all.forEach((p) => (pages[p.file] = project(p)));
+for (const [f, h] of Object.entries(pages)) fs.writeFileSync(path.join(out, f), h);
+const indexed = ['index.html', 'projects.html', 'about.html', 'skills.html', 'courses.html', 'contact.html', ...all.map((p) => p.file)];
+fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((f) => `  <url><loc>${C.site.url}/${f === 'index.html' ? '' : f}</loc><priority>${f === 'index.html' ? '1.0' : f.startsWith('project-') ? '0.7' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${C.site.url}/sitemap.xml\n`);
+console.log(`built ${Object.keys(pages).length} pages`);
