@@ -24,7 +24,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<link rel="stylesheet" href="assets/css/site.css?v=3caaa817">
 <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="project" id="top" style="--accent:#c92a2a;--accent-l:#c92a2a;--accent-d:#ff8787">
@@ -50,15 +50,16 @@
 <article class="project">
   <header class="p-hero" data-tone="light" style="--tile:#fbe9e6">
     <div class="p-hero-copy wrap">
-      <p class="p-result">Lab series<span>EECE 321L, with Jawad Kotaich</span></p>
-      <h1 class="p-title">FPGA and Bare Metal RISC-V Labs</h1>
+      <h1 class="p-title">FPGA and Bare Metal <span class="nb">RISC-V</span> Labs</h1>
       <p class="p-tag">From logic gates to bare metal RISC-V.</p>
+      <p class="p-result">Lab series<span>EECE 321L, with Jawad Kotaich</span></p>
     </div>
     <div class="p-hero-media" data-rise><img class="render" src="assets/img/render/fpga-labs.webp" alt="" width="1200" height="900" loading="eager" decoding="async"></div>
+    
   </header>
 
   <section class="p-overview wrap" id="overview">
-    <p class="statement" data-words>FPGA design on a Nexys A7, built up week by week to a six state FSM midterm. Then bare metal RISC-V assembly on a SparkFun RED-V, with no OS, no drivers and no interrupts.</p>
+    <p class="lead">FPGA design on a Nexys A7, built up week by week to a six state FSM midterm. Then bare metal <span class="nb">RISC-V</span> assembly on a SparkFun RED-V, with no OS, no drivers and no interrupts.</p>
     <ul class="highlights"><li>Seven segment, ripple carry adder, clock divider and a first FSM with its testbench.</li><li>A seven segment counter that polls the mtime register directly, with increment, decrement and reset buttons.</li><li>A bit banged LCD driver written nibble by nibble against the controller timing spec.</li></ul>
   </section>
 
@@ -73,7 +74,7 @@
   
 
   <section class="p-try" id="try" data-tone="light" style="--tile:#fbe9e6">
-    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2><p class="p-try-sub">Two programs from the RED-V</p></div>
+    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2></div>
     <div class="wrap"><div class="demo-card"><div class="demo-bar"><h3>Two programs from the RED-V</h3><p>LCD.S and sevensegment.S, replayed.</p></div><div class="demo" data-demo="fpga"><noscript><p class="demo-noscript">This demo needs JavaScript.</p></noscript></div></div></div>
   </section>
 
@@ -86,37 +87,33 @@
 
   <nav class="p-next" aria-label="Next project">
     <a class="tile tile-next" href="project-bytemed.html" data-tone="dark" style="--tile:#7a0c2e">
-      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">ByteMed</span><span class="tile-tag">From a patient’s words to a clinician’s chart.</span></div>
+      <div class="tile-copy"><span class="tile-title">ByteMed</span><span class="tile-tag">From a patient’s words to a clinician’s chart.</span><span class="tile-meta">Next project</span></div>
       <div class="tile-media"><img class="cover-img" src="assets/img/work/bytemed-cover.jpg" alt="" loading="lazy" decoding="async"></div>
     </a>
   </nav>
 </article></main>
-<section class="cta" data-tone="dark">
-  <div class="cta-in wrap">
+<footer class="foot" data-tone="dark">
+  <div class="foot-cta wrap">
     <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
-    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
-    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+    <div class="cta-side"><p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a></div></div>
   </div>
-</section>
-<footer class="foot">
   <div class="foot-in wrap">
-    <div class="foot-brand">
-      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
-      <p>Electrical and Computer Engineering, American University of Beirut.</p>
-    </div>
+    <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
     <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
     <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
-    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a></div>
   </div>
+  <p class="foot-name wrap" aria-hidden="true" data-elastic><span class="fw"><i>H</i><i>A</i><i>D</i><i>I</i></span> <span class="fw"><i>A</i><i>L</i></span> <span class="fw"><i>S</i><i>H</i><i>M</i><i>A</i><i>I</i><i>S</i><i>S</i><i>A</i><i>N</i><i>I</i></span></p>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 Hadi Al Shmaissani.</p>
+    <p>&copy; 2026 Hadi Al Shmaissani</p>
     <a class="foot-top" href="#top">Back to top</a>
   </div>
 </footer>
-<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
-<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
-<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
-<script src="assets/js/site.js?v=64640992" defer></script>
-<script src="assets/js/demos.js?v=64640992" defer></script>
+<script src="assets/vendor/gsap.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/lenis.min.js?v=3caaa817" defer></script>
+<script src="assets/js/site.js?v=3caaa817" defer></script>
+<script src="assets/js/demos.js?v=3caaa817" defer></script>
 </body>
 </html>

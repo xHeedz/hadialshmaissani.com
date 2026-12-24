@@ -24,7 +24,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<link rel="stylesheet" href="assets/css/site.css?v=3caaa817">
 <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="project" id="top" style="--accent:#186cba;--accent-l:#186cba;--accent-d:#4dabf7">
@@ -50,15 +50,16 @@
 <article class="project">
   <header class="p-hero" data-tone="light" style="--tile:#e6eef5">
     <div class="p-hero-copy wrap">
-      <p class="p-result">In progress<span>EECE 460 Control Systems, Team 5</span></p>
       <h1 class="p-title">Anti Sway Gantry</h1>
-      <p class="p-tag">Move the load fast. Stop the swing.</p>
+      <p class="p-tag">Moves a hanging load fast without leaving it swinging.</p>
+      <p class="p-result">In progress<span>EECE 460 Control Systems, Team 5</span></p>
     </div>
     <div class="p-hero-media" data-rise><img class="render" src="assets/img/render/gantry.webp" alt="" width="1200" height="900" loading="eager" decoding="async"></div>
+    
   </header>
 
   <section class="p-overview wrap" id="overview">
-    <p class="statement" data-words>A cart on a linear guide carries a hanging load. The controller has to move it to a target fast without leaving it swinging. Modelling is done; the hardware build is next.</p>
+    <p class="lead">A cart on a linear guide carries a hanging load. The controller has to move it to a target fast without leaving it swinging. Modelling is done; the hardware build is next.</p>
     <ul class="highlights"><li>Phase one: a design and modelling notebook with a full MATLAB model.</li><li>An anti sway interface to command moves and watch the swing.</li><li>Driven by a 12 V DC gearmotor, 6.3 to 1, with a Hall encoder.</li></ul>
   </section>
 
@@ -83,36 +84,32 @@
 
   <nav class="p-next" aria-label="Next project">
     <a class="tile tile-next" href="project-edge-llm.html" data-tone="light" style="--tile:#e4f4ec">
-      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">On Premise Edge LLM</span><span class="tile-tag">A language model that never leaves the building.</span></div>
+      <div class="tile-copy"><span class="tile-title">On Premise Edge LLM</span><span class="tile-tag">A language model that never leaves the building.</span><span class="tile-meta">Next project</span></div>
       <div class="tile-media"><img class="render" src="assets/img/render/edge-llm.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
     </a>
   </nav>
 </article></main>
-<section class="cta" data-tone="dark">
-  <div class="cta-in wrap">
+<footer class="foot" data-tone="dark">
+  <div class="foot-cta wrap">
     <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
-    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
-    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+    <div class="cta-side"><p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a></div></div>
   </div>
-</section>
-<footer class="foot">
   <div class="foot-in wrap">
-    <div class="foot-brand">
-      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
-      <p>Electrical and Computer Engineering, American University of Beirut.</p>
-    </div>
+    <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
     <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
     <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
-    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a></div>
   </div>
+  <p class="foot-name wrap" aria-hidden="true" data-elastic><span class="fw"><i>H</i><i>A</i><i>D</i><i>I</i></span> <span class="fw"><i>A</i><i>L</i></span> <span class="fw"><i>S</i><i>H</i><i>M</i><i>A</i><i>I</i><i>S</i><i>S</i><i>A</i><i>N</i><i>I</i></span></p>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 Hadi Al Shmaissani.</p>
+    <p>&copy; 2026 Hadi Al Shmaissani</p>
     <a class="foot-top" href="#top">Back to top</a>
   </div>
 </footer>
-<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
-<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
-<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
-<script src="assets/js/site.js?v=64640992" defer></script>
+<script src="assets/vendor/gsap.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/lenis.min.js?v=3caaa817" defer></script>
+<script src="assets/js/site.js?v=3caaa817" defer></script>
 </body>
 </html>

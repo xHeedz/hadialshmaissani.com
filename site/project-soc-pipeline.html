@@ -24,7 +24,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<link rel="stylesheet" href="assets/css/site.css?v=3caaa817">
 <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="project" id="top" style="--accent:#0b7a8d;--accent-l:#0b7a8d;--accent-d:#3bc9db">
@@ -50,15 +50,16 @@
 <article class="project">
   <header class="p-hero" data-tone="dark" style="--tile:#0b1018">
     <div class="p-hero-copy wrap">
-      <p class="p-result">Hackathon<span>Technologia x 42 Beirut, Agentic AI and Cybersecurity Hackathon</span></p>
       <h1 class="p-title">AI Driven SOC Pipeline</h1>
-      <p class="p-tag">Firewall logs in. Triaged incidents out.</p>
+      <p class="p-tag">Turns firewall logs into triaged incidents.</p>
+      <p class="p-result">Hackathon<span>Technologia x 42 Beirut, Agentic AI and Cybersecurity Hackathon</span></p>
     </div>
     <div class="p-hero-media" data-rise><figure class="screen"><div class="screen-glass"><video data-loop muted playsinline loop preload="none" poster="assets/video/soc.jpg" aria-label="AI Driven SOC Pipeline, recorded from the working demo"><source src="assets/video/soc.mp4" type="video/mp4"></video></div><div class="screen-base" aria-hidden="true"></div></figure></div>
+    
   </header>
 
   <section class="p-overview wrap" id="overview">
-    <p class="statement" data-words>An n8n pipeline that reads firewall logs, keeps what matters, enriches every source IP and hands the events to three LLM agents that write incident summaries.</p>
+    <p class="lead">An n8n pipeline that reads firewall logs, keeps what matters, enriches every source IP and hands the events to three LLM agents that write incident summaries.</p>
     <ul class="highlights"><li>Filters by severity, anomaly score and action before any model runs.</li><li>Enrichment from AbuseIPDB, VirusTotal, AlienVault OTX and GeoIP; a timed out lookup degrades instead of dropping the event.</li><li>GPT, Gemini and DeepSeek agents compared side by side.</li></ul>
   </section>
 
@@ -86,36 +87,32 @@
 
   <nav class="p-next" aria-label="Next project">
     <a class="tile tile-next" href="project-science-fair.html" data-tone="light" style="--tile:#e8edfb">
-      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">Science Fair Builds</span><span class="tile-tag">Where it started.</span></div>
+      <div class="tile-copy"><span class="tile-title">Science Fair Builds</span><span class="tile-tag">A leak detector and a fire alarm, built at school.</span><span class="tile-meta">Next project</span></div>
       <div class="tile-media"><img class="render" src="assets/img/render/science-fair.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
     </a>
   </nav>
 </article></main>
-<section class="cta" data-tone="dark">
-  <div class="cta-in wrap">
+<footer class="foot" data-tone="dark">
+  <div class="foot-cta wrap">
     <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
-    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
-    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+    <div class="cta-side"><p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a></div></div>
   </div>
-</section>
-<footer class="foot">
   <div class="foot-in wrap">
-    <div class="foot-brand">
-      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
-      <p>Electrical and Computer Engineering, American University of Beirut.</p>
-    </div>
+    <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
     <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
     <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
-    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a></div>
   </div>
+  <p class="foot-name wrap" aria-hidden="true" data-elastic><span class="fw"><i>H</i><i>A</i><i>D</i><i>I</i></span> <span class="fw"><i>A</i><i>L</i></span> <span class="fw"><i>S</i><i>H</i><i>M</i><i>A</i><i>I</i><i>S</i><i>S</i><i>A</i><i>N</i><i>I</i></span></p>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 Hadi Al Shmaissani.</p>
+    <p>&copy; 2026 Hadi Al Shmaissani</p>
     <a class="foot-top" href="#top">Back to top</a>
   </div>
 </footer>
-<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
-<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
-<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
-<script src="assets/js/site.js?v=64640992" defer></script>
+<script src="assets/vendor/gsap.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/lenis.min.js?v=3caaa817" defer></script>
+<script src="assets/js/site.js?v=3caaa817" defer></script>
 </body>
 </html>

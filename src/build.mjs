@@ -10,7 +10,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(root, '../site');
 // cache key for css and js: changes only when those files change, so rebuilds without asset edits leave the HTML untouched
 const assetDir = path.join(out, 'assets');
-const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js'].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/road.js'].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
 
 // visible text never shows a hyphen; names that need one are kept
 const KEEP = ['RISC-V', 'RED-V', 'NCA-GENL', 'NCA-AIIO', 'Cortex-M'];
@@ -23,8 +23,10 @@ const nod = (s) => {
 };
 const esc = (s = '') => nod(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const isExt = (h) => /^https?:/.test(h) || /\.(pdf|jpe?g|png)$/i.test(h);
+// links to files Hadi has not sent yet stay off the page until the file is in site/
+const ready = (h) => !!h && (/^(https?:|mailto:|tel:|#)/.test(h) || /\.html(#|$)/.test(h) || fs.existsSync(path.join(out, h)));
 const attrs = (h) => (isExt(h) ? ' target="_blank" rel="noopener"' : '');
-const P = Object.fromEntries(C.projects.map((p) => [p.slug, { ...p, ...C.looks[p.slug] }]));
+const P = Object.fromEntries(C.projects.map((p) => [p.slug, { ...p, ...C.looks[p.slug], links: p.links.filter(([, h]) => ready(h)) }]));
 const all = Object.values(P);
 const sorted = [...all].sort((a, b) => b.sort - a.sort);
 const featured = all.filter((p) => p.featured).sort((a, b) => a.featured - b.featured);
@@ -42,6 +44,12 @@ const coverImg = (p, eager = false) => `<img class="cover-img" src="${work(p.cov
 const renderImg = (p, eager = false) => p.coverImg ? coverImg(p, eager) : `<img class="render" src="${renderSrc(p)}" alt="" width="1200" height="900" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
 
 // a live three.js scene with the static render underneath as fallback
+const TEMPERS = ['Conservative', 'Normal', 'Aggressive'];
+const readout = () => `<div class="drive">
+  <p class="drive-ai" aria-hidden="true"><span data-ai>0</span><em data-ai-word></em></p>
+  <dl class="drive-terms" aria-hidden="true">${[['speed', 'Speed'], ['accel', 'Acceleration'], ['gap', 'Gap ahead'], ['drift', 'Lateral drift']].map(([k, l]) => `<div data-gauge="${k}"><dt>${l}</dt><dd><b></b><span><i></i></span></dd></div>`).join('')}</dl>
+  <div class="seg" data-glide role="group" aria-label="How the white car drives">${TEMPERS.map((t, i) => `<button type="button" data-temper aria-pressed="${!i}"${i ? '' : ' class="on"'}>${t}</button>`).join('')}</div>
+</div>`;
 const scene = (p, mode, eager) => `<div class="scene" data-scene="${p.scene}" data-mode="${mode}">${renderImg(p, eager)}<canvas aria-hidden="true"></canvas></div>`;
 
 // a screen with a looping recording from the project demo
@@ -53,26 +61,28 @@ function heroMedia(p, where) {
   return renderImg(p, where === 'page');
 }
 
-const btn = (label, href, cls = '') => `<a class="btn ${cls}" href="${href}"${attrs(href)}>${esc(label)}</a>`;
+const btn = (label, href, cls = '') => !ready(href) ? '' : `<a class="btn ${cls}" href="${href}"${attrs(href)}>${esc(label)}</a>`;
 
 /* ------------------------------------------------------------ tiles */
 function featureTile(p) {
-  return `<section class="tile tile-xl" data-tone="${tone(p)}" style="--tile:${p.bg}">
+  const drive = p.scene === 'road';
+  return `<section class="tile tile-xl${drive ? ' tile-drive' : p.coverImg ? ' tile-wide' : ''}"${drive ? ' data-drive' : ''} data-tone="${tone(p)}" style="--tile:${p.bg}">
     <div class="tile-copy">
       <h3 class="tile-title">${titleHtml(p)}</h3>
       <p class="tile-tag">${esc(p.tagline)}</p>
-      <div class="actions">${btn('View project', p.file, 'solid')}${p.demo ? btn('Try the demo', `${p.file}#try`) : ''}</div>
+      <div class="actions">${btn('View project', p.file, 'solid')}${p.demo ? `<a class="more" href="${p.file}#try">Try the demo</a>` : ''}</div>
     </div>
-    <div class="tile-media" data-rise>${heroMedia(p, 'feature')}</div>
+    <div class="tile-media"${drive ? '' : ' data-rise'}>${heroMedia(p, 'feature')}</div>
+    ${drive ? readout() : ''}
   </section>`;
 }
 
 function cardTile(p) {
   return `<a class="tile tile-card" href="${p.file}" data-tone="${tone(p)}" data-cat="${p.cat}" style="--tile:${p.bg}">
     <div class="tile-copy">
-      <span class="tile-meta">${esc(p.result)}, ${esc(p.year)}</span>
       <span class="tile-title">${titleHtml(p)}</span>
       <span class="tile-tag">${esc(p.tagline)}</span>
+      <span class="tile-meta">${esc(p.result)}, ${esc(p.year)}</span>
     </div>
     <div class="tile-media">${p.heroVideo ? screen(p.video, `${p.title}, recorded from the working demo`) : renderImg(p)}</div>
   </a>`;
@@ -156,27 +166,23 @@ ${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/t
 
 function foot({ scripts = [], three = false, page = '' } = {}) {
   const s = ['assets/vendor/gsap.min.js', 'assets/vendor/ScrollTrigger.min.js', 'assets/vendor/lenis.min.js', 'assets/js/site.js', ...scripts];
-  const cta = page === 'contact' ? '' : `
-<section class="cta" data-tone="dark">
-  <div class="cta-in wrap">
+  const name = C.site.name.toUpperCase().split(' ').map((w) => `<span class="fw">${[...w].map((c) => `<i>${c}</i>`).join('')}</span>`).join(' ');
+  return `</main>
+<footer class="foot" data-tone="dark">
+  ${page === 'contact' ? '' : `<div class="foot-cta wrap">
     <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
-    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
-    <div class="actions">${btn('Get in touch', 'contact.html', 'solid')}${btn('Download CV', 'cv.pdf')}</div>
-  </div>
-</section>`;
-  return `</main>${cta}
-<footer class="foot">
+    <div class="cta-side"><p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions">${btn('Get in touch', 'contact.html', 'solid')}${btn('Download CV', 'cv.pdf')}</div></div>
+  </div>`}
   <div class="foot-in wrap">
-    <div class="foot-brand">
-      <a class="logo" href="index.html">${C.site.name}</a>
-      <p>Electrical and Computer Engineering, American University of Beirut.</p>
-    </div>
+    <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
     <nav class="foot-col" aria-label="Footer"><h2>Site</h2>${[['index.html', 'Home'], ...NAV].map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</nav>
     <div class="foot-col"><h2>Contact</h2><a href="mailto:${C.site.email}">${C.site.email}</a><a href="mailto:${C.site.email2}">${C.site.email2}</a><a href="${C.site.phoneHref}">${C.site.phone}</a></div>
-    <div class="foot-col"><h2>Elsewhere</h2><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a>${[['CV', 'cv.pdf'], ['Portfolio PDF', 'portfolio.pdf']].filter(([, h]) => ready(h)).map(([l, h]) => `<a href="${h}" target="_blank" rel="noopener">${l}</a>`).join('')}</div>
   </div>
+  <p class="foot-name wrap" aria-hidden="true" data-elastic>${name}</p>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 ${C.site.name}.</p>
+    <p>&copy; 2026 ${C.site.name}</p>
     <a class="foot-top" href="#top">Back to top</a>
   </div>
 </footer>
@@ -186,7 +192,7 @@ ${three ? `<script type="module" src="assets/js/scenes.js?v=${V}"></script>\n` :
 }
 
 function rows(list, cls = '') {
-  return `<ul class="rows ${cls}">${list.map(([a, b, c, href]) => `<li>${href ? `<a href="${href}"${attrs(href)}>` : '<div>'}<span class="r1">${esc(a)}</span><span class="r2">${esc(b)}</span>${c ? `<span class="r3">${esc(c)}</span>` : ''}${href ? '</a>' : '</div>'}</li>`).join('')}</ul>`;
+  return `<ul class="rows ${cls}">${list.map(([a, b, c0, h0]) => { const href = ready(h0) ? h0 : null, c = c0 === 'View' && !href ? '' : c0; return `<li>${href ? `<a href="${href}"${attrs(href)}>` : '<div>'}<span class="r1">${esc(a)}</span><span class="r2">${esc(b)}</span>${c ? `<span class="r3">${esc(c)}</span>` : ''}${href ? '</a>' : '</div>'}</li>`; }).join('')}</ul>`;
 }
 const block = (title, inner, cls = '') => `<section class="block wrap ${cls}"><h2 class="block-title">${title}</h2><div class="block-body">${inner}</div></section>`;
 const pageHead = (title, sub = '') => `<header class="page-head wrap"><h1 class="page-title">${title}</h1>${sub ? `<p class="page-sub">${sub}</p>` : ''}</header>`;
@@ -221,16 +227,13 @@ function home() {
 </section>
 
 <section class="showcase" aria-labelledby="sel">
-  <h2 class="sr" id="sel">Selected work</h2>
+  <h2 class="sr" id="sel">Selected projects</h2>
   ${featured.slice(0, 4).map(featureTile).join('\n  ')}
   <div class="cards">${grid.map(cardTile).join('')}</div>
   <p class="showcase-more">${btn(`See all ${all.length} projects`, 'projects.html', 'solid')}</p>
 </section>
 
-<section class="now-sec wrap">
-  <h2 class="sec-title">What I’m working on</h2>
-  <ul class="now">${C.now.map(([k, t, s]) => `<li><span class="now-k">${esc(k)}</span><strong>${esc(t)}</strong><span>${esc(s)}</span></li>`).join('')}</ul>
-</section>
+${block('What I’m working on', rows(C.now), 'now-sec')}
 ` + foot({ three: true });
 }
 
@@ -243,11 +246,11 @@ ${pageHead('Projects', 'Research, hackathon builds, coursework and personal proj
   <div class="ring">${sorted.map((p, i) => `<a class="ring-card" href="${p.file}" data-tone="${tone(p)}" style="--tile:${p.bg};--i:${i}"><span class="rc-media">${renderImg(p)}</span><span class="rc-name">${esc(p.title)}</span><span class="rc-year">${esc(p.year)}</span></a>`).join('')}</div>
 </section>
 <div class="wrap work-tools">
-  <div class="filters" role="group" aria-label="Filter projects">
+  <div class="filters" data-glide role="group" aria-label="Filter projects">
     <button type="button" class="chip on" data-filter="all" aria-pressed="true">All <sup>${all.length}</sup></button>
     ${Object.entries(C.categories).map(([k, l]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="false">${l} <sup>${counts[k]}</sup></button>`).join('')}
   </div>
-  <div class="seg" role="group" aria-label="Layout"><button type="button" class="on" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
+  <div class="seg" data-glide role="group" aria-label="Layout"><button type="button" class="on" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
 </div>
 <section class="showcase showcase-work"><div class="cards" data-grid>${sorted.map(cardTile).join('')}</div></section>
 ` + foot();
@@ -256,7 +259,7 @@ ${pageHead('Projects', 'Research, hackathon builds, coursework and personal proj
 /* ------------------------------------------------------------ project */
 function project(p) {
   const next = sorted[(sorted.indexOf(p) + 1) % sorted.length];
-  const live = !!p.scene;
+  const live = !!p.scene, drive = p.scene === 'road';
   const shots = [];
   if (p.video && !p.heroVideo) shots.push(['video', p.video, p.video === 'fire' ? 'Dispatch dashboard, recorded from the demo' : 'Log analyzer, recorded from the demo']);
   if (p.cover === 'img') shots.push(['img', p.slug, p.shotCaption || `${p.title}, from the project`]);
@@ -275,17 +278,18 @@ function project(p) {
   <span class="local-progress" data-progress aria-hidden="true"></span>
 </nav>
 <article class="project">
-  <header class="p-hero" data-tone="${tone(p)}" style="--tile:${p.bg}">
+  <header class="p-hero${drive ? ' p-hero-drive' : ''}"${drive ? ' data-drive' : ''} data-tone="${tone(p)}" style="--tile:${p.bg}">
     <div class="p-hero-copy wrap">
-      <p class="p-result">${esc(p.result)}<span>${esc(p.context)}</span></p>
       <h1 class="p-title">${titleHtml(p)}</h1>
       <p class="p-tag">${esc(p.tagline)}</p>
+      <p class="p-result">${esc(p.result)}<span>${esc(p.context)}</span></p>
     </div>
-    <div class="p-hero-media" data-rise>${heroMedia(p, 'page')}</div>
+    <div class="p-hero-media"${drive ? '' : ' data-rise'}>${heroMedia(p, 'page')}</div>
+    ${drive ? readout() : ''}
   </header>
 
   <section class="p-overview wrap" id="overview">
-    <p class="statement" data-words>${esc(p.overview)}</p>
+    <p class="lead">${esc(p.overview)}</p>
     <ul class="highlights">${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
   </section>
 
@@ -303,7 +307,7 @@ function project(p) {
   </section>` : ''}
 
   ${p.demo ? `<section class="p-try" id="try" data-tone="${tone(p)}" style="--tile:${p.bg}">
-    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2><p class="p-try-sub">${esc(p.demo.title)}</p></div>
+    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2></div>
     <div class="wrap"><div class="demo-card"><div class="demo-bar"><h3>${esc(p.demo.title)}</h3><p>${esc(p.demo.hint)}</p></div><div class="demo" data-demo="${p.demo.key}"><noscript><p class="demo-noscript">This demo needs JavaScript.</p></noscript></div></div></div>
   </section>` : ''}
 
@@ -316,7 +320,7 @@ function project(p) {
 
   <nav class="p-next" aria-label="Next project">
     <a class="tile tile-next" href="${next.file}" data-tone="${tone(next)}" style="--tile:${next.bg}">
-      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">${titleHtml(next)}</span><span class="tile-tag">${esc(next.tagline)}</span></div>
+      <div class="tile-copy"><span class="tile-title">${titleHtml(next)}</span><span class="tile-tag">${esc(next.tagline)}</span><span class="tile-meta">Next project</span></div>
       <div class="tile-media">${renderImg(next)}</div>
     </a>
   </nav>
@@ -332,19 +336,19 @@ function aboutPage() {
   <div class="about-text">
     <h1 class="page-title">About</h1>
     ${A.bio.map((t) => `<p>${esc(t)}</p>`).join('')}
-    <div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</div>
+    <div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}${btn('Get in touch', 'contact.html', ready('cv.pdf') ? '' : 'solid')}</div>
   </div>
 </section>
 <section class="wrap"><dl class="facts">${A.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
 <section class="wrap about-nums"><dl class="figures"><div><dt>Research groups</dt><dd data-count>3</dd></div><div><dt>Clubs and organizations</dt><dd data-count>${A.orgs.length}</dd></div><div><dt>Certificates</dt><dd data-count>${A.certificates.length}</dd></div><div><dt>Projects</dt><dd data-count>${all.length}</dd></div></dl></section>
 ${block('Education', rows(C.education))}
 ${block('Experience', `<ol class="tl" data-timeline><span class="tl-fill" aria-hidden="true"></span>${C.experience.map(([role, org, when, det]) => `<li><span class="tl-dot" aria-hidden="true"></span><p class="tl-when">${esc(when)}</p><h3 class="tl-role">${esc(role)}</h3><p class="tl-org">${esc(org)}</p><p class="tl-det">${esc(det)}</p></li>`).join('')}</ol>`)}
-${block('Clubs and organizations', `<ul class="orgs">${A.orgs.map(([org, role, det]) => `<li><strong>${esc(org)}</strong><span>${esc(role)}</span>${det ? `<small>${esc(det)}</small>` : ''}</li>`).join('')}</ul>`)}
-${block('Awards and honors', `<ul class="awards">${C.honors.map(([y, t, by, h]) => { const m = t.match(/^(\d+(st|nd|rd|th))\b/); const big = m ? m[1] : y.replace(' to now', ''); return `<li>${h ? `<a href="${h}"${attrs(h)}>` : '<div>'}<span class="aw-big">${esc(big)}</span><span class="aw-t">${esc(m ? t.slice(m[0].length).replace(/^[ ,]+/, '').replace(/^place, /, '') : t)}</span><span class="aw-by">${esc(by)}${m || / to /.test(y) ? `, ${esc(y)}` : ''}</span>${h ? '</a>' : '</div>'}</li>`; }).join('')}</ul>`)}
+${block('Clubs and organizations', `<ul class="orgs">${A.orgs.map(([org, role, det]) => `<li><strong>${esc(org)}</strong><div><span>${esc(role)}</span>${det ? `<small>${esc(det)}</small>` : ''}</div></li>`).join('')}</ul>`)}
+${block('Awards and honors', `<ul class="awards">${C.honors.map(([y, t, by, h0]) => { const h = ready(h0) ? h0 : null; const m = t.match(/^(\d+(st|nd|rd|th))\b/); const big = m ? m[1] : y.replace(' to now', ''); return `<li>${h ? `<a href="${h}"${attrs(h)}>` : '<div>'}<span class="aw-big">${esc(big)}</span><span class="aw-t">${esc(m ? t.slice(m[0].length).replace(/^[ ,]+/, '').replace(/^place, /, '') : t)}</span><span class="aw-by">${esc(by)}${m || / to /.test(y) ? `, ${esc(y)}` : ''}</span>${h ? '</a>' : '</div>'}</li>`; }).join('')}</ul>`)}
 ${block('Hackathons and programs', rows(C.events))}
 ${block('Writing', rows(C.writing.map(([k, t, h]) => [k, t, 'LinkedIn', h])))}
 ${block('Certificates', `<div class="ctabs" data-ctabs>
-  <div class="seg" role="group" aria-label="Certificates">${[['earned', 'Earned', A.certificates.length], ['progress', 'In progress', A.working.length], ['ws', 'Workshops', A.workshops.length]].map(([k, l, n], i) => `<button type="button" data-ct="${k}" aria-pressed="${!i}"${i ? '' : ' class="on"'}>${l} <sup>${n}</sup></button>`).join('')}</div>
+  <div class="seg" data-glide role="group" aria-label="Certificates">${[['earned', 'Earned', A.certificates.length], ['progress', 'In progress', A.working.length], ['ws', 'Workshops', A.workshops.length]].map(([k, l, n], i) => `<button type="button" data-ct="${k}" aria-pressed="${!i}"${i ? '' : ' class="on"'}>${l} <sup>${n}</sup></button>`).join('')}</div>
   <div class="ct-panel on" data-cp="earned"><h3 class="ct-h">Earned</h3>${rows(A.certificates.map(([t, y, h]) => [y, t, 'View', h]))}</div>
   <div class="ct-panel" data-cp="progress"><h3 class="ct-h">In progress</h3>${rows(A.working.map(([t, s]) => [s, t, '']))}</div>
   <div class="ct-panel" data-cp="ws"><h3 class="ct-h">Workshops</h3><p class="pills">${A.workshops.map((o) => `<span>${esc(o)}</span>`).join('')}</p></div>
@@ -359,9 +363,9 @@ function skillsPage() {
   const nSkills = C.skills.reduce((a, [, l]) => a + l.length, 0);
   const used = new Set(C.skills.flatMap(([, l]) => l.flatMap(([, u]) => u)));
   return head({ title: 'Skills', page: 'skills', file: 'skills.html', og: 'skills', desc: 'Skills and tools of Hadi Al Shmaissani, each linked to the projects that used it.' }) + `
-${pageHead('Skills', 'Pick an area, then hover a skill to see where I used it, or a project to see what went into it.')}
+${pageHead('Skills', 'Pick an area, then point at a skill to see where I used it.')}
 <section class="wrap"><dl class="figures figures-left"><div><dt>Skills and tools</dt><dd data-count>${nSkills}</dd></div><div><dt>Projects they connect to</dt><dd data-count>${used.size}</dd></div><div><dt>Areas</dt><dd data-count>${C.skills.length}</dd></div></dl></section>
-<div class="wrap skill-tabs" role="tablist" aria-label="Skill areas">${C.skills.map(([g], i) => `<button type="button" role="tab" id="tab-${slug(g)}" aria-controls="panel-${slug(g)}" aria-selected="${!i}" class="${i ? '' : 'on'}" data-tab="${slug(g)}">${esc(g)}</button>`).join('')}</div>
+<div class="wrap"><div class="skill-tabs" data-glide role="tablist" aria-label="Skill areas">${C.skills.map(([g], i) => `<button type="button" role="tab" id="tab-${slug(g)}" aria-controls="panel-${slug(g)}" aria-selected="${!i}" class="${i ? '' : 'on'}" data-tab="${slug(g)}">${esc(g)}</button>`).join('')}</div></div>
 <div class="wrap skill-panels">
 ${C.skills.map(([g, list], i) => {
     const projs = [...new Set(list.flatMap(([, u]) => u))];
@@ -415,7 +419,7 @@ ${(() => {
 </section>
 <section class="wrap c-head"><h2 class="sec-title">Completed and in progress</h2></section>
 <section class="wrap c-tools">
-  <div class="filters" role="group" aria-label="Category">${[['all', 'All'], ...Object.entries(cat)].map(([k, l], i) => `<button type="button" class="chip${i ? '' : ' on'}" data-cfilter="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
+  <div class="filters" data-glide role="group" aria-label="Category">${[['all', 'All'], ...Object.entries(cat)].map(([k, l], i) => `<button type="button" class="chip${i ? '' : ' on'}" data-cfilter="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
   <input class="search" type="search" placeholder="Search courses" aria-label="Search courses" data-csearch>
 </section>
 <div data-terms>
@@ -439,7 +443,6 @@ function contactPage() {
 ${pageHead('Contact', 'Open to summer 2027 internships and research. I reply within a day.')}
 <section class="globe-tile" data-tone="dark">
   <div class="globe-copy">
-    <p class="globe-k">Where I am</p>
     <h2 class="globe-title">Beirut now. Barcelona from spring 2027.</h2>
     <p class="c-clock" data-clock>Local time in Beirut</p>
     <p class="globe-legend"><span><i class="pin-a"></i>Beirut</span><span><i class="pin-b"></i>Barcelona</span></p>
@@ -447,24 +450,23 @@ ${pageHead('Contact', 'Open to summer 2027 internships and research. I reply wit
   <div class="scene globe-scene" data-scene="globe" data-mode="view"><img class="render" src="assets/img/render/globe.webp" alt="" width="1200" height="900" loading="lazy"><canvas aria-hidden="true"></canvas></div>
 </section>
 <section class="wrap contact">
-  <div class="c-card c-mail">
-    <h2>Email</h2>
-    <div class="c-line"><a href="mailto:${C.site.email}">${C.site.email}</a>${copy(C.site.email)}</div>
-    <div class="c-line"><a href="mailto:${C.site.email2}">${C.site.email2}</a>${copy(C.site.email2)}</div>
-  </div>
-  <div class="c-card"><h2>Phone</h2><a class="c-big" href="${C.site.phoneHref}">${C.site.phone}</a></div>
-  <a class="c-card c-link" href="${C.site.linkedin}" target="_blank" rel="noopener"><h2>LinkedIn</h2><p class="c-big">Hadi Al Shmaissani</p></a>
-  <a class="c-card c-link" href="${C.site.github}" target="_blank" rel="noopener"><h2>GitHub</h2><p class="c-big">xHeedz</p></a>
-  <div class="c-card"><h2>Open to</h2><p class="c-big">Summer 2027 internships</p><p>AI, hardware and systems roles, and research.</p></div>
-  <div class="c-card c-docs"><div><h2>Documents</h2><p class="c-big">CV and portfolio</p></div><div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</div></div>
+  <dl class="c-list">
+    ${[C.site.email, C.site.email2].map((e, i) => `<div><dt>${i ? 'Gmail' : 'Email'}</dt><dd><a href="mailto:${e}">${e}</a>${copy(e)}</dd></div>`).join('')}
+    <div><dt>Phone</dt><dd><a href="${C.site.phoneHref}">${C.site.phone}</a></dd></div>
+    <div><dt>LinkedIn</dt><dd><a href="${C.site.linkedin}" target="_blank" rel="noopener">Hadi Al Shmaissani</a></dd></div>
+    <div><dt>GitHub</dt><dd><a href="${C.site.github}" target="_blank" rel="noopener">xHeedz</a></dd></div>
+    <div><dt>Open to</dt><dd><p>AI, hardware and systems internships in summer 2027, and research.</p></dd></div>
+    ${ready('cv.pdf') || ready('portfolio.pdf') ? `<div><dt>Documents</dt><dd class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</dd></div>` : ''}
+  </dl>
 </section>
-<section class="wrap compose" data-compose data-to="${C.site.email}">
+<section class="wrap compose" data-compose data-to="${C.site.email}"><div class="compose-head">
   <h2 class="sec-title">Write to me</h2>
-  <p class="page-sub">Pick a topic, write a few lines, and it opens in your email app ready to send.</p>
-  <div class="filters" role="group" aria-label="Topic">${['Internship', 'Research', 'A project', 'Something else'].map((t, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-topic="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
+  <p class="page-sub">Pick a topic, write a few lines, and it opens in your email app ready to send.</p></div>
+  <div class="compose-form">
+  <div class="filters" data-glide role="group" aria-label="Topic">${['Internship', 'Research', 'A project', 'Something else'].map((t, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-topic="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
   <label class="sr" for="c-name">Your name</label><input class="field" id="c-name" type="text" placeholder="Your name" autocomplete="name" data-cname>
   <label class="sr" for="c-msg">Message</label><textarea class="field" id="c-msg" rows="5" placeholder="Your message" data-cmsg></textarea>
-  <div class="actions"><button class="btn solid" type="button" data-csend>Open in your email app</button></div>
+  <div class="actions"><button class="btn solid" type="button" data-csend>Open in your email app</button></div></div>
 </section>
 ` + foot({ page: 'contact', three: true });
 }
@@ -477,7 +479,9 @@ ${pageHead('Page not found', 'This page moved or never existed.')}
 
 const pages = { 'index.html': home(), 'projects.html': workPage(), 'work.html': redirect('projects.html'), 'about.html': aboutPage(), 'skills.html': skillsPage(), 'courses.html': coursesPage(), 'journey.html': journeyPage(), 'contact.html': contactPage(), '404.html': notFound() };
 all.forEach((p) => (pages[p.file] = project(p)));
-for (const [f, h] of Object.entries(pages)) fs.writeFileSync(path.join(out, f), h);
+// RISC-V stays on one line inside headings and leads
+const keepWhole = (h) => h.replace(/<(?:h[1-3]\b[^>]*|p class="lead")>[\s\S]*?<\/(?:h[1-3]|p)>/g, (t) => t.replace(/RISC-V(?![^<]*>)/g, '<span class="nb">RISC-V</span>'));
+for (const [f, h] of Object.entries(pages)) fs.writeFileSync(path.join(out, f), keepWhole(h));
 const indexed = ['index.html', 'projects.html', 'about.html', 'skills.html', 'courses.html', 'contact.html', ...all.map((p) => p.file)];
 fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((f) => `  <url><loc>${C.site.url}/${f === 'index.html' ? '' : f}</loc><priority>${f === 'index.html' ? '1.0' : f.startsWith('project-') ? '0.7' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${C.site.url}/sitemap.xml\n`);

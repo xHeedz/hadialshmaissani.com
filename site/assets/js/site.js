@@ -56,36 +56,59 @@
     doc.classList.toggle('theme-dark', dark);
     tb.setAttribute('aria-pressed', String(dark));
     try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* storage off */ }
-    const m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#000000' : '#f5f5f7');
+    const m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#0b0b0d' : '#f5f5f7');
     if (makeFade) makeFade();
     onScroll();
   };
   if (tb) { tb.setAttribute('aria-pressed', String(doc.classList.contains('theme-dark'))); tb.addEventListener('click', () => setTheme(!doc.classList.contains('theme-dark'))); }
-  if (doc.classList.contains('theme-dark')) { const m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#000000'); }
+  if (doc.classList.contains('theme-dark')) { const m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#0b0b0d'); }
 
-  /* mobile menu */
+  /* a pill that glides to the chosen button */
+  const gliders = $$('[data-glide]').map((box) => {
+    const pill = document.createElement('span'); pill.className = 'glide'; pill.setAttribute('aria-hidden', 'true');
+    let was = null;
+    const move = (animate) => {
+      const b = $('button.on', box); if (!b || !b.offsetWidth) return;
+      const to = { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight };
+      const now = was && pill.getBoundingClientRect(), base = box.getBoundingClientRect();
+      Object.assign(pill.style, { width: `${to.w}px`, height: `${to.h}px`, transform: `translate(${to.x}px, ${to.y}px)` });
+      if (animate && motion && was) {
+        // starts from wherever the pill is right now, so a second tap turns it around mid way
+        const fx = now.left - base.left - box.clientLeft + box.scrollLeft, fy = now.top - base.top - box.clientTop;
+        pill.getAnimations().forEach((a) => a.cancel());
+        pill.animate([{ transform: `translate(${fx}px, ${fy}px)`, width: `${now.width}px`, height: `${now.height}px` }, { transform: `translate(${to.x}px, ${to.y}px)`, width: `${to.w}px`, height: `${to.h}px` }], { duration: 480, easing: 'cubic-bezier(.3, 1.25, .4, 1)' });
+      }
+      was = to;
+    };
+    box.prepend(pill); box.classList.add('gliding'); move(false);
+    $$('button', box).forEach((b) => new MutationObserver(() => { if (b.classList.contains('on')) move(true); }).observe(b, { attributes: true, attributeFilter: ['class'] }));
+    new ResizeObserver(() => move(false)).observe(box);
+    return move;
+  });
+  if (document.fonts) document.fonts.ready.then(() => gliders.forEach((m) => m(false)));
+
+  /* mobile menu: opens from its own button */
   const mb = $('[data-menu-btn]'), menu = $('[data-menu]');
+  let closing = 0;
   const setMenu = (open) => {
+    clearTimeout(closing);
     mb.setAttribute('aria-expanded', String(open)); mb.textContent = open ? 'Close' : 'Menu';
-    menu.hidden = !open; body.classList.toggle('menu-open', open);
+    if (open) { menu.hidden = false; menu.getBoundingClientRect(); } else closing = setTimeout(() => (menu.hidden = true), motion ? 560 : 0);
+    menu.classList.toggle('open', open); body.classList.toggle('menu-open', open);
     if (lenis) open ? lenis.stop() : lenis.start();
-    if (open && motion) gs.fromTo($$('a', menu), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.04, ease: 'expo.out' });
     onScroll();
   };
-  mb.addEventListener('click', () => setMenu(menu.hidden));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+  mb.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); mb.focus(); } });
 
-  /* fade out before leaving for another page */
+  /* the picture on a tapped project tile is the one that grows into the next page */
   document.addEventListener('click', (e) => {
-    const a = e.target.closest('a');
-    if (!a || !motion || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || a.target === '_blank') return;
-    const href = a.getAttribute('href') || '';
-    if (!/\.html(#.*)?$/.test(href) || /^https?:/.test(href)) return;
-    e.preventDefault();
-    body.classList.add('leaving');
-    setTimeout(() => (location.href = a.href), 260);
+    const a = e.target.closest('a[href^="project-"]');
+    if (!a || e.defaultPrevented) return;
+    const pic = $('.tile-media, .rc-media', a.closest('.tile, .ring-card') || a);
+    if (!pic || !pic.offsetWidth) return;
+    $$('.p-hero-media, .tile-media, .rc-media').forEach((m) => (m.style.viewTransitionName = m === pic ? 'shot' : 'none'));
   });
-  addEventListener('pageshow', (e) => { if (e.persisted) body.classList.remove('leaving'); });
 
   /* count up numbers like 4.0, 2nd, +0.268, 29.3 s */
   const countUp = (el) => {
@@ -342,6 +365,26 @@
       ST && ST.refresh();
     };
     $$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, true)));
+    // list view: the project picture follows the cursor
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const peek = document.createElement('div'); peek.className = 'peek'; peek.setAttribute('aria-hidden', 'true'); body.appendChild(peek);
+      let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
+      const run = () => { x += (tx - x) * 0.16; y += (ty - y) * 0.16; peek.style.transform = `translate(${x}px, ${y}px)`; raf = peek.classList.contains('on') ? requestAnimationFrame(run) : 0; };
+      const aim = (e) => { tx = Math.min(innerWidth - 320, e.clientX + 28); ty = Math.min(innerHeight - 245, Math.max(70, e.clientY - 110)); if (!motion) peek.style.transform = `translate(${tx}px, ${ty}px)`; };
+      cards.forEach((c) => {
+        const img = $('img', c), vid = $('video', c), src = img ? img.getAttribute('src') : vid ? vid.getAttribute('poster') : '';
+        c.addEventListener('pointerenter', (e) => {
+          if (!grid.classList.contains('list') || !src) return;
+          aim(e); if (!peek.classList.contains('on')) { x = tx; y = ty; }
+          const im = new Image(); im.src = src; im.alt = ''; if (src.endsWith('.jpg')) im.className = 'cover-img';
+          peek.replaceChildren(im); peek.style.background = c.style.getPropertyValue('--tile'); peek.classList.add('on');
+          if (motion && !raf) raf = requestAnimationFrame(run);
+        });
+        c.addEventListener('pointermove', aim);
+      });
+      grid.addEventListener('pointerleave', () => peek.classList.remove('on'));
+      addEventListener('scroll', () => peek.classList.remove('on'), { passive: true });
+    }
     let saved = 'grid'; try { saved = localStorage.getItem('projectsView') || 'grid'; } catch (e) { /* storage off */ }
     if (saved === 'list') setView('list', false);
   }
@@ -381,9 +424,32 @@
     });
   }
 
-  /* copy email */
+  /* copy email: the button itself turns into the check */
   $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    if (b.classList.contains('ok')) return;
     try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { return; }
-    const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => (b.textContent = t), 1600);
+    b.classList.add('ok'); b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.4 3.4L13 5" pathLength="1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Copied';
+    setTimeout(() => { b.classList.remove('ok'); b.textContent = 'Copy'; }, 1600);
   }));
+
+  /* footer: letters near the cursor stretch, then spring back */
+  const name = $('[data-elastic]'), hover = matchMedia('(hover: hover)').matches;
+  if (name && motion && hover) {
+    const ls = $$('i', name).map((n) => ({ n, s: 1, v: 0, to: 1 }));
+    let raf = 0;
+    const run = () => {
+      let busy = false;
+      ls.forEach((l) => { l.v = (l.v + (l.to - l.s) * 0.14) * 0.76; l.s += l.v; if (Math.abs(l.to - l.s) + Math.abs(l.v) > 0.002) busy = true; l.n.style.transform = `scaleY(${l.s.toFixed(3)})`; });
+      raf = busy ? requestAnimationFrame(run) : 0;
+    };
+    const go = () => { if (!raf) raf = requestAnimationFrame(run); };
+    name.addEventListener('pointermove', (e) => { ls.forEach((l) => { const r = l.n.getBoundingClientRect(), d = (e.clientX - r.left - r.width / 2) / (name.clientWidth * 0.09); l.to = 1 + 0.55 * Math.exp(-d * d); }); go(); });
+    name.addEventListener('pointerleave', () => { ls.forEach((l) => (l.to = 1)); go(); });
+  }
+
+  /* the main button leans toward the cursor */
+  if (motion && hover) $$('.foot .btn.solid, .hero .btn.solid').forEach((b) => {
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); gs.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.18, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.3, ease: 'power2.out' }); });
+    b.addEventListener('pointerleave', () => gs.to(b, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)' }));
+  });
 })();

@@ -24,7 +24,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<link rel="stylesheet" href="assets/css/site.css?v=3caaa817">
 <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="project" id="top" style="--accent:#be490a;--accent-l:#be490a;--accent-d:#ffa94d">
@@ -50,15 +50,16 @@
 <article class="project">
   <header class="p-hero" data-tone="dark" style="--tile:#000000">
     <div class="p-hero-copy wrap">
-      <p class="p-result">Early stage<span>Personal learning project</span></p>
       <h1 class="p-title">Black Hole Simulation</h1>
       <p class="p-tag">Bending light around a black hole, from scratch.</p>
+      <p class="p-result">Early stage<span>Personal learning project</span></p>
     </div>
     <div class="p-hero-media" data-rise><img class="render" src="assets/img/render/black-hole.webp" alt="" width="1200" height="900" loading="eager" decoding="async"></div>
+    
   </header>
 
   <section class="p-overview wrap" id="overview">
-    <p class="statement" data-words>A learning project in three stages: photon paths bent by the Schwarzschild geodesic equation in 2D, then a CPU ray tracer, then GPU compute shaders. Every line written by hand.</p>
+    <p class="lead">A learning project in three stages: photon paths bent by the Schwarzschild geodesic equation in 2D, then a CPU ray tracer, then GPU compute shaders. Every line written by hand.</p>
     <ul class="highlights"><li>Stage one: 2D lensing of photon paths with the Schwarzschild geodesic equation.</li><li>Stage two: a ray tracer on the CPU.</li><li>Stage three: GPU compute shaders.</li></ul>
   </section>
 
@@ -83,36 +84,32 @@
 
   <nav class="p-next" aria-label="Next project">
     <a class="tile tile-next" href="project-dual-issue-cpu.html" data-tone="dark" style="--tile:#000000">
-      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">Dual Issue RISC-V CPU</span><span class="tile-tag">Two instructions every cycle, in Verilog.</span></div>
+      <div class="tile-copy"><span class="tile-title">Dual Issue RISC-V CPU</span><span class="tile-tag">Two instructions every cycle, in Verilog.</span><span class="tile-meta">Next project</span></div>
       <div class="tile-media"><img class="render" src="assets/img/render/chip.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
     </a>
   </nav>
 </article></main>
-<section class="cta" data-tone="dark">
-  <div class="cta-in wrap">
+<footer class="foot" data-tone="dark">
+  <div class="foot-cta wrap">
     <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
-    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
-    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+    <div class="cta-side"><p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a></div></div>
   </div>
-</section>
-<footer class="foot">
   <div class="foot-in wrap">
-    <div class="foot-brand">
-      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
-      <p>Electrical and Computer Engineering, American University of Beirut.</p>
-    </div>
+    <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
     <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
     <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
-    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a></div>
   </div>
+  <p class="foot-name wrap" aria-hidden="true" data-elastic><span class="fw"><i>H</i><i>A</i><i>D</i><i>I</i></span> <span class="fw"><i>A</i><i>L</i></span> <span class="fw"><i>S</i><i>H</i><i>M</i><i>A</i><i>I</i><i>S</i><i>S</i><i>A</i><i>N</i><i>I</i></span></p>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 Hadi Al Shmaissani.</p>
+    <p>&copy; 2026 Hadi Al Shmaissani</p>
     <a class="foot-top" href="#top">Back to top</a>
   </div>
 </footer>
-<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
-<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
-<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
-<script src="assets/js/site.js?v=64640992" defer></script>
+<script src="assets/vendor/gsap.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/lenis.min.js?v=3caaa817" defer></script>
+<script src="assets/js/site.js?v=3caaa817" defer></script>
 </body>
 </html>

@@ -30,10 +30,10 @@
       <div class="dm-stage" style="touch-action:none"><svg viewBox="0 0 520 420" data-st></svg></div>
       <div class="dm-side">
         <div class="dm-out"><span class="dm-label">Last thing 3ayn said</span><p class="dm-say" data-say style="font-size:1.35rem;font-weight:650;font-stretch:108%;line-height:1.25;min-height:2.6em">Nothing yet.</p><p class="dm-say-ar" lang="ar" dir="rtl" data-say-ar style="font-family:var(--ar);font-size:1.2rem;color:var(--c)"></p></div>
-        <div class="dm-mono" data-geo>distance 0.00 m · angle 0°</div>
+        <div class="dm-mono" data-geo>distance 0.00 m, angle 0°</div>
         <div class="dm-row"><label class="dm-check"><input type="checkbox" data-stale> Camera frame arrives 2 s late</label></div>
         <div class="dm-row"><label class="dm-check"><input type="checkbox" data-voice> Speak aloud</label></div>
-        <div class="dm-mono" data-count>frames 0 · spoken 0</div>
+        <div class="dm-mono" data-count>frames 0, spoken 0</div>
         <p class="dm-status" data-status>The wearer faces 12 o’clock. Each ring is two steps of 0.7 m.</p>
       </div></div>`);
     const st = $('[data-st]'), cx = 260, cy = 212, PX_PER_M = 28, STEP = 0.7;
@@ -73,7 +73,7 @@
       const rawClock = ((Math.round(ang / 30) + 11) % 12) + 1;
       const rawSteps = Math.max(1, Math.round(dist / STEP));
       lab.textContent = `${rawSteps} steps, ${rawClock} o’clock`;
-      $('[data-geo]').textContent = `distance ${dist.toFixed(2)} m · angle ${ang.toFixed(0)}° · ${rawSteps} steps`;
+      $('[data-geo]').textContent = `distance ${dist.toFixed(2)} m, angle ${ang.toFixed(0)}°, ${rawSteps} steps`;
       const status = $('[data-status]');
       if ($('[data-stale]').checked) { status.textContent = 'Frame is 2.0 s old. Staying quiet: a stale answer is worse than no answer.'; count(); return; }
       // hysteresis: only accept a new clock position once the angle is clearly past the boundary
@@ -97,7 +97,7 @@
       if ($('[data-voice]').checked && 'speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(en)); }
       count();
     };
-    const count = () => ($('[data-count]').textContent = `frames ${frames} · spoken ${spoken}`);
+    const count = () => ($('[data-count]').textContent = `frames ${frames}, spoken ${spoken}`);
     $('[data-stale]').addEventListener('change', frameIn);
     frameIn();
   };
@@ -541,7 +541,7 @@
     }).join('')}</div>`;
     const V = {
       tco: () => { const arm = [['Verification', 100000, 'var(--ink-3)'], ['Licensing', 2000000, 'var(--c)'], ['Royalties', 500000, 'color-mix(in srgb,var(--c) 55%,var(--ink) 45%)']], rv = [['Verification', 150000, 'var(--ink-3)'], ['Licensing', 0, 'var(--c)'], ['Royalties', 0, 'var(--c)']];
-        return [bars([['ARM', arm], ['RISC-V', rv]], 2600000, (n) => '$' + fmt(n)) + `<p class="dm-mono" style="margin-top:1rem">grey verification · solid licensing · mixed royalties</p>`, '5.8%', 'RISC-V’s cost as a share of ARM’s', 'From the TCO model: verification costs RISC-V more ($150,000 against $100,000), but there are no licence fees or royalties.']; },
+        return [bars([['ARM', arm], ['RISC-V', rv]], 2600000, (n) => '$' + fmt(n)) + `<p class="dm-mono" style="margin-top:1rem">Grey is verification, solid is licensing, mixed is royalties.</p>`, '5.8%', 'RISC-V’s cost as a share of ARM’s', 'From the TCO model: verification costs RISC-V more ($150,000 against $100,000), but there are no licence fees or royalties.']; },
       aes: () => { const L = ['1 KB', '10 KB', '50 KB'], a = [4.2, 38.5, 192.1], r = [1.1, 8.2, 41.3];
         return [`<div style="display:grid;gap:1.1rem;padding-top:1rem">${L.map((l, i) => `<div style="display:grid;grid-template-columns:4rem 1fr;gap:1rem;align-items:center"><span class="dm-mono">${l}</span><div style="display:grid;gap:4px"><div data-hb style="height:16px;width:${(a[i] / 192.1) * 100}%;background:var(--ink-3)"></div><div data-hb style="height:16px;width:${(r[i] / 192.1) * 100}%;background:var(--c)"></div><span class="dm-mono">ARM ${a[i]} ms · RISC-V ${r[i]} ms</span></div></div>`).join('')}</div>`, '4.7×', 'longer on ARM at 10 KB payloads', 'AES 256 under emulation: ARM on QEMU, RISC-V on Spike. Emulator timing, so the ratio matters more than the milliseconds.']; },
       tcb: () => [bars([['ARM TrustZone', [['Lines', 2000000, 'var(--ink-3)']]], ['RISC-V', [['Lines', 5000, 'var(--c)']]]], 2000000, (n) => fmt(n) + ' lines') + `<p class="dm-mono" style="margin-top:1rem">The RISC-V bar is real: 5,000 is 0.25% of 2,000,000.</p>`, '400×', 'smaller trusted code base on RISC-V', 'A smaller base anyone can audit, but its security depends on the team getting it right. That trade off is why the report lands on a hybrid.'],

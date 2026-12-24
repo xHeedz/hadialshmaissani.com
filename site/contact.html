@@ -24,7 +24,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<link rel="stylesheet" href="assets/css/site.css?v=3caaa817">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
 </head>
@@ -44,7 +44,6 @@
 <header class="page-head wrap"><h1 class="page-title">Contact</h1><p class="page-sub">Open to summer 2027 internships and research. I reply within a day.</p></header>
 <section class="globe-tile" data-tone="dark">
   <div class="globe-copy">
-    <p class="globe-k">Where I am</p>
     <h2 class="globe-title">Beirut now. Barcelona from spring 2027.</h2>
     <p class="c-clock" data-clock>Local time in Beirut</p>
     <p class="globe-legend"><span><i class="pin-a"></i>Beirut</span><span><i class="pin-b"></i>Barcelona</span></p>
@@ -52,45 +51,43 @@
   <div class="scene globe-scene" data-scene="globe" data-mode="view"><img class="render" src="assets/img/render/globe.webp" alt="" width="1200" height="900" loading="lazy"><canvas aria-hidden="true"></canvas></div>
 </section>
 <section class="wrap contact">
-  <div class="c-card c-mail">
-    <h2>Email</h2>
-    <div class="c-line"><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><button class="btn sm" type="button" data-copy="hadi@hadialshmaissani.com">Copy</button></div>
-    <div class="c-line"><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><button class="btn sm" type="button" data-copy="hadialshmaissani@gmail.com">Copy</button></div>
-  </div>
-  <div class="c-card"><h2>Phone</h2><a class="c-big" href="tel:+96176705030">+961 76 705 030</a></div>
-  <a class="c-card c-link" href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener"><h2>LinkedIn</h2><p class="c-big">Hadi Al Shmaissani</p></a>
-  <a class="c-card c-link" href="https://github.com/xHeedz" target="_blank" rel="noopener"><h2>GitHub</h2><p class="c-big">xHeedz</p></a>
-  <div class="c-card"><h2>Open to</h2><p class="c-big">Summer 2027 internships</p><p>AI, hardware and systems roles, and research.</p></div>
-  <div class="c-card c-docs"><div><h2>Documents</h2><p class="c-big">CV and portfolio</p></div><div class="actions"><a class="btn solid" href="cv.pdf" target="_blank" rel="noopener">Download CV</a><a class="btn " href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div></div>
+  <dl class="c-list">
+    <div><dt>Email</dt><dd><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><button class="btn sm" type="button" data-copy="hadi@hadialshmaissani.com">Copy</button></dd></div><div><dt>Gmail</dt><dd><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><button class="btn sm" type="button" data-copy="hadialshmaissani@gmail.com">Copy</button></dd></div>
+    <div><dt>Phone</dt><dd><a href="tel:+96176705030">+961 76 705 030</a></dd></div>
+    <div><dt>LinkedIn</dt><dd><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">Hadi Al Shmaissani</a></dd></div>
+    <div><dt>GitHub</dt><dd><a href="https://github.com/xHeedz" target="_blank" rel="noopener">xHeedz</a></dd></div>
+    <div><dt>Open to</dt><dd><p>AI, hardware and systems internships in summer 2027, and research.</p></dd></div>
+    
+  </dl>
 </section>
-<section class="wrap compose" data-compose data-to="hadi@hadialshmaissani.com">
+<section class="wrap compose" data-compose data-to="hadi@hadialshmaissani.com"><div class="compose-head">
   <h2 class="sec-title">Write to me</h2>
-  <p class="page-sub">Pick a topic, write a few lines, and it opens in your email app ready to send.</p>
-  <div class="filters" role="group" aria-label="Topic"><button type="button" class="chip on" data-topic="Internship" aria-pressed="true">Internship</button><button type="button" class="chip" data-topic="Research" aria-pressed="false">Research</button><button type="button" class="chip" data-topic="A project" aria-pressed="false">A project</button><button type="button" class="chip" data-topic="Something else" aria-pressed="false">Something else</button></div>
+  <p class="page-sub">Pick a topic, write a few lines, and it opens in your email app ready to send.</p></div>
+  <div class="compose-form">
+  <div class="filters" data-glide role="group" aria-label="Topic"><button type="button" class="chip on" data-topic="Internship" aria-pressed="true">Internship</button><button type="button" class="chip" data-topic="Research" aria-pressed="false">Research</button><button type="button" class="chip" data-topic="A project" aria-pressed="false">A project</button><button type="button" class="chip" data-topic="Something else" aria-pressed="false">Something else</button></div>
   <label class="sr" for="c-name">Your name</label><input class="field" id="c-name" type="text" placeholder="Your name" autocomplete="name" data-cname>
   <label class="sr" for="c-msg">Message</label><textarea class="field" id="c-msg" rows="5" placeholder="Your message" data-cmsg></textarea>
-  <div class="actions"><button class="btn solid" type="button" data-csend>Open in your email app</button></div>
+  <div class="actions"><button class="btn solid" type="button" data-csend>Open in your email app</button></div></div>
 </section>
 </main>
-<footer class="foot">
+<footer class="foot" data-tone="dark">
+  
   <div class="foot-in wrap">
-    <div class="foot-brand">
-      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
-      <p>Electrical and Computer Engineering, American University of Beirut.</p>
-    </div>
+    <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
     <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
     <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
-    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a></div>
   </div>
+  <p class="foot-name wrap" aria-hidden="true" data-elastic><span class="fw"><i>H</i><i>A</i><i>D</i><i>I</i></span> <span class="fw"><i>A</i><i>L</i></span> <span class="fw"><i>S</i><i>H</i><i>M</i><i>A</i><i>I</i><i>S</i><i>S</i><i>A</i><i>N</i><i>I</i></span></p>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 Hadi Al Shmaissani.</p>
+    <p>&copy; 2026 Hadi Al Shmaissani</p>
     <a class="foot-top" href="#top">Back to top</a>
   </div>
 </footer>
-<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
-<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
-<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
-<script src="assets/js/site.js?v=64640992" defer></script>
-<script type="module" src="assets/js/scenes.js?v=64640992"></script>
+<script src="assets/vendor/gsap.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/lenis.min.js?v=3caaa817" defer></script>
+<script src="assets/js/site.js?v=3caaa817" defer></script>
+<script type="module" src="assets/js/scenes.js?v=3caaa817"></script>
 </body>
 </html>

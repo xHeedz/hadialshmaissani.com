@@ -43,14 +43,14 @@ export const projects = [
     points: [
       'Closed form index from speed, acceleration, proximity and lateral drift, with categories at 35 and 70.',
       'Every vehicle scored twice: once from ground truth, once from noisy sensors only, so agreement means something.',
-      'Trained on UAH-DriveSet, replayed real NGSIM US 101 traffic in SUMO, with DQN and PPO agents.',
+      'Trained on UAH-DriveSet, replayed recorded NGSIM US 101 traffic in SUMO, with DQN and PPO agents.',
     ],
     stats: [['4', 'kinematic signals'], ['9', 'sensor noise models'], ['27', 'page spring report']],
     stack: ['Python', 'PyTorch', 'SUMO', 'TraCI', 'highway-env', 'DQN', 'PPO'],
     links: [['GitHub', 'https://github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher'], ['Spring report', 'https://github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher/blob/main/docs/reports/final_report_spring2026.pdf']],
     cover: 'img',
-    gallery: [['driver-index-3', 'Index of real NGSIM drivers, scored against the traffic around them'], ['driver-index-2', 'Training check for the dynamic weight agent']],
-    demo: { key: 'index', title: 'The index, with its real weights', hint: 'AI = 100 · (0.5 speed² + 0.2 accel + 0.8 proximity² + 0.4 drift)' },
+    gallery: [['driver-index-3', 'Index of recorded NGSIM drivers, scored against the traffic around them'], ['driver-index-2', 'Training check for the dynamic weight agent']],
+    demo: { key: 'index', title: 'The index, with the weights from the model', hint: 'AI = 100 · (0.5 speed² + 0.2 accel + 0.8 proximity² + 0.4 drift)' },
   },
   {
     slug: 'fire-reporting', file: 'project-fire-reporting.html', title: 'WhatsApp Fire Reporting', cat: 'sys', year: '2026', sort: 2026.1, featured: 3,
@@ -150,7 +150,7 @@ export const projects = [
     slug: 'fourier', file: 'project-fourier.html', title: 'Fourier Signal Design', cat: 'sig', year: '2026', sort: 2026.4,
     result: 'Course project', context: 'EECE 340 Signals and Systems', role: 'Solo',
     summary: 'Fourier transforms and convolution from scratch, applied to my own voice.',
-    overview: 'Every transform and convolution written by hand in MATLAB, with no fft or conv. The last task filters and resamples a real recording of my voice.',
+    overview: 'Every transform and convolution written by hand in MATLAB, with no fft or conv. The last task filters and resamples a recording of my voice.',
     points: [
       'Hand written convolution matches the convolution theorem within 0.74%.',
       '82.5% of the voice energy sits below 3 kHz, so a 3.4 kHz low pass removes the noise.',
@@ -182,7 +182,7 @@ export const projects = [
   {
     slug: 'arm-riscv', file: 'project-arm-riscv-report.html', title: 'ARM or RISC-V for IoT', cat: 'hw', year: '2026', sort: 2026.25,
     result: 'Report', context: 'ENGL 206, team of four', role: 'Co-author',
-    summary: 'A feasibility study with real benchmarks and costs, for Lebanon.',
+    summary: 'A feasibility study with measured benchmarks and costs, for Lebanon.',
     overview: 'Should IoT deployments in Lebanon use ARM or RISC-V? We benchmarked both under emulation and modelled the total cost of ownership. The answer is a hybrid.',
     points: [
       'RISC-V costs about 6% of ARM over the product’s life, with no licence or royalties.',
@@ -228,7 +228,7 @@ export const projects = [
     slug: 'digital-safe', file: 'project-digital-safe.html', title: 'Digital Safe', cat: 'hw', year: '2025', sort: 2025.9,
     result: 'Course project', context: 'EECE 320, with Karen El Helayel', role: 'Design and verification',
     summary: 'A keypad safe in Verilog, tested against every possible key press.',
-    overview: 'Keypad encoder, four-digit FSM and seven-segment driver. The real work was proving it correct with self-checking testbenches.',
+    overview: 'Keypad encoder, four-digit FSM and seven-segment driver. The hard part was proving it correct with self-checking testbenches.',
     points: [
       'Two-key presses resolved by a parameter: lowest wins, highest wins or reject.',
       'All 12 single and 66 dual presses checked automatically.',
@@ -320,14 +320,14 @@ export const projects = [
 
 // How each project is presented: tile colour, short headline, which render, live scene or video.
 export const looks = {
-  '3ayn': { tagline: 'Sees the room. Says it in Arabic.', bg: '#fbeee4', dark: 0, scene: 'glasses' , accent: '#d9480f', accentD: '#ff8a4c' },
+  '3ayn': { tagline: 'Describes the room out loud, in Arabic.', bg: '#edeff3', dark: 0, scene: 'glasses' , accent: '#d9480f', accentD: '#ff8a4c' },
   'driver-index': { tagline: 'How aggressive is the driver in the next lane?', bg: '#000000', dark: 1, scene: 'road' , accent: '#e03131', accentD: '#ff6b6b' },
   'fire-reporting': { tagline: 'Report a fire with one WhatsApp message.', bg: '#160806', dark: 1, video: 'fire' , accent: '#d9480f', accentD: '#ff7a59' },
   'bytemed': { tagline: 'From a patient’s words to a clinician’s chart.', bg: '#7a0c2e', dark: 1, coverImg: 'bytemed-cover', shotCaption: 'Patient chat to lab results, the full flow' , accent: '#a61e4d', accentD: '#ff5c8a' },
-  'automl': { tagline: 'Any table in. A tuned model out. Under 60 seconds.', bg: '#ecebff', dark: 0 , accent: '#6741d9', accentD: '#a78bfa' },
+  'automl': { tagline: 'Turns any table into a tuned model in under 60 seconds.', bg: '#ecebff', dark: 0 , accent: '#6741d9', accentD: '#a78bfa' },
   'dual-issue-cpu': { tagline: 'Two instructions every cycle, in Verilog.', bg: '#000000', dark: 1, render: 'chip', scene: 'chip' , accent: '#0066ff', accentD: '#4f9dff' },
   'fourier': { tagline: 'Fourier from scratch, tested on my own voice.', bg: '#fde9ee', dark: 0 , accent: '#c2255c', accentD: '#f783ac' },
-  'soc-pipeline': { tagline: 'Firewall logs in. Triaged incidents out.', bg: '#0b1018', dark: 1, video: 'soc', heroVideo: 1 , accent: '#0c8599', accentD: '#3bc9db' },
+  'soc-pipeline': { tagline: 'Turns firewall logs into triaged incidents.', bg: '#0b1018', dark: 1, video: 'soc', heroVideo: 1 , accent: '#0c8599', accentD: '#3bc9db' },
   'smart-lab': { tagline: 'Check in, get a desk, stay safe.', bg: '#e6f2e2', dark: 0 , accent: '#2b8a3e', accentD: '#51cf66' },
   'homelab': { tagline: 'My own cloud, built from scratch.', bg: '#1c1c1e', dark: 1 , accent: '#0066ff', accentD: '#4f9dff' },
   'leak-localizer': { tagline: 'Find a buried leak by listening in two places.', bg: '#e3f0fa', dark: 0 , accent: '#1971c2', accentD: '#4dabf7' },
@@ -335,8 +335,8 @@ export const looks = {
   'arm-riscv': { tagline: 'Which chip should IoT in Lebanon run on?', bg: '#0e1828', dark: 1 , accent: '#3b5bdb', accentD: '#748ffc' },
   '8-bit': { tagline: 'A computer built one wire at a time.', bg: '#fdf5d8', dark: 0 , accent: '#946800', accentD: '#ffd43b' },
   'digital-safe': { tagline: 'A keypad safe tested against every key press.', bg: '#121214', dark: 1 , accent: '#c92a2a', accentD: '#ff8787' },
-  'science-fair': { tagline: 'Where it started.', bg: '#e8edfb', dark: 0 , accent: '#3b5bdb', accentD: '#748ffc' },
-  'gantry': { tagline: 'Move the load fast. Stop the swing.', bg: '#e6eef5', dark: 0 , accent: '#1971c2', accentD: '#4dabf7' },
+  'science-fair': { tagline: 'A leak detector and a fire alarm, built at school.', bg: '#e8edfb', dark: 0 , accent: '#3b5bdb', accentD: '#748ffc' },
+  'gantry': { tagline: 'Moves a hanging load fast without leaving it swinging.', bg: '#e6eef5', dark: 0 , accent: '#1971c2', accentD: '#4dabf7' },
   'edge-llm': { tagline: 'A language model that never leaves the building.', bg: '#e4f4ec', dark: 0 , accent: '#2b8a3e', accentD: '#51cf66' },
   'club-websites': { tagline: 'Websites for the clubs I’m part of.', bg: '#1d3053', dark: 1 , accent: '#0f8a82', accentD: '#3dd6cc' },
   'black-hole': { tagline: 'Bending light around a black hole, from scratch.', bg: '#000000', dark: 1 , accent: '#e8590c', accentD: '#ffa94d' },
@@ -555,7 +555,7 @@ export const details = {
     ['The problem', 'Autonomous driving stacks assume the drivers around them are rational and follow the rules. Beirut traffic does not work that way, so a car needs a way to recognise an aggressive driver and plan around them.'],
     ['The index', 'A closed form score from four kinematic signals: AI = min(100, 100 × (0.5 s² + 0.2 a + 0.8 p² + 0.4 d)). Speed s is normalised over 150 km/h, absolute acceleration a over 5 m/s², proximity p is one minus the gap over 50 m when a lead car is within 50 m, and lateral drift d is normalised over 1.5 m. Below 35 is conservative, 35 to 70 is normal, 70 and above is aggressive.'],
     ['Validation', ['Every vehicle is scored twice by two assessors that never share data: one reads the simulation’s ground truth, the other sees only the noisy observation vector an agent would get.', 'Nine sensor noise models test how the score holds up when the sensors lie.', 'Agreement between the two assessors is what makes the score trustworthy.']],
-    ['Data and simulation', ['Trained on UAH-DriveSet.', 'Real NGSIM US 101 freeway traffic replayed inside SUMO through TraCI.', 'Each car is drawn as a body ellipse plus an influence zone ellipse, sized and coloured by its score.']],
+    ['Data and simulation', ['Trained on UAH-DriveSet.', 'Recorded NGSIM US 101 freeway traffic replayed inside SUMO through TraCI.', 'Each car is drawn as a body ellipse plus an influence zone ellipse, sized and coloured by its score.']],
     ['Agents', ['DQN and PPO ablations in highway-env and SUMO, with the index as the reward signal.', 'A dynamic weight agent in PyTorch that predicts simplex constrained weights, with a gating network for regime changes.', 'The exploration bonus β and the social latency weight λ were reformulated, with a separate addendum on how the hyperparameters were chosen.']],
     ['Deliverables', 'A 27 page final report, a 22 slide presentation with a 15 minute script, and the hyperparameter methodology addendum, all for VIPP 201A in spring 2026. The work continues as VIPP 301A.'],
     ['What is next', ['A paper aimed at IEEE ITSC or the IEEE Transactions on Intelligent Transportation Systems.', 'A labelled dataset of aggressive drivers as ground truth, plus validation on highD and exiD.', 'Non Gaussian noise, CARLA co simulation and multi agent social latency reinforcement learning.']],

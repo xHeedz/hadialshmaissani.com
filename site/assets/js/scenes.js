@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stage } from './stage.js';
 import * as B from './models.js';
+import { road } from './road.js';
 
 const motion = document.documentElement.classList.contains('motion');
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -109,62 +110,8 @@ const builders = {
     };
   },
 
-  /* ------------------------------------------ traffic, scored live with the index thresholds (35 and 70) */
-  road({ scene, camera }, mode, done, el) {
-    const L = 160;
-    scene.fog = new THREE.Fog(0x000000, 20, 52);
-    const asphalt = new THREE.Mesh(new THREE.BoxGeometry(10, 0.04, L), new THREE.MeshStandardMaterial({ color: 0x1a1b1e, roughness: 0.9 }));
-    asphalt.position.y = -0.02; asphalt.receiveShadow = true; scene.add(asphalt);
-    const lm = new THREE.MeshBasicMaterial({ color: 0x5a5c62 });
-    [-4.5, 4.5].forEach((x) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.01, L), lm); m.position.set(x, 0.01, 0); scene.add(m); });
-    const dashes = new THREE.Group(); scene.add(dashes);
-    for (let z = -L / 2; z < L / 2; z += 3) [-1.5, 1.5].forEach((x) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.01, 1.4), lm); m.position.set(x, 0.012, z); dashes.add(m); });
-
-    const GREEN = new THREE.Color(0x30d158), AMBER = new THREE.Color(0xffd60a), RED = new THREE.Color(0xff453a);
-    const colorFor = (ai) => (ai < 35 ? GREEN : ai < 70 ? AMBER : RED);
-    const mk = (color, x, z, rx = 1.3, rz = 2.2) => {
-      const car = B.car(color), ring = B.ring(0x30d158, rx, rz);
-      scene.add(car, ring);
-      return { car, ring, x, z, ai: 20, col: GREEN.clone(), mats: ring.children.map((m) => m.material) };
-    };
-    const cars = [mk(0xf5f5f7, 0, -1, 1.7, 2.8), mk(0x8e8e93, -3, -7.5), mk(0x636366, 3, 4), mk(0xd1d1d6, 3, -10), mk(0x48484a, -3, 7)];
-    const hud = document.createElement('p'); hud.className = 'scene-hud'; el.appendChild(hud);
-    let lastHud = '';
-    done();
-
-    return (t, p) => {
-      const far = camera.aspect < 1.2 ? clamp(1.2 / camera.aspect, 1, 2.2) : 1;
-      camera.position.set(8.5 * far, lerp(10, 8, p) * far, lerp(15, 11.5, p) * far);
-      camera.lookAt(0, 0, -1.5);
-      dashes.position.z = (t * 9) % 3;
-      // the white car weaves between lanes and closes in on the car ahead
-      const phase = (t * 0.32) % 3, k = Math.floor(phase), f = smooth(clamp((phase - k) * 2.2));
-      const lanes = [0, 3, -3, 0];
-      const a = cars[0];
-      const prevX = a.x;
-      a.x = lerp(lanes[k], lanes[k + 1], f);
-      a.z = -2.2 + Math.sin(t * 0.9) * 2.6;
-      const vx = Math.abs(a.x - prevX) * 60;
-      cars.forEach((c, i) => { if (i) c.z += Math.sin(t * 0.6 + i * 1.7) * 0.004; });
-      cars.forEach((c, i) => {
-        const same = cars.filter((o) => o !== c && Math.abs(o.x - c.x) < 1.4 && o.z < c.z);
-        const gap = same.length ? Math.min(...same.map((o) => c.z - o.z)) : 99;
-        const prox = clamp(1 - (gap - 2.5) / 6);
-        const speed = i === 0 ? 0.82 : 0.45 + 0.08 * Math.sin(t * 0.3 + i);
-        const drift = i === 0 ? clamp(vx / 4) : 0.05;
-        const ai = clamp(100 * (0.5 * speed * speed + 0.2 * (i === 0 ? 0.6 : 0.15) + 0.8 * prox * prox + 0.4 * drift), 0, 100);
-        c.ai = lerp(c.ai, ai, 0.08);
-        c.col.lerp(colorFor(c.ai), 0.1);
-        c.mats.forEach((m) => m.color.copy(c.col));
-        c.car.position.set(c.x, 0, c.z);
-        c.car.rotation.y = i === 0 ? clamp((prevX - a.x) * 4, -0.25, 0.25) : 0;
-        c.ring.position.set(c.x, 0.02, c.z - 0.1);
-      });
-      const v = Math.round(a.ai), word = v < 35 ? 'calm' : v < 70 ? 'assertive' : 'aggressive';
-      const s = `White car: index ${v}, ${word}`;
-      if (s !== lastHud) { hud.textContent = s; lastHud = s; }
-    };
-  },
+  /* ------------------------------------------ traffic, scored live; see road.js */
+  road,
 };
 
 const live = [];
@@ -173,7 +120,7 @@ function mount(el) {
   const canvas = el.querySelector('canvas');
   if (!builders[kind] || !canvas) return;
   let st;
-  try { st = stage(canvas, { shadow: kind !== 'globe', floor: kind !== 'road' && kind !== 'laptop', dpr: 1.75, shadowSize: 1024, env: kind === 'chip' || kind === 'laptop' ? 0.7 : 0.55 }); }
+  try { st = stage(canvas, { shadow: kind !== 'globe' && kind !== 'road', floor: kind !== 'road' && kind !== 'laptop', dpr: 1.75, shadowSize: 1024, env: kind === 'chip' || kind === 'laptop' ? 0.7 : 0.55 }); }
   catch (e) { return; }
   const item = { el, mode, st, visible: false, ready: false, shown: false };
   const done = (ok = true) => { item.ready = ok !== false; };

@@ -24,7 +24,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<link rel="stylesheet" href="assets/css/site.css?v=3caaa817">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
 </head>
@@ -49,36 +49,41 @@
   <span class="local-progress" data-progress aria-hidden="true"></span>
 </nav>
 <article class="project">
-  <header class="p-hero" data-tone="dark" style="--tile:#000000">
+  <header class="p-hero p-hero-drive" data-drive data-tone="dark" style="--tile:#000000">
     <div class="p-hero-copy wrap">
-      <p class="p-result">Research<span>VIPP research group, AUB, with Prof. Naseem Daher</span></p>
       <h1 class="p-title">Driver Aggressiveness Index</h1>
       <p class="p-tag">How aggressive is the driver in the next lane?</p>
+      <p class="p-result">Research<span>VIPP research group, AUB, with Prof. Naseem Daher</span></p>
     </div>
-    <div class="p-hero-media" data-rise><div class="scene" data-scene="road" data-mode="view"><img class="render" src="assets/img/render/driver-index.webp" alt="" width="1200" height="900" loading="eager" decoding="async"><canvas aria-hidden="true"></canvas></div></div>
+    <div class="p-hero-media"><div class="scene" data-scene="road" data-mode="view"><img class="render" src="assets/img/render/driver-index.webp" alt="" width="1200" height="900" loading="eager" decoding="async"><canvas aria-hidden="true"></canvas></div></div>
+    <div class="drive">
+  <p class="drive-ai" aria-hidden="true"><span data-ai>0</span><em data-ai-word></em></p>
+  <dl class="drive-terms" aria-hidden="true"><div data-gauge="speed"><dt>Speed</dt><dd><b></b><span><i></i></span></dd></div><div data-gauge="accel"><dt>Acceleration</dt><dd><b></b><span><i></i></span></dd></div><div data-gauge="gap"><dt>Gap ahead</dt><dd><b></b><span><i></i></span></dd></div><div data-gauge="drift"><dt>Lateral drift</dt><dd><b></b><span><i></i></span></dd></div></dl>
+  <div class="seg" data-glide role="group" aria-label="How the white car drives"><button type="button" data-temper aria-pressed="true" class="on">Conservative</button><button type="button" data-temper aria-pressed="false">Normal</button><button type="button" data-temper aria-pressed="false">Aggressive</button></div>
+</div>
   </header>
 
   <section class="p-overview wrap" id="overview">
-    <p class="statement" data-words>An autonomous car that assumes everyone follows the rules will not survive Beirut traffic. This index scores a driver from four kinematic signals, labels simulated traffic in SUMO and rewards reinforcement learning agents. Next step: a paper aimed at IEEE ITSC or the IEEE Transactions on Intelligent Transportation Systems.</p>
-    <ul class="highlights"><li>Closed form index from speed, acceleration, proximity and lateral drift, with categories at 35 and 70.</li><li>Every vehicle scored twice: once from ground truth, once from noisy sensors only, so agreement means something.</li><li>Trained on UAH DriveSet, replayed real NGSIM US 101 traffic in SUMO, with DQN and PPO agents.</li></ul>
+    <p class="lead">An autonomous car that assumes everyone follows the rules will not survive Beirut traffic. This index scores a driver from four kinematic signals, labels simulated traffic in SUMO and rewards reinforcement learning agents. Next step: a paper aimed at IEEE ITSC or the IEEE Transactions on Intelligent Transportation Systems.</p>
+    <ul class="highlights"><li>Closed form index from speed, acceleration, proximity and lateral drift, with categories at 35 and 70.</li><li>Every vehicle scored twice: once from ground truth, once from noisy sensors only, so agreement means something.</li><li>Trained on UAH DriveSet, replayed recorded NGSIM US 101 traffic in SUMO, with DQN and PPO agents.</li></ul>
   </section>
 
   <section class="p-depth wrap" id="depth">
     <h2 class="sec-title">In depth</h2>
     
-    <div class="depth"><div class="depth-row"><h3>The problem</h3><div class="depth-body"><p>Autonomous driving stacks assume the drivers around them are rational and follow the rules. Beirut traffic does not work that way, so a car needs a way to recognise an aggressive driver and plan around them.</p></div></div><div class="depth-row"><h3>The index</h3><div class="depth-body"><p>A closed form score from four kinematic signals: AI = min(100, 100 × (0.5 s² + 0.2 a + 0.8 p² + 0.4 d)). Speed s is normalised over 150 km/h, absolute acceleration a over 5 m/s², proximity p is one minus the gap over 50 m when a lead car is within 50 m, and lateral drift d is normalised over 1.5 m. Below 35 is conservative, 35 to 70 is normal, 70 and above is aggressive.</p></div></div><div class="depth-row"><h3>Validation</h3><div class="depth-body"><ul><li>Every vehicle is scored twice by two assessors that never share data: one reads the simulation’s ground truth, the other sees only the noisy observation vector an agent would get.</li><li>Nine sensor noise models test how the score holds up when the sensors lie.</li><li>Agreement between the two assessors is what makes the score trustworthy.</li></ul></div></div><div class="depth-row"><h3>Data and simulation</h3><div class="depth-body"><ul><li>Trained on UAH DriveSet.</li><li>Real NGSIM US 101 freeway traffic replayed inside SUMO through TraCI.</li><li>Each car is drawn as a body ellipse plus an influence zone ellipse, sized and coloured by its score.</li></ul></div></div><div class="depth-row"><h3>Agents</h3><div class="depth-body"><ul><li>DQN and PPO ablations in highway env and SUMO, with the index as the reward signal.</li><li>A dynamic weight agent in PyTorch that predicts simplex constrained weights, with a gating network for regime changes.</li><li>The exploration bonus β and the social latency weight λ were reformulated, with a separate addendum on how the hyperparameters were chosen.</li></ul></div></div><div class="depth-row"><h3>Deliverables</h3><div class="depth-body"><p>A 27 page final report, a 22 slide presentation with a 15 minute script, and the hyperparameter methodology addendum, all for VIPP 201A in spring 2026. The work continues as VIPP 301A.</p></div></div><div class="depth-row"><h3>What is next</h3><div class="depth-body"><ul><li>A paper aimed at IEEE ITSC or the IEEE Transactions on Intelligent Transportation Systems.</li><li>A labelled dataset of aggressive drivers as ground truth, plus validation on highD and exiD.</li><li>Non Gaussian noise, CARLA co simulation and multi agent social latency reinforcement learning.</li></ul></div></div></div>
+    <div class="depth"><div class="depth-row"><h3>The problem</h3><div class="depth-body"><p>Autonomous driving stacks assume the drivers around them are rational and follow the rules. Beirut traffic does not work that way, so a car needs a way to recognise an aggressive driver and plan around them.</p></div></div><div class="depth-row"><h3>The index</h3><div class="depth-body"><p>A closed form score from four kinematic signals: AI = min(100, 100 × (0.5 s² + 0.2 a + 0.8 p² + 0.4 d)). Speed s is normalised over 150 km/h, absolute acceleration a over 5 m/s², proximity p is one minus the gap over 50 m when a lead car is within 50 m, and lateral drift d is normalised over 1.5 m. Below 35 is conservative, 35 to 70 is normal, 70 and above is aggressive.</p></div></div><div class="depth-row"><h3>Validation</h3><div class="depth-body"><ul><li>Every vehicle is scored twice by two assessors that never share data: one reads the simulation’s ground truth, the other sees only the noisy observation vector an agent would get.</li><li>Nine sensor noise models test how the score holds up when the sensors lie.</li><li>Agreement between the two assessors is what makes the score trustworthy.</li></ul></div></div><div class="depth-row"><h3>Data and simulation</h3><div class="depth-body"><ul><li>Trained on UAH DriveSet.</li><li>Recorded NGSIM US 101 freeway traffic replayed inside SUMO through TraCI.</li><li>Each car is drawn as a body ellipse plus an influence zone ellipse, sized and coloured by its score.</li></ul></div></div><div class="depth-row"><h3>Agents</h3><div class="depth-body"><ul><li>DQN and PPO ablations in highway env and SUMO, with the index as the reward signal.</li><li>A dynamic weight agent in PyTorch that predicts simplex constrained weights, with a gating network for regime changes.</li><li>The exploration bonus β and the social latency weight λ were reformulated, with a separate addendum on how the hyperparameters were chosen.</li></ul></div></div><div class="depth-row"><h3>Deliverables</h3><div class="depth-body"><p>A 27 page final report, a 22 slide presentation with a 15 minute script, and the hyperparameter methodology addendum, all for VIPP 201A in spring 2026. The work continues as VIPP 301A.</p></div></div><div class="depth-row"><h3>What is next</h3><div class="depth-body"><ul><li>A paper aimed at IEEE ITSC or the IEEE Transactions on Intelligent Transportation Systems.</li><li>A labelled dataset of aggressive drivers as ground truth, plus validation on highD and exiD.</li><li>Non Gaussian noise, CARLA co simulation and multi agent social latency reinforcement learning.</li></ul></div></div></div>
   </section>
 
   <section class="p-stats wrap"><dl class="figures"><div><dt>kinematic signals</dt><dd data-count>4</dd></div><div><dt>sensor noise models</dt><dd data-count>9</dd></div><div><dt>page spring report</dt><dd data-count>27</dd></div></dl></section>
 
   <section class="p-shots" id="shots" aria-label="Gallery">
-    <div class="shots" data-shots><figure class="shot"><div class="shot-img"><img src="assets/img/work/driver-index.jpg" alt="Driver Aggressiveness Index, from the project" loading="lazy" decoding="async"></div><figcaption>Driver Aggressiveness Index, from the project</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/driver-index-3.jpg" alt="Index of real NGSIM drivers, scored against the traffic around them" loading="lazy" decoding="async"></div><figcaption>Index of real NGSIM drivers, scored against the traffic around them</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/driver-index-2.jpg" alt="Training check for the dynamic weight agent" loading="lazy" decoding="async"></div><figcaption>Training check for the dynamic weight agent</figcaption></figure></div>
+    <div class="shots" data-shots><figure class="shot"><div class="shot-img"><img src="assets/img/work/driver-index.jpg" alt="Driver Aggressiveness Index, from the project" loading="lazy" decoding="async"></div><figcaption>Driver Aggressiveness Index, from the project</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/driver-index-3.jpg" alt="Index of recorded NGSIM drivers, scored against the traffic around them" loading="lazy" decoding="async"></div><figcaption>Index of recorded NGSIM drivers, scored against the traffic around them</figcaption></figure><figure class="shot"><div class="shot-img"><img src="assets/img/work/driver-index-2.jpg" alt="Training check for the dynamic weight agent" loading="lazy" decoding="async"></div><figcaption>Training check for the dynamic weight agent</figcaption></figure></div>
     <div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>
   </section>
 
   <section class="p-try" id="try" data-tone="dark" style="--tile:#000000">
-    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2><p class="p-try-sub">The index, with its real weights</p></div>
-    <div class="wrap"><div class="demo-card"><div class="demo-bar"><h3>The index, with its real weights</h3><p>AI = 100 · (0.5 speed² + 0.2 accel + 0.8 proximity² + 0.4 drift)</p></div><div class="demo" data-demo="index"><noscript><p class="demo-noscript">This demo needs JavaScript.</p></noscript></div></div></div>
+    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2></div>
+    <div class="wrap"><div class="demo-card"><div class="demo-bar"><h3>The index, with the weights from the model</h3><p>AI = 100 · (0.5 speed² + 0.2 accel + 0.8 proximity² + 0.4 drift)</p></div><div class="demo" data-demo="index"><noscript><p class="demo-noscript">This demo needs JavaScript.</p></noscript></div></div></div>
   </section>
 
   
@@ -90,38 +95,34 @@
 
   <nav class="p-next" aria-label="Next project">
     <a class="tile tile-next" href="project-automl.html" data-tone="light" style="--tile:#ecebff">
-      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">Unknown Dataset Solver</span><span class="tile-tag">Any table in. A tuned model out. Under 60 seconds.</span></div>
+      <div class="tile-copy"><span class="tile-title">Unknown Dataset Solver</span><span class="tile-tag">Turns any table into a tuned model in under 60 seconds.</span><span class="tile-meta">Next project</span></div>
       <div class="tile-media"><img class="render" src="assets/img/render/automl.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
     </a>
   </nav>
 </article></main>
-<section class="cta" data-tone="dark">
-  <div class="cta-in wrap">
+<footer class="foot" data-tone="dark">
+  <div class="foot-cta wrap">
     <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
-    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
-    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+    <div class="cta-side"><p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a></div></div>
   </div>
-</section>
-<footer class="foot">
   <div class="foot-in wrap">
-    <div class="foot-brand">
-      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
-      <p>Electrical and Computer Engineering, American University of Beirut.</p>
-    </div>
+    <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
     <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
     <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
-    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a></div>
   </div>
+  <p class="foot-name wrap" aria-hidden="true" data-elastic><span class="fw"><i>H</i><i>A</i><i>D</i><i>I</i></span> <span class="fw"><i>A</i><i>L</i></span> <span class="fw"><i>S</i><i>H</i><i>M</i><i>A</i><i>I</i><i>S</i><i>S</i><i>A</i><i>N</i><i>I</i></span></p>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 Hadi Al Shmaissani.</p>
+    <p>&copy; 2026 Hadi Al Shmaissani</p>
     <a class="foot-top" href="#top">Back to top</a>
   </div>
 </footer>
-<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
-<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
-<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
-<script src="assets/js/site.js?v=64640992" defer></script>
-<script src="assets/js/demos.js?v=64640992" defer></script>
-<script type="module" src="assets/js/scenes.js?v=64640992"></script>
+<script src="assets/vendor/gsap.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/lenis.min.js?v=3caaa817" defer></script>
+<script src="assets/js/site.js?v=3caaa817" defer></script>
+<script src="assets/js/demos.js?v=3caaa817" defer></script>
+<script type="module" src="assets/js/scenes.js?v=3caaa817"></script>
 </body>
 </html>

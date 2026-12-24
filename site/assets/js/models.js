@@ -156,32 +156,6 @@ export function pipe() {
   return shadowShadow(g);
 }
 
-/* ------------------------------------------------ car on a road with an influence ring */
-export function car(color = 0xf5f5f7) {
-  const g = new THREE.Group();
-  g.add(at(rbox(1.0, 0.34, 2.1, 0.14, new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, metalness: 0.5, clearcoat: 1 })), 0, 0.33, 0));
-  g.add(at(rbox(0.84, 0.3, 1.05, 0.14, M.glass(0x0b0b0c, 0.95)), 0, 0.6, -0.12));
-  const w = M.black();
-  [[-0.5, 0.65], [0.5, 0.65], [-0.5, -0.65], [0.5, -0.65]].forEach(([x, z]) => { const t = cyl(0.19, 0.16, w); t.rotation.z = Math.PI / 2; g.add(at(t, x, 0.19, z)); });
-  [[-0.3, -1.06], [0.3, -1.06]].forEach(([x, z]) => g.add(at(box(0.22, 0.06, 0.02, M.glow(0xff3b30, 2)), x, 0.38, z)));
-  return shadowShadow(g);
-}
-export function ring(color, rx = 1.6, rz = 2.6) {
-  const m = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 96), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
-  m.rotation.x = -Math.PI / 2; m.scale.set(rx, rz, 1); m.position.y = 0.02;
-  const f = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, side: THREE.DoubleSide }));
-  f.rotation.x = -Math.PI / 2; f.scale.set(rx, rz, 1); f.position.y = 0.015;
-  const grp = new THREE.Group(); grp.add(m, f); return grp;
-}
-export function road(len = 60) {
-  const g = new THREE.Group();
-  g.add(at(box(9, 0.04, len, new THREE.MeshStandardMaterial({ color: 0x1a1b1e, roughness: 0.9 })), 0, -0.02, 0));
-  const lm = new THREE.MeshBasicMaterial({ color: 0x5a5c62 });
-  [-3, 3].forEach((x) => g.add(at(box(0.08, 0.01, len, lm), x * 1.45, 0.01, 0)));
-  for (let z = -len / 2; z < len / 2; z += 3) [-1.5, 1.5].forEach((x) => g.add(at(box(0.08, 0.01, 1.4, lm), x, 0.01, z)));
-  return g;
-}
-
 /* ------------------------------------------------ the hero laptop: lid on a hinge, screen material exposed */
 export function laptopPro() {
   const g = new THREE.Group();
@@ -232,7 +206,7 @@ export function portfolioScreen(base = '') {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, 2048, 70);
     g.textBaseline = 'middle';
     g.fillStyle = '#1d1d1f'; g.font = `600 28px ${F}`; g.textAlign = 'left'; g.fillText('Hadi Al Shmaissani', 64, 35);
-    g.fillStyle = '#6e6e73'; g.font = `500 26px ${F}`; g.textAlign = 'right'; g.fillText('Work      About      Skills      Courses      Contact', 1984, 35);
+    g.fillStyle = '#6e6e73'; g.font = `500 26px ${F}`; g.textAlign = 'right'; g.fillText('Projects      About      Skills      Courses      Contact', 1984, 35);
     g.textAlign = 'center'; g.fillStyle = '#1d1d1f'; g.font = `600 150px ${F}`; g.fillText('Hadi Al Shmaissani', 1024, 255);
     g.fillStyle = '#6e6e73'; g.font = `400 48px ${F}`; g.fillText('Electrical and Computer Engineering, AUB', 1024, 370);
     const tw = 600, th = 760, gap = 26, x0 = (2048 - (3 * tw + 2 * gap)) / 2, y0 = 470;
@@ -488,5 +462,5 @@ export function mcuBoard() {
   return shadowShadow(g);
 }
 
-export const builders = { globe, gantry, edgeBox, blackHole, clubSites, laptopPro, spectrum, chip, piBoard, breadboard, keypad, fpgaBoard, serverStack, pipe, car, ring, road, phone, laptop, clusters, signal, graph, mcuBoard };
+export const builders = { globe, gantry, edgeBox, blackHole, clubSites, laptopPro, spectrum, chip, piBoard, breadboard, keypad, fpgaBoard, serverStack, pipe, phone, laptop, clusters, signal, graph, mcuBoard };
 export { textTex, M };

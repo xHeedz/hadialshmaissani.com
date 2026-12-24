@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ARM or RISC-V for IoT | Hadi Al Shmaissani</title>
-<meta name="description" content="ARM or RISC-V for IoT. A feasibility study with real benchmarks and costs, for Lebanon.">
+<meta name="description" content="ARM or RISC-V for IoT. A feasibility study with measured benchmarks and costs, for Lebanon.">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="canonical" href="https://hadialshmaissani.com/project-arm-riscv-report.html">
 <meta property="og:title" content="ARM or RISC-V for IoT | Hadi Al Shmaissani">
-<meta property="og:description" content="ARM or RISC-V for IoT. A feasibility study with real benchmarks and costs, for Lebanon.">
+<meta property="og:description" content="ARM or RISC-V for IoT. A feasibility study with measured benchmarks and costs, for Lebanon.">
 <meta property="og:url" content="https://hadialshmaissani.com/project-arm-riscv-report.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Hadi Al Shmaissani">
@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="ARM or RISC-V for IoT">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ARM or RISC-V for IoT | Hadi Al Shmaissani">
-<meta name="twitter:description" content="ARM or RISC-V for IoT. A feasibility study with real benchmarks and costs, for Lebanon.">
+<meta name="twitter:description" content="ARM or RISC-V for IoT. A feasibility study with measured benchmarks and costs, for Lebanon.">
 <meta name="twitter:image" content="https://hadialshmaissani.com/assets/img/og/arm-riscv.jpg">
 <meta name="author" content="Hadi Al Shmaissani">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=64640992">
+<link rel="stylesheet" href="assets/css/site.css?v=3caaa817">
 <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="project" id="top" style="--accent:#3b5bdb;--accent-l:#3b5bdb;--accent-d:#748ffc">
@@ -50,15 +50,16 @@
 <article class="project">
   <header class="p-hero" data-tone="dark" style="--tile:#0e1828">
     <div class="p-hero-copy wrap">
-      <p class="p-result">Report<span>ENGL 206, team of four</span></p>
-      <h1 class="p-title">ARM or RISC-V for IoT</h1>
+      <h1 class="p-title">ARM or <span class="nb">RISC-V</span> for IoT</h1>
       <p class="p-tag">Which chip should IoT in Lebanon run on?</p>
+      <p class="p-result">Report<span>ENGL 206, team of four</span></p>
     </div>
     <div class="p-hero-media" data-rise><img class="render" src="assets/img/render/arm-riscv.webp" alt="" width="1200" height="900" loading="eager" decoding="async"></div>
+    
   </header>
 
   <section class="p-overview wrap" id="overview">
-    <p class="statement" data-words>Should IoT deployments in Lebanon use ARM or RISC-V? We benchmarked both under emulation and modelled the total cost of ownership. The answer is a hybrid.</p>
+    <p class="lead">Should IoT deployments in Lebanon use ARM or <span class="nb">RISC-V</span>? We benchmarked both under emulation and modelled the total cost of ownership. The answer is a hybrid.</p>
     <ul class="highlights"><li>RISC-V costs about 6% of ARM over the product’s life, with no licence or royalties.</li><li>A trusted code base 400× smaller, but only as safe as the team building it.</li><li>Recommends RISC-V for prototypes and sensors, ARM for critical systems.</li></ul>
   </section>
 
@@ -76,7 +77,7 @@
   </section>
 
   <section class="p-try" id="try" data-tone="dark" style="--tile:#0e1828">
-    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2><p class="p-try-sub">The numbers</p></div>
+    <div class="p-try-head wrap"><h2 class="p-try-title">Try it yourself</h2></div>
     <div class="wrap"><div class="demo-card"><div class="demo-bar"><h3>The numbers</h3><p>From visuals.py, the script behind the report’s charts.</p></div><div class="demo" data-demo="arm"><noscript><p class="demo-noscript">This demo needs JavaScript.</p></noscript></div></div></div>
   </section>
 
@@ -89,37 +90,33 @@
 
   <nav class="p-next" aria-label="Next project">
     <a class="tile tile-next" href="project-leak-localizer.html" data-tone="light" style="--tile:#e3f0fa">
-      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">Acoustic Leak Localizer</span><span class="tile-tag">Find a buried leak by listening in two places.</span></div>
+      <div class="tile-copy"><span class="tile-title">Acoustic Leak Localizer</span><span class="tile-tag">Find a buried leak by listening in two places.</span><span class="tile-meta">Next project</span></div>
       <div class="tile-media"><img class="render" src="assets/img/render/leak-localizer.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
     </a>
   </nav>
 </article></main>
-<section class="cta" data-tone="dark">
-  <div class="cta-in wrap">
+<footer class="foot" data-tone="dark">
+  <div class="foot-cta wrap">
     <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
-    <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
-    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a><a class="btn " href="cv.pdf" target="_blank" rel="noopener">Download CV</a></div>
+    <div class="cta-side"><p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a></div></div>
   </div>
-</section>
-<footer class="foot">
   <div class="foot-in wrap">
-    <div class="foot-brand">
-      <a class="logo" href="index.html">Hadi Al Shmaissani</a>
-      <p>Electrical and Computer Engineering, American University of Beirut.</p>
-    </div>
+    <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
     <nav class="foot-col" aria-label="Footer"><h2>Site</h2><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
     <div class="foot-col"><h2>Contact</h2><a href="mailto:hadi@hadialshmaissani.com">hadi@hadialshmaissani.com</a><a href="mailto:hadialshmaissani@gmail.com">hadialshmaissani@gmail.com</a><a href="tel:+96176705030">+961 76 705 030</a></div>
-    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+    <div class="foot-col"><h2>Elsewhere</h2><a href="https://linkedin.com/in/hadi-al-shmaissani" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/xHeedz" target="_blank" rel="noopener">GitHub</a></div>
   </div>
+  <p class="foot-name wrap" aria-hidden="true" data-elastic><span class="fw"><i>H</i><i>A</i><i>D</i><i>I</i></span> <span class="fw"><i>A</i><i>L</i></span> <span class="fw"><i>S</i><i>H</i><i>M</i><i>A</i><i>I</i><i>S</i><i>S</i><i>A</i><i>N</i><i>I</i></span></p>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 Hadi Al Shmaissani.</p>
+    <p>&copy; 2026 Hadi Al Shmaissani</p>
     <a class="foot-top" href="#top">Back to top</a>
   </div>
 </footer>
-<script src="assets/vendor/gsap.min.js?v=64640992" defer></script>
-<script src="assets/vendor/ScrollTrigger.min.js?v=64640992" defer></script>
-<script src="assets/vendor/lenis.min.js?v=64640992" defer></script>
-<script src="assets/js/site.js?v=64640992" defer></script>
-<script src="assets/js/demos.js?v=64640992" defer></script>
+<script src="assets/vendor/gsap.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=3caaa817" defer></script>
+<script src="assets/vendor/lenis.min.js?v=3caaa817" defer></script>
+<script src="assets/js/site.js?v=3caaa817" defer></script>
+<script src="assets/js/demos.js?v=3caaa817" defer></script>
 </body>
 </html>
