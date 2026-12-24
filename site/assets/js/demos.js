@@ -29,7 +29,7 @@
     mount(`<div class="dm">
       <div class="dm-stage" style="touch-action:none"><svg viewBox="0 0 520 420" data-st></svg></div>
       <div class="dm-side">
-        <div class="dm-out"><span class="dm-label">Last thing 3ayn said</span><p class="dm-say" data-say style="font-size:1.35rem;font-weight:650;font-stretch:108%;line-height:1.25;min-height:2.6em">Nothing yet.</p><p class="dm-say-ar" lang="ar" dir="rtl" data-say-ar style="font-family:var(--ar);font-size:1.2rem;color:var(--c)"></p></div>
+        <div class="dm-out"><span class="dm-label">Last thing 3ayn said</span><p class="dm-say" data-say style="font-size:1.35rem;font-weight:650;font-stretch:108%;line-height:1.25;min-height:2.6em">Nothing yet.</p></div>
         <div class="dm-mono" data-geo>distance 0.00 m, angle 0°</div>
         <div class="dm-row"><label class="dm-check"><input type="checkbox" data-stale> Camera frame arrives 2 s late</label></div>
         <div class="dm-row"><label class="dm-check"><input type="checkbox" data-voice> Speak aloud</label></div>
@@ -60,8 +60,6 @@
     // announcer state, as in steps/announcer.py: hysteresis on both quantities, a rate limit, a staleness guard
     let saidClock = null, saidSteps = null, lastSpoke = 0, frames = 0, spoken = 0;
     const HYST_DEG = 7, HYST_M = 0.2, MIN_GAP = 1400;
-    const arNum = (n) => n.toLocaleString('ar-EG');
-    const arSteps = (n) => (n === 1 ? 'خطوة واحدة' : n === 2 ? 'خطوتان' : n <= 10 ? `${arNum(n)} خطوات` : `${arNum(n)} خطوة`);
     const frameIn = () => {
       frames++;
       const dx = (ox - cx) / PX_PER_M, dy = (cy - oy) / PX_PER_M;
@@ -92,7 +90,6 @@
       saidClock = clock; saidSteps = steps; lastSpoke = now; spoken++;
       const en = `Chair, ${steps} step${steps === 1 ? '' : 's'}, ${clock} o’clock.`;
       $('[data-say]').textContent = en;
-      $('[data-say-ar]').textContent = `كرسي، ${arSteps(steps)}، على الساعة ${arNum(clock)}`;
       status.textContent = 'Spoke, because the position changed past the hysteresis band.';
       if ($('[data-voice]').checked && 'speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(en)); }
       count();
@@ -677,6 +674,7 @@
       const ok = ent.every((v, i) => v === CODE[i]);
       boxes.forEach((x) => (x.style.borderColor = ok ? css('--ch4') : '#ff5a4f'));
       if (ok) { locked = !locked; $('[data-lock]').textContent = locked ? 'LOCKED' : 'UNLOCKED'; $('[data-lock]').style.color = locked ? '' : css('--ch4'); }
+      if (!ok && window.HAS.motion) { const pad = $('[data-keys]'); pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); }
       $('[data-status]').textContent = ok ? `Correct code. The FSM toggles the lock: ${locked ? 'locked' : 'unlocked'}.` : 'Wrong code. err asserts and the digit count returns to 0.';
       setTimeout(clear, 1100);
     });

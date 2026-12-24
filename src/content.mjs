@@ -19,7 +19,7 @@ export const categories = { ai: 'AI and ML', hw: 'Hardware', sig: 'Control and s
 
 export const projects = [
   {
-    slug: '3ayn', file: 'project-3ayn.html', title: '3ayn', titleAr: 'عين', cat: 'ai', year: '2026', sort: 2026.7, featured: 2,
+    slug: '3ayn', file: 'project-3ayn.html', title: '3ayn', cat: 'ai', year: '2026', sort: 2026.7, featured: 2,
     result: '2nd place', context: 'IEEE WIE AUB and Amazon Industry Program 5.0', role: 'Backend, consent system, deployment',
     summary: 'Arabic-first vision assistant for blind and low-vision users.',
     overview: 'An assistant that sees for a blind or low vision person and answers out loud in Arabic, through a phone camera or smart glasses. Built for a family: the wearer, their guardians and one shared account. Live on AWS and now in an accelerator program.',
@@ -115,7 +115,6 @@ export const projects = [
     stats: [['4', 'connected apps'], ['5', 'person team']],
     stack: ['FastAPI', 'Pydantic', 'Gemini 2.5 Flash', 'Streamlit', 'n8n'],
     links: [['GitHub', 'https://github.com/xHeedz/harvard-hackathon-bytemed'], ['Certificate', 'certs/harvard-team-byte.pdf']],
-    cover: 'img',
     gallery: [['bytemed-2', 'Patient intake chat and QR handoff'], ['bytemed-3', 'Intake and nurse views']],
     team: 'Team Byte, five people',
   },
@@ -318,28 +317,28 @@ export const projects = [
   },
 ];
 
-// How each project is presented: tile colour, short headline, which render, live scene or video.
+// How each project is presented: tile colour (bg), an optional gradient (grad: top to bottom colours), text tone, live scene.
 export const looks = {
-  '3ayn': { tagline: 'Describes the room out loud, in Arabic.', bg: '#edeff3', dark: 0, scene: 'glasses' , accent: '#d9480f', accentD: '#ff8a4c' },
-  'driver-index': { tagline: 'How aggressive is the driver in the next lane?', bg: '#000000', dark: 1, scene: 'road' , accent: '#e03131', accentD: '#ff6b6b' },
-  'fire-reporting': { tagline: 'Report a fire with one WhatsApp message.', bg: '#160806', dark: 1, video: 'fire' , accent: '#d9480f', accentD: '#ff7a59' },
-  'bytemed': { tagline: 'From a patient’s words to a clinician’s chart.', bg: '#7a0c2e', dark: 1, coverImg: 'bytemed-cover', shotCaption: 'Patient chat to lab results, the full flow' , accent: '#a61e4d', accentD: '#ff5c8a' },
-  'automl': { tagline: 'Turns any table into a tuned model in under 60 seconds.', bg: '#ecebff', dark: 0 , accent: '#6741d9', accentD: '#a78bfa' },
-  'dual-issue-cpu': { tagline: 'Two instructions every cycle, in Verilog.', bg: '#000000', dark: 1, render: 'chip', scene: 'chip' , accent: '#0066ff', accentD: '#4f9dff' },
-  'fourier': { tagline: 'Fourier from scratch, tested on my own voice.', bg: '#fde9ee', dark: 0 , accent: '#c2255c', accentD: '#f783ac' },
-  'soc-pipeline': { tagline: 'Turns firewall logs into triaged incidents.', bg: '#0b1018', dark: 1, video: 'soc', heroVideo: 1 , accent: '#0c8599', accentD: '#3bc9db' },
-  'smart-lab': { tagline: 'Check in, get a desk, stay safe.', bg: '#e6f2e2', dark: 0 , accent: '#2b8a3e', accentD: '#51cf66' },
-  'homelab': { tagline: 'My own cloud, built from scratch.', bg: '#1c1c1e', dark: 1 , accent: '#0066ff', accentD: '#4f9dff' },
-  'leak-localizer': { tagline: 'Find a buried leak by listening in two places.', bg: '#e3f0fa', dark: 0 , accent: '#1971c2', accentD: '#4dabf7' },
-  'fpga-labs': { tagline: 'From logic gates to bare-metal RISC-V.', bg: '#fbe9e6', dark: 0 , accent: '#c92a2a', accentD: '#ff8787' },
-  'arm-riscv': { tagline: 'Which chip should IoT in Lebanon run on?', bg: '#0e1828', dark: 1 , accent: '#3b5bdb', accentD: '#748ffc' },
-  '8-bit': { tagline: 'A computer built one wire at a time.', bg: '#fdf5d8', dark: 0 , accent: '#946800', accentD: '#ffd43b' },
-  'digital-safe': { tagline: 'A keypad safe tested against every key press.', bg: '#121214', dark: 1 , accent: '#c92a2a', accentD: '#ff8787' },
-  'science-fair': { tagline: 'A leak detector and a fire alarm, built at school.', bg: '#e8edfb', dark: 0 , accent: '#3b5bdb', accentD: '#748ffc' },
-  'gantry': { tagline: 'Moves a hanging load fast without leaving it swinging.', bg: '#e6eef5', dark: 0 , accent: '#1971c2', accentD: '#4dabf7' },
-  'edge-llm': { tagline: 'A language model that never leaves the building.', bg: '#e4f4ec', dark: 0 , accent: '#2b8a3e', accentD: '#51cf66' },
-  'club-websites': { tagline: 'Websites for the clubs I’m part of.', bg: '#1d3053', dark: 1 , accent: '#0f8a82', accentD: '#3dd6cc' },
-  'black-hole': { tagline: 'Bending light around a black hole, from scratch.', bg: '#000000', dark: 1 , accent: '#e8590c', accentD: '#ffa94d' },
+  '3ayn': { tagline: 'Describes the room out loud, in Arabic.', bg: '#ff6a2b', dark: 0, scene: 'glasses', behind: 1, accent: '#d9480f', accentD: '#ff8a4c' },
+  'driver-index': { tagline: 'How aggressive is the driver in the next lane?', bg: '#ffd02e', dark: 0, fill: 1, scene: 'traffic', accent: '#e03131', accentD: '#ff6b6b' },
+  'fire-reporting': { tagline: 'Report a fire with one WhatsApp message.', bg: '#bfe0ff', dark: 0, shotCaption: 'Dispatch dashboard', accent: '#d9480f', accentD: '#ff7a59' },
+  'bytemed': { tagline: 'From a patient’s words to a clinician’s chart.', bg: '#7a0c2e', dark: 1, fill: 1, accent: '#a61e4d', accentD: '#ff5c8a' },
+  'automl': { tagline: 'Turns any table into a tuned model in under 60 seconds.', bg: '#a98bf0', dark: 0, accent: '#6741d9', accentD: '#a78bfa' },
+  'dual-issue-cpu': { tagline: 'Two instructions every cycle, in Verilog.', bg: '#000000', dark: 1, render: 'chip', scene: 'chip', xray: 1, accent: '#0066ff', accentD: '#4f9dff' },
+  'fourier': { tagline: 'Fourier from scratch, tested on my own voice.', bg: '#f7d37b', grad: ['#f7d37b', '#f0936a', '#cf386d', '#3d1c4f'], dark: 0, accent: '#c2255c', accentD: '#f783ac' },
+  'soc-pipeline': { tagline: 'Turns firewall logs into triaged incidents.', bg: '#19c3b2', dark: 0, fill: 1, video: 'soc', accent: '#0c8599', accentD: '#3bc9db' },
+  'smart-lab': { tagline: 'Check in, get a desk, stay safe.', bg: '#cff367', dark: 0, accent: '#2b8a3e', accentD: '#51cf66' },
+  'homelab': { tagline: 'My own cloud, built from scratch.', bg: '#8ceaef', grad: ['#8ceaef', '#5f9ce8', '#2e4ad1', '#0c1433'], dark: 0, accent: '#0066ff', accentD: '#4f9dff' },
+  'leak-localizer': { tagline: 'Find a buried leak by listening in two places.', bg: '#8ceaef', dark: 0, accent: '#1971c2', accentD: '#4dabf7' },
+  'fpga-labs': { tagline: 'From logic gates to bare-metal RISC-V.', bg: '#ff9fb8', dark: 0, accent: '#c92a2a', accentD: '#ff8787' },
+  'arm-riscv': { tagline: 'Which chip should IoT in Lebanon run on?', bg: '#1230c8', dark: 1, accent: '#3b5bdb', accentD: '#748ffc' },
+  '8-bit': { tagline: 'A computer built one wire at a time.', bg: '#0a0a0c', dark: 1, accent: '#946800', accentD: '#ffd43b' },
+  'digital-safe': { tagline: 'A keypad safe tested against every key press.', bg: '#d81f1a', dark: 1, accent: '#c92a2a', accentD: '#ff8787' },
+  'science-fair': { tagline: 'A leak detector and a fire alarm, built at school.', bg: '#5fd39a', dark: 0, accent: '#3b5bdb', accentD: '#748ffc' },
+  'gantry': { tagline: 'Moves a hanging load fast without leaving it swinging.', bg: '#2a0710', grad: ['#1a050d', '#5a1018', '#b3301d', '#e8702a'], dark: 1, accent: '#1971c2', accentD: '#4dabf7' },
+  'edge-llm': { tagline: 'A language model that never leaves the building.', bg: '#cff367', grad: ['#cff367', '#ee9a78', '#dd3d9a', '#04321e'], dark: 0, accent: '#2b8a3e', accentD: '#51cf66' },
+  'club-websites': { tagline: 'Websites for the clubs I’m part of.', bg: '#e9e9ec', dark: 0, fill: 1, accent: '#0f8a82', accentD: '#3dd6cc' },
+  'black-hole': { tagline: 'Bending light around a black hole, from scratch.', bg: '#cbeafb', grad: ['#cbeafb', '#9f93e0', '#703dc6', '#16112b'], dark: 0, accent: '#e8590c', accentD: '#ffa94d' },
 };
 
 export const now = [

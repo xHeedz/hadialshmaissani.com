@@ -198,7 +198,7 @@ export function portfolioScreen(base = '') {
   const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const F = '"Instrument Sans", -apple-system, "Helvetica Neue", Arial, sans-serif';
-  const tiles = [['3ayn', '#fbeee4', '#1d1d1f', '3ayn'], ['Driver Index', '#000000', '#f5f5f7', 'driver-index'], ['Dataset Solver', '#ecebff', '#1d1d1f', 'automl']];
+  const tiles = [['3ayn', '#ff6a2b', '#111216', '3ayn'], ['Driver Index', '#ffd02e', '#111216', 'driver-index'], ['Dataset Solver', '#a98bf0', '#111216', 'automl']];
   const imgs = {};
   const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   const draw = () => {
@@ -214,7 +214,7 @@ export function portfolioScreen(base = '') {
       const x = x0 + i * (tw + gap);
       g.save(); rr(x, y0, tw, th, 40); g.fillStyle = bg; g.fill(); g.clip();
       g.fillStyle = ink; g.font = `600 52px ${F}`; g.fillText(t, x + tw / 2, y0 + 92);
-      g.fillStyle = '#0066ff'; rr(x + tw / 2 - 95, y0 + 150, 190, 54, 27); g.fill();
+      g.fillStyle = '#111216'; rr(x + tw / 2 - 95, y0 + 150, 190, 54, 27); g.fill();
       g.fillStyle = '#ffffff'; g.font = `500 24px ${F}`; g.fillText('View project', x + tw / 2, y0 + 177);
       if (imgs[im]) g.drawImage(imgs[im], x + 10, y0 + th - 440, tw - 20, (tw - 20) * 0.75);
       g.restore();
@@ -403,11 +403,11 @@ export function clubSites() {
 export function globe(dots, { r = 2 } = {}) {
   const g = new THREE.Group();
   const v = (lat, lon, rad = r) => { const a = (lat * Math.PI) / 180, b = (lon * Math.PI) / 180; return new THREE.Vector3(rad * Math.cos(a) * Math.sin(b), rad * Math.sin(a), rad * Math.cos(a) * Math.cos(b)); };
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.992, 72, 54), new THREE.MeshPhysicalMaterial({ color: 0x16181d, roughness: 0.7, metalness: 0.15, clearcoat: 0.35, clearcoatRoughness: 0.5 })));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.992, 72, 54), new THREE.MeshBasicMaterial({ color: 0x1238ff, toneMapped: false })));
   const pos = new Float32Array((dots.length / 2) * 3);
   for (let i = 0; i < dots.length; i += 2) { const p = v(dots[i], dots[i + 1], r * 1.003); pos.set([p.x, p.y, p.z], (i / 2) * 3); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xa1a6ad, size: 0.042, sizeAttenuation: true, transparent: true, opacity: 0.95 })));
+  g.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.04, sizeAttenuation: true, toneMapped: false })));
   const pin = (lat, lon, color) => {
     const p = v(lat, lon, r * 1.012);
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 24, 16), new THREE.MeshBasicMaterial({ color, toneMapped: false })); dot.position.copy(p);
@@ -415,18 +415,14 @@ export function globe(dots, { r = 2 } = {}) {
     ring.position.copy(p); ring.lookAt(p.clone().multiplyScalar(2));
     g.add(dot, ring); return { dot, ring };
   };
-  const pins = [pin(33.89, 35.5, 0xff9f0a), pin(41.39, 2.17, 0x4f9dff)];
+  const pins = [pin(33.89, 35.5, 0xff9f0a), pin(41.39, 2.17, 0xcff367)];
   const a = v(33.89, 35.5, 1).normalize(), b = v(41.39, 2.17, 1).normalize();
   const pts = []; for (let i = 0; i <= 64; i++) { const t = i / 64; pts.push(a.clone().lerp(b, t).normalize().multiplyScalar(r * (1.012 + 0.24 * Math.sin(Math.PI * t)))); }
   const curve = new THREE.CatmullRomCurve3(pts);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.013, 8), new THREE.MeshBasicMaterial({ color: 0xffd08a, toneMapped: false }));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.02, 8), new THREE.MeshBasicMaterial({ color: 0xffd02e, toneMapped: false }));
   g.add(tube);
   const comet = new THREE.Mesh(new THREE.SphereGeometry(0.038, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); g.add(comet);
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  const grd = x.createRadialGradient(128, 128, 60, 128, 128, 128); grd.addColorStop(0, 'rgba(90,140,255,.35)'); grd.addColorStop(0.55, 'rgba(90,140,255,.12)'); grd.addColorStop(1, 'rgba(90,140,255,0)');
-  x.fillStyle = grd; x.fillRect(0, 0, 256, 256);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true })); halo.scale.setScalar(r * 3.1); halo.renderOrder = -1;
-  const holder = new THREE.Group(); holder.add(g); holder.add(halo);
+  const holder = new THREE.Group(); holder.add(g);
   g.rotation.order = 'XYZ'; g.rotation.set((38 * Math.PI) / 180, (-19 * Math.PI) / 180, 0);
   holder.userData = { pins, tube, curve, comet, inner: g };
   return holder;

@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:"Instrument Sans";font-weight:400 700;font-stretch:75% 100%;src:url(../../site/assets/fonts/instrument-sans.woff2)}body{margin:0;background:#888}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../site/assets/vendor/three/three.module.js","three/addons/":"../../site/assets/vendor/three/addons/"}}</script>
+<p style="font:600 1px 'Instrument Sans'">.</p><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { stage } from '../../site/assets/js/stage.js';
+import { printer } from '../../site/assets/js/print.js';
+import * as B from '../../site/assets/js/models.js';
+await document.fonts.load('600 40px "Instrument Sans"');
+const cv = document.getElementById('c');
+const load = (u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g.scene)));
+// the chat on the fire reporting phone
+const chat = () => { const c = document.createElement('canvas'); c.width = 740; c.height = 1580; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 740, 1580); x.fillStyle = '#111113'; x.fillRect(0, 0, 740, 190); x.fillStyle = '#fff'; x.font = '600 52px "Instrument Sans"'; x.fillText('Fire reports', 60, 130);
+  const say = (t, y, me) => { x.font = '600 50px "Instrument Sans"'; const w = Math.max(...t.map((l) => x.measureText(l).width)) + 72, h = t.length * 62 + 52, X = me ? 700 - w : 40; x.beginPath(); x.roundRect(X, y, w, h, 40); x.fillStyle = me ? '#ff3b1d' : '#fff'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#111113'; x.stroke(); x.fillStyle = me ? '#fff' : '#111113'; t.forEach((l, i) => x.fillText(l, X + 36, y + 76 + i * 62)); return y + h + 34; };
+  let y = 240; y = say(['Fire near the', 'pine trees'], y, 1); y = say(['Where are you?'], y); y = say(['Next to the', 'school gate'], y, 1); y = say(['Is anyone', 'inside?'], y); y = say(['No'], y, 1); say(['Help is on', 'the way'], y); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+window.still = async (j) => {
+  const W = j.w || 1200, H = j.h || 900, dpr = j.dpr || 1;
+  cv.width = W; cv.height = H; cv.style.cssText = `width:${W}px;height:${H}px`;
+  const c2 = cv.cloneNode(); document.getElementById('c').replaceWith(c2); c2.id = 'c';
+  const st = stage(c2, { preserve: true, shadowSize: 1024, floor: j.floor !== false, env: j.env ?? .55 });
+  st.renderer.setPixelRatio(dpr); st.renderer.setSize(W, H, false); st.camera.aspect = W / H;
+  let o;
+  if (j.m === 'glasses') { o = await load('../../site/assets/models/3ayn-glasses.glb'); B.shadowShadow(o); }
+  else if (j.m === 'laptopPro') { const L = B.laptopPro(); const s = B.portfolioScreen('../../site/'); await new Promise((r) => setTimeout(r, 900)); L.screen.map = s.texture; L.screen.color.setScalar(1); L.screen.needsUpdate = true; L.lid.rotation.x = j.lid ?? -.3; L.group.traverse((m) => { if (m.material === L.screen) m.userData.raw = 1; }); o = L.group; }
+  else if (j.m === 'globe') o = B.globe(await (await fetch('../../site/assets/data/land-dots.json')).json());
+  else if (j.m === 'phone') { o = B.builders.phone(chat()); o.children[1].userData.raw = 1; }
+  else o = B.builders[j.m](...(j.args || []));
+  const g = new THREE.Group(); g.add(o); st.scene.add(g);
+  g.rotation.set(...(j.rot || [0, -.5, 0]));
+  g.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(o), s = new THREE.Sphere(); b.getBoundingSphere(s);
+  if (j.m === 'blackHole') s.radius = 4.4, s.center.set(0, 0, 0);
+  if (j.lift !== 0 && j.m === 'glasses') { g.position.y = -b.min.y; s.center.y -= b.min.y; }
+  const dir = new THREE.Vector3(...(j.from || [0, .55, 1])).normalize();
+  st.camera.fov = j.fov || 26; const dist = s.radius / Math.sin((st.camera.fov * Math.PI) / 360) * (j.zoom || .82);
+  st.camera.position.copy(s.center).addScaledVector(dir, dist); st.camera.near = dist / 50; st.camera.far = dist * 20; st.camera.lookAt(s.center.x + (j.dx || 0), s.center.y + (j.dy || 0), s.center.z); st.camera.updateProjectionMatrix();
+  // fill the frame: measure what the camera sees, then zoom and shift the picture to it
+  if (j.fit) {
+    st.camera.updateMatrixWorld(true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new THREE.Vector3(), im = new THREE.Matrix4();
+    g.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.position) return; const q = m.geometry.attributes.position, n = m.isInstancedMesh ? m.count : 1, step = Math.max(1, Math.floor((q.count * n) / 4000)); for (let k = 0; k < n; k++) { if (m.isInstancedMesh) m.getMatrixAt(k, im); for (let i = 0; i < q.count; i += step) { v.fromBufferAttribute(q, i); if (m.isInstancedMesh) v.applyMatrix4(im); v.applyMatrix4(m.matrixWorld).project(st.camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } } });
+    const z = Math.min((2 * j.fit) / (x1 - x0), (2 * (j.fitY || j.fit)) / (y1 - y0)); st.camera.zoom = z; st.camera.setViewOffset(W, H, ((x0 + x1) / 2) * z * W / 2 - (j.sx || 0) * W, -((y0 + y1) / 2) * z * H / 2 - (j.sy || 0) * H, W, H);
+  }
+  if (j.plain) st.renderer.render(st.scene, st.camera); else printer(st.renderer, j.print || {}).render(st.scene, st.camera);
+  const url = c2.toDataURL('image/png'); st.renderer.dispose(); st.renderer.forceContextLoss(); return url;
+};
+window.ready = true;
+</script>

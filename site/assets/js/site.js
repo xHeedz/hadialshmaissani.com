@@ -9,8 +9,20 @@
   if (!gs || !ST) { doc.classList.remove('motion'); motion = false; }
   window.HAS = { settle: () => (t) => 1 - Math.pow(1 - t, 3), motion };
 
+  /* digits that turn like a counter: each figure is a column of 0 to 9 that rolls to its number */
+  const roll = window.HAS.roll = (el, text) => {
+    const t = String(text), shape = t.replace(/\d/g, '0');
+    if (el.dataset.shape !== shape) {
+      el.dataset.shape = shape; el.classList.add('roll');
+      el.innerHTML = [...t].map((c) => /\d/.test(c) ? `<span class="dg-col"><b>${[...'0123456789'].map((d) => `<i>${d}</i>`).join('')}</b></span>` : `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+      el._cols = $$('.dg-col b', el);
+    }
+    const digits = t.match(/\d/g) || []; el._cols.forEach((c, i) => { c.style.transform = `translateY(${-digits[i]}em)`; });
+  };
+
   /* smooth scroll */
   let lenis = null;
+  window.HAS.hold = (stop) => { if (lenis) stop ? lenis.stop() : lenis.start(); };
   if (motion) {
     gs.registerPlugin(ST);
     if (window.Lenis) {
@@ -33,34 +45,47 @@
     if (lenis) lenis.scrollTo(el === body ? 0 : el, { offset: -off, duration: 1.2 });
     else scrollTo({ top: el === body ? 0 : el.getBoundingClientRect().top + scrollY - off, behavior: motion ? 'smooth' : 'auto' });
   });
-  if (location.hash && $(location.hash)) setTimeout(() => { const el = $(location.hash); lenis ? lenis.scrollTo(el, { offset: -64, immediate: true }) : el.scrollIntoView(); }, 60);
+  if (/^#[a-z][\w-]*$/.test(location.hash) && $(location.hash)) setTimeout(() => { const el = $(location.hash); lenis ? lenis.scrollTo(el, { offset: -64, immediate: true }) : el.scrollIntoView(); }, 60);
+
+  window.HAS.top = () => (lenis ? lenis.scrollTo(0, { duration: 1.2 }) : scrollTo({ top: 0, behavior: motion ? 'smooth' : 'auto' }));
 
   /* nav: dark over dark sections, hides on the way down */
   const nav = $('[data-nav]');
-  const darks = $$('[data-tone="dark"]').filter((el) => !el.closest('.tile-card'));
+  const darks = $$('[data-tone="dark"]').filter((el) => !el.closest('.tile-card, .ring-card, .cards'));
   let last = scrollY;
   const onScroll = () => {
     const y = scrollY;
     const over = darks.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 26 && r.bottom >= 26; });
-    nav.classList.toggle('dark', over && !body.classList.contains('menu-open'));
-    if (!body.classList.contains('menu-open') && !nav.classList.contains('nav-static')) nav.classList.toggle('hide', y > last && y > 400);
+    nav.classList.toggle('dark', over);
+    if (!nav.classList.contains('nav-static') && !$('.find.open', nav)) nav.classList.toggle('hide', y > last && y > 400 && innerWidth > 860);
     last = y;
   };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* dark mode */
+  /* dark mode: the new colours open out of the switch that was pressed */
   let makeFade = null;
-  const tb = $('[data-theme-btn]');
+  const tbs = $$('[data-theme-btn]');
   const setTheme = (dark) => {
     doc.classList.toggle('theme-dark', dark);
-    tb.setAttribute('aria-pressed', String(dark));
+    tbs.forEach((b) => b.setAttribute('aria-checked', String(dark)));
     try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* storage off */ }
     const m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#0b0b0d' : '#f5f5f7');
     if (makeFade) makeFade();
     onScroll();
   };
-  if (tb) { tb.setAttribute('aria-pressed', String(doc.classList.contains('theme-dark'))); tb.addEventListener('click', () => setTheme(!doc.classList.contains('theme-dark'))); }
+  tbs.forEach((b) => {
+    b.setAttribute('aria-checked', String(doc.classList.contains('theme-dark')));
+    b.addEventListener('click', () => {
+      const dark = !doc.classList.contains('theme-dark');
+      if (!motion || !document.startViewTransition) return setTheme(dark);
+      const q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      doc.classList.add('theming');
+      const vt = document.startViewTransition(() => setTheme(dark));
+      vt.ready.then(() => doc.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.5, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+      vt.finished.finally(() => doc.classList.remove('theming'));
+    });
+  });
   if (doc.classList.contains('theme-dark')) { const m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#0b0b0d'); }
 
   /* a pill that glides to the chosen button */
@@ -87,20 +112,6 @@
   });
   if (document.fonts) document.fonts.ready.then(() => gliders.forEach((m) => m(false)));
 
-  /* mobile menu: opens from its own button */
-  const mb = $('[data-menu-btn]'), menu = $('[data-menu]');
-  let closing = 0;
-  const setMenu = (open) => {
-    clearTimeout(closing);
-    mb.setAttribute('aria-expanded', String(open)); mb.textContent = open ? 'Close' : 'Menu';
-    if (open) { menu.hidden = false; menu.getBoundingClientRect(); } else closing = setTimeout(() => (menu.hidden = true), motion ? 560 : 0);
-    menu.classList.toggle('open', open); body.classList.toggle('menu-open', open);
-    if (lenis) open ? lenis.stop() : lenis.start();
-    onScroll();
-  };
-  mb.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); mb.focus(); } });
-
   /* the picture on a tapped project tile is the one that grows into the next page */
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="project-"]');
@@ -110,15 +121,8 @@
     $$('.p-hero-media, .tile-media, .rc-media').forEach((m) => (m.style.viewTransitionName = m === pic ? 'shot' : 'none'));
   });
 
-  /* count up numbers like 4.0, 2nd, +0.268, 29.3 s */
-  const countUp = (el) => {
-    const raw = el.textContent.trim();
-    const m = raw.match(/^([+-]?)(\d+(?:\.\d+)?)(.*)$/);
-    if (!m || / to /.test(raw)) return;
-    const [, sign, num, rest] = m, end = parseFloat(num), dec = (num.split('.')[1] || '').length;
-    const o = { v: 0 };
-    gs.to(o, { v: end, duration: 1.6, ease: 'expo.out', onUpdate: () => (el.textContent = sign + o.v.toFixed(dec) + rest), onComplete: () => (el.textContent = raw) });
-  };
+  /* figures like 4.0, 2nd, +0.268, 29.3 s roll in from zero */
+  const countUp = (el) => { const raw = el.dataset.v; if (raw) requestAnimationFrame(() => requestAnimationFrame(() => roll(el, raw))); };
   const io = (els, fn, margin = '0px 0px -12% 0px') => {
     const ob = new IntersectionObserver((en) => en.forEach((x) => { if (x.isIntersecting) { ob.unobserve(x.target); fn(x.target); } }), { rootMargin: margin });
     els.forEach((el) => ob.observe(el));
@@ -152,17 +156,13 @@
       if (intro) makeFade();
     }
 
-    // media grows into place as it scrolls up
-    $$('[data-rise]').forEach((m) => {
-      gs.fromTo(m, { scale: 0.86, y: 70 }, { scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger: m, start: 'top bottom', end: 'top 30%', scrub: 0.5 } });
-    });
-
     // statements light up word by word with the scroll
     $$('[data-words]').forEach((el) => {
       el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
       gs.fromTo($$('.w', el), { opacity: 0.16 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 48%', scrub: 0.4 } });
     });
 
+    $$('[data-count]').forEach((el) => { const raw = el.textContent.trim(); if (!/\d/.test(raw) || / to /.test(raw)) return; el.dataset.v = raw; el.setAttribute('aria-label', raw); roll(el, raw.replace(/\d/g, '0')); $$('b', el).forEach((c, i) => (c.style.transitionDuration = `${1.1 + i * .22}s`)); });
     io($$('[data-count]'), countUp);
 
     // page titles rise once
@@ -207,17 +207,6 @@
       }), { threshold: 0.25 });
       vids.forEach((v) => ob.observe(v));
     }
-  }
-
-  /* gallery arrows */
-  const shots = $('[data-shots]');
-  if (shots) {
-    const prev = $('[data-shots-prev]'), next = $('[data-shots-next]');
-    const step = () => (shots.querySelector('.shot')?.getBoundingClientRect().width || 600) + 20;
-    const upd = () => { if (!prev) return; prev.disabled = shots.scrollLeft < 8; next.disabled = shots.scrollLeft + shots.clientWidth > shots.scrollWidth - 8; };
-    prev && prev.addEventListener('click', () => shots.scrollBy({ left: -step(), behavior: 'smooth' }));
-    next && next.addEventListener('click', () => shots.scrollBy({ left: step(), behavior: 'smooth' }));
-    shots.addEventListener('scroll', upd, { passive: true }); upd();
   }
 
   /* project pages: reading progress under the sticky bar */
@@ -312,15 +301,17 @@
   const ringStage = $('[data-ring]');
   if (ringStage && motion) {
     const ring = $('.ring', ringStage), cards = $$('.ring-card', ringStage), step = 360 / cards.length;
+    let open = 0, born = 0, tx = 0, ty = 0, mx = 0, my = 0; // the cards start as one stack, then fly out to their places
     let rot = 0, vel = 0, drag = null, moved = 0, visible = true, hover = false;
     const scrollRot = () => scrollY * 0.06;
     const paint = () => {
       const r = rot - scrollRot();
-      ring.style.setProperty('--rot', `${r}deg`);
-      cards.forEach((c, i) => { let a = ((i * step + r) % 360 + 540) % 360 - 180; const k = Math.max(0, 1 - Math.abs(a) / 100); c.style.opacity = (0.25 + 0.75 * k).toFixed(3); });
+      ring.style.setProperty('--rot', `${r * open}deg`); ring.style.setProperty('--tx', `${(ty * -7).toFixed(2)}deg`); ring.style.setProperty('--ty', `${(tx * 9).toFixed(2)}deg`);
+      cards.forEach((c, i) => { let a = ((i * step + r) % 360 + 540) % 360 - 180; const k = Math.max(0, 1 - Math.abs(a) / 100); c.style.opacity = open < 1 ? Math.min(1, .25 + .75 * k + (1 - open)).toFixed(3) : (0.25 + 0.75 * k).toFixed(3); if (open < 1) { const j = (i * 7) % 5 - 2; c.style.transform = `rotateY(${a * open - (r * open)}deg) translateZ(calc(var(--r) + ${(1 - open) * (cards.length - i) * 2}px)) rotateZ(${j * 3.5 * (1 - open)}deg)`; } else if (c.style.transform) c.style.transform = ''; });
     };
     const loop = () => {
       if (visible) {
+        if (!born) born = performance.now() + 550; const g = Math.min(1, Math.max(0, (performance.now() - born) / 1500)); open = 1 - Math.pow(1 - g, 4); tx += (mx - tx) * .07; ty += (my - ty) * .07;
         if (!drag) { rot += vel; vel *= 0.94; if (!hover && Math.abs(vel) < 0.02) rot -= 0.04; }
         paint();
       }
@@ -328,7 +319,8 @@
     };
     new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(ringStage);
     ringStage.addEventListener('pointerenter', () => (hover = true));
-    ringStage.addEventListener('pointerleave', () => (hover = false));
+    ringStage.addEventListener('pointerleave', () => { hover = false; mx = my = 0; });
+    ringStage.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const q = ringStage.getBoundingClientRect(); mx = (e.clientX - q.left) / q.width * 2 - 1; my = (e.clientY - q.top) / q.height * 2 - 1; });
     ringStage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, rot }; moved = 0; vel = 0; ringStage.classList.add('dragging'); });
     addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx)); const nr = drag.rot + dx * 0.18; vel = nr - rot; rot = nr; });
     addEventListener('pointerup', () => { if (!drag) return; drag = null; ringStage.classList.remove('dragging'); });
@@ -351,12 +343,16 @@
         else gs.fromTo(c, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out', clearProps: 'transform,opacity' });
       });
     };
-    $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+    const pick = (b) => {
       const k = b.dataset.filter;
       $$('[data-filter]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       flip(() => cards.forEach((c) => c.classList.toggle('out', !(k === 'all' || c.dataset.cat === k))));
       ST && ST.refresh();
-    }));
+    };
+    $$('[data-filter]').forEach((b) => b.addEventListener('click', () => pick(b)));
+    // projects.html#hw opens on that filter
+    const fromHash = () => { const b = $(`[data-filter="${location.hash.slice(1).replace(/[^a-z]/g, '')}"]`); if (b && location.hash) { pick(b); const y = $('.work-tools').getBoundingClientRect().top + scrollY - 80; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); } };
+    addEventListener('hashchange', fromHash); setTimeout(fromHash, 80);
     const setView = (v, animate) => {
       grid.classList.toggle('list', v === 'list');
       $$('[data-view]').forEach((x) => { x.classList.toggle('on', x.dataset.view === v); x.setAttribute('aria-pressed', String(x.dataset.view === v)); });
@@ -372,11 +368,11 @@
       const run = () => { x += (tx - x) * 0.16; y += (ty - y) * 0.16; peek.style.transform = `translate(${x}px, ${y}px)`; raf = peek.classList.contains('on') ? requestAnimationFrame(run) : 0; };
       const aim = (e) => { tx = Math.min(innerWidth - 320, e.clientX + 28); ty = Math.min(innerHeight - 245, Math.max(70, e.clientY - 110)); if (!motion) peek.style.transform = `translate(${tx}px, ${ty}px)`; };
       cards.forEach((c) => {
-        const img = $('img', c), vid = $('video', c), src = img ? img.getAttribute('src') : vid ? vid.getAttribute('poster') : '';
+        const img = $('.render', c), src = img ? img.getAttribute('src') : '';
         c.addEventListener('pointerenter', (e) => {
           if (!grid.classList.contains('list') || !src) return;
           aim(e); if (!peek.classList.contains('on')) { x = tx; y = ty; }
-          const im = new Image(); im.src = src; im.alt = ''; if (src.endsWith('.jpg')) im.className = 'cover-img';
+          const im = new Image(); im.src = src; im.alt = '';
           peek.replaceChildren(im); peek.style.background = c.style.getPropertyValue('--tile'); peek.classList.add('on');
           if (motion && !raf) raf = requestAnimationFrame(run);
         });
@@ -407,23 +403,6 @@
     $('[data-csearch]').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); apply(); });
   }
 
-  /* write to me: opens a prefilled email */
-  const comp = $('[data-compose]');
-  if (comp) {
-    let topic = 'Internship';
-    const subjects = { Internship: 'Internship opportunity', Research: 'Research collaboration', 'A project': 'Project idea', 'Something else': 'Hello' };
-    $$('[data-topic]', comp).forEach((b) => b.addEventListener('click', () => {
-      topic = b.dataset.topic;
-      $$('[data-topic]', comp).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
-    }));
-    $('[data-csend]', comp).addEventListener('click', () => {
-      const name = $('[data-cname]', comp).value.trim(), msg = $('[data-cmsg]', comp).value.trim();
-      const subject = subjects[topic] + (name ? `, from ${name}` : '');
-      const text = msg + (name ? `\n\n${name}` : '');
-      location.href = `mailto:${comp.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-    });
-  }
-
   /* copy email: the button itself turns into the check */
   $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
     if (b.classList.contains('ok')) return;
@@ -434,9 +413,10 @@
 
   /* footer: letters near the cursor stretch, then spring back */
   const name = $('[data-elastic]'), hover = matchMedia('(hover: hover)').matches;
-  if (name && motion && hover) {
+  if (name && motion) {
     const ls = $$('i', name).map((n) => ({ n, s: 1, v: 0, to: 1 }));
     let raf = 0;
+    window.HAS.jump = () => ls.forEach((l, i) => { l.to = .55; setTimeout(() => { l.v = .34; l.to = 1; go(); }, 190 + Math.abs(i - ls.length / 2) * 14); }) || go();
     const run = () => {
       let busy = false;
       ls.forEach((l) => { l.v = (l.v + (l.to - l.s) * 0.14) * 0.76; l.s += l.v; if (Math.abs(l.to - l.s) + Math.abs(l.v) > 0.002) busy = true; l.n.style.transform = `scaleY(${l.s.toFixed(3)})`; });

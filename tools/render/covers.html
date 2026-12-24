@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8">
+<style>@font-face{font-family:"IS";font-weight:400 700;font-stretch:75% 100%;src:url(../../site/assets/fonts/instrument-sans.woff2)}
+*{box-sizing:border-box;margin:0}body{background:transparent;font-family:"IS";-webkit-font-smoothing:antialiased}
+.c{position:absolute;left:0;top:0;width:1200px;height:900px;overflow:hidden;display:none}.c>*{position:absolute}.c img{position:absolute}
+/* log lines set tiny and tilted, with the few that matter pulled out */
+#soc-pipeline{color:#04201d}.logs{left:-260px;top:-260px;width:1800px;transform:rotate(-14deg);font:500 13px/19px ui-monospace,Menlo,monospace;white-space:pre}.logs b{display:block;font-weight:500}.logs b.hit{background:#04201d;color:#19c3b2;padding:0 8px;margin:0 -8px}.logs b.up{font:700 118px/104px "IS";font-stretch:75%;letter-spacing:-.03em;margin:12px 0 10px 420px}
+/* data sheet */
+#chip{color:#fff}#chip .p{font:500 15px/20px ui-monospace,Menlo,monospace;white-space:pre}#chip .n{font:700 150px/120px "IS";font-stretch:75%;letter-spacing:-.05em}.hz{height:26px;background:repeating-linear-gradient(115deg,#fff 0 7px,transparent 7px 15px)}.rl{height:12px;background:repeating-linear-gradient(90deg,#fff 0 1.5px,transparent 1.5px 12px)}
+/* black and white blocks */
+#club-websites{color:#0a0a0a}#club-websites .k{background:#0a0a0a;color:#fff}#club-websites .big{font-weight:700;font-stretch:75%;letter-spacing:-.05em;line-height:.78}
+</style>
+<div class="c" id="fire-reporting"><canvas width="2400" height="1800" style="width:1200px;height:900px"></canvas><img src="out/fire-phone.png" style="left:330px;top:0;width:1200px;transform:translateX(-330px) rotate(7deg);transform-origin:50% 60%"></div>
+<div class="c" id="soc-pipeline"><div class="logs"></div></div>
+<div class="c" id="chip"><img src="out/chip-still.png" style="left:270px;top:20px;width:930px">
+  <div class="n" style="left:36px;top:50px">RV32I</div><div class="hz" style="left:40px;top:196px;width:330px"></div>
+  <div class="p" style="left:40px;top:250px">ISSUE     2 PER CYCLE
+ORDER     IN ORDER
+STAGES    IF ID EX MEM WB
+RULES     6
+TESTS     7 CASES
+RTL       727 LINES
+BUILD     15 DAYS</div>
+  <div class="rl" style="left:40px;top:812px;width:1120px"></div><div class="p" style="left:40px;top:832px">EECE 321</div><div class="p" style="left:842px;top:832px">COMPUTER ORGANIZATION, AUB, 2026</div>
+  <div class="p" style="left:40px;top:640px">LANE A    ALU, BRANCH, MEMORY
+LANE B    ALU
+FORWARD   EX TO EX, SAME CYCLE</div><div class="hz" style="left:40px;top:730px;width:120px"></div></div>
+<div class="c" id="club-websites">
+  <div class="k" style="left:0;top:0;width:560px;height:330px"><div class="big" style="font-size:330px;padding:36px 0 0 14px">ESS</div></div>
+  <div style="left:560px;top:0;width:640px;height:90px;border-bottom:4px solid #0a0a0a"></div>
+  <div class="big" style="left:586px;top:26px;font-size:46px;letter-spacing:-.02em;white-space:nowrap">Engineering Student Society</div>
+  <img src="out/club-still.png" style="left:430px;top:60px;width:760px">
+  <div class="big" style="left:26px;top:610px;font-size:372px">AIM</div>
+  <div class="k" style="left:700px;top:640px;width:500px;height:260px;font:700 44px/43px 'IS';font-stretch:75%;letter-spacing:-.02em;padding:22px 24px;white-space:pre">AI WEEKEND
+AI WEEKEND
+AI WEEKEND
+AI WEEKEND
+AI WEEKEND</div>
+  <div class="big" style="left:52px;top:560px;font-size:180px;transform:rotate(-90deg);transform-origin:0 0;letter-spacing:-.04em;display:none">2026</div>
+  <div class="big" style="left:26px;top:372px;font-size:200px">2026</div>
+</div>
+<div class="c" id="driver-index"><canvas width="2400" height="1800" style="width:1200px;height:900px"></canvas></div>
+<div class="c" id="chip-top"><canvas width="1200" height="900"></canvas></div>
+<div class="c" id="gantry"><svg width="1200" height="900" style="left:0;top:0"><defs><radialGradient id="s"><stop offset="0" stop-color="#fff1c4"/><stop offset=".3" stop-color="#ffc24d"/><stop offset=".62" stop-color="#ff7a2e" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a26" stop-opacity="0"/></radialGradient></defs><circle cx="500" cy="545" r="440" fill="url(#s)"/><circle cx="500" cy="545" r="140" fill="#fff6dc"/></svg><img src="out/gantry-still.png" style="left:0;top:0;width:1200px"></div>
+<script type="module">
+// flame: dots whose size follows a turbulent plume
+{ const x = document.querySelector('#fire-reporting canvas').getContext('2d'); let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const G = Array.from({ length: 4096 }, r), n = (a, b) => { const i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, q = (u) => u * u * (3 - 2 * u), h = (p, o) => G[((p & 63) << 6) | (o & 63)], F = q(f), H = q(g); return (h(i, j) * (1 - F) + h(i + 1, j) * F) * (1 - H) + (h(i, j + 1) * (1 - F) + h(i + 1, j + 1) * F) * H; }; const fb = (a, b) => n(a, b) * .55 + n(a * 2.1, b * 2.1) * .28 + n(a * 4.3, b * 4.3) * .17;
+  const step = 21, c = Math.cos(.5), d = Math.sin(.5); for (let i = -90; i < 130; i++) for (let j = -90; j < 130; j++) { const X = 1200 + (i * c - j * d) * step, Y = 900 + (i * d + j * c) * step; if (X < -20 || Y < -20 || X > 2420 || Y > 1820) continue; const u = (X - 1200) / 1200, v = 1 - Y / 1800; const w = (fb(X / 330, Y / 620 + 3) - .5) * 2, tongue = Math.pow(Math.max(0, 1 - Math.abs(u + w * .34 * (.3 + v)) / (.98 - .62 * v)), .75); let e = tongue * 1.5 - v * (.72 + .9 * fb(X / 210 + 9, Y / 900)) ; e = Math.min(1, Math.max(0, e * 1.05 + .02)); if (e < .02) continue; x.fillStyle = '#ff3b1d'; x.beginPath(); x.arc(X, Y, Math.sqrt(e) * step * .72, 0, 7); x.fill(); } }
+// firewall lines, addresses from the ranges kept for examples
+{ let s = 11; const r = (n) => Math.floor(((s = (s * 16807) % 2147483647) / 2147483647) * n), L = document.querySelector('.logs'), net = ['203.0.113.', '198.51.100.', '192.0.2.']; const big = { 14: 'ABUSEIPDB', 30: 'VIRUSTOTAL', 46: 'OTX, GEOIP' };
+  for (let i = 0; i < 74; i++) { if (big[i]) { const b = document.createElement('b'); b.className = 'up'; b.textContent = big[i]; L.append(b); continue; } const one = () => { const deny = r(5) === 0; return [`2025 10 ${String(1 + r(28)).padStart(2, '0')}  ${String(r(24)).padStart(2, '0')}:${String(r(60)).padStart(2, '0')}:${String(r(60)).padStart(2, '0')}  ${(net[r(3)] + (1 + r(254))).padEnd(15)}  ${['TCP', 'UDP', 'ICMP'][r(3)].padEnd(4)}  ${deny ? 'BLOCKED' : 'ALLOWED'}  ${deny ? 'HIGH  ' : ['LOW   ', 'MEDIUM'][r(2)]}`, deny]; }; const a = one(), c = one(), d = one(); const b = document.createElement('b'); b.textContent = a[0] + '    ' + c[0] + '    ' + d[0]; if (a[1] && r(2)) { b.className = 'hit'; } L.append(b); } }
+{ const { simulation, picture } = await import('../../site/assets/js/traffic.js'), S = simulation(); S.aim = 1; for (let i = 0; i < 540; i++) S.step(1 / 60); for (let i = 0; i < 1200; i++) { S.step(1 / 60); if (S.me.ai > 74 && S.gap > 4 && S.gap < 9) break; }
+  const g = document.querySelector('#driver-index canvas').getContext('2d'); g.scale(4, 4); picture(g, S, 600, 450, { ppm: 25, at: .3, cy: 235 - S.me.x * 14, full: true, font: 'IS' }); }
+window.show = async (id) => { document.querySelectorAll('.c').forEach((c) => (c.style.display = c.id === id ? 'block' : 'none')); await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode().catch(() => 0))); };
+{ // the package from above: contacts round the edge, eight parts, the lid in halftone
+  const g = document.querySelector('#chip-top canvas').getContext('2d'), box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); }; g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 3;
+  box(200, 50, 800, 800, 14); g.stroke(); for (let i = 0; i < 24; i++) { const t = 236 + i * 31.7; if (i > 0 && i < 23) { g.fillRect(t - 9, 66, 14, 26); g.fillRect(t - 9, 808, 14, 26); } g.fillRect(216, t - 159, 26, 14); g.fillRect(958, t - 159, 26, 14); }
+  for (const [x, y] of [[420, 122], [760, 122], [420, 760], [760, 760]]) { g.fillRect(x, y, 10, 18); g.strokeRect(x + 10, y, 20, 18); g.fillRect(x + 30, y, 10, 18); } for (const [x, y] of [[272, 270], [272, 610], [910, 270], [910, 610]]) { g.fillRect(x, y, 18, 10); g.strokeRect(x, y + 10, 18, 20); g.fillRect(x, y + 30, 18, 10); }
+  g.lineWidth = 4; box(325, 175, 550, 550, 26); g.stroke(); g.save(); box(337, 187, 526, 526, 18); g.clip(); const c = Math.cos(.52), d = Math.sin(.52); for (let i = -50; i < 50; i++) for (let j = -50; j < 50; j++) { const x = 600 + (i * c - j * d) * 11, y = 450 + (i * d + j * c) * 11, v = .5 + .5 * Math.cos((x + y * .7 - 700) / 210); g.beginPath(); g.arc(x, y, 1.6 + v * 5.6, 0, 7); g.fill(); } g.restore();
+}
+window.ready = true;
+</script>

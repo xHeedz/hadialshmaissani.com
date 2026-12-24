@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stage } from './stage.js';
 import * as B from './models.js';
-import { road } from './road.js';
+import { printer } from './print.js';
 
 const motion = document.documentElement.classList.contains('motion');
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -42,11 +42,11 @@ const builders = {
     };
   },
 
-  /* ------------------------------------------ the hero laptop opens as the page scrolls */
+  /* ------------------------------------------ the hero laptop turns once around while it opens with the scroll */
   laptop({ scene, camera }, mode, done) {
     const L = B.laptopPro();
     const scr = B.portfolioScreen();
-    L.screen.map = scr.texture; L.screen.needsUpdate = true;
+    L.screen.map = scr.texture; L.screen.needsUpdate = true; L.group.traverse((m) => { if (m.material === L.screen) m.userData.raw = 1; else if (m.isMesh && m.material.isMeshStandardMaterial) { m.material.metalness = .1; m.material.roughness = .85; m.material.envMapIntensity = .5; } });
     scene.add(L.group);
     done();
     return (t, p) => {
@@ -56,7 +56,7 @@ const builders = {
       const lift = smooth(clamp((p - 0.5) / 0.3));
       L.lid.rotation.x = lerp(Math.PI / 2, -0.3, open);
       L.screen.color.setScalar(on);
-      L.group.rotation.y = lerp(-0.6, 0, open) + Math.sin(t * 0.4) * 0.07 * (1 - open) + pointer.x * 0.2;
+      L.group.rotation.y = lerp(-0.6 - Math.PI * 2, 0, open) + Math.sin(t * 0.4) * 0.07 * (1 - open) + pointer.x * 0.2;
       L.group.rotation.x = pointer.y * 0.06;
       camera.position.set(0, (lerp(10.2, 4.0, open) + lift * 0.3) * far, (lerp(12.8, 13.4, open) + lift * 2.8) * far);
       camera.lookAt(0, lerp(1.9, 1.95, open) - lift * 1.3, 0);
@@ -110,22 +110,26 @@ const builders = {
     };
   },
 
-  /* ------------------------------------------ traffic, scored live; see road.js */
-  road,
 };
 
+// everything but the globe is drawn as print: ink lines, dots, one spot colour
+const PRINT = {
+  laptop: { ink: '#ffffff', invert: true, gain: .66, gamma: 1.5, cell: 5, line: 1.1 },
+  chip: { ink: '#ffffff', invert: true, spot: '#5a9fff', gain: .8, gamma: 1.6, cell: 5, line: 1.1 },
+  glasses: { ink: '#111113', gain: 2.6, gamma: .8, cell: 5, line: 1.2 },
+};
 const live = [];
 function mount(el) {
   const kind = el.dataset.scene, mode = el.dataset.mode || 'view';
   const canvas = el.querySelector('canvas');
   if (!builders[kind] || !canvas) return;
   let st;
-  try { st = stage(canvas, { shadow: kind !== 'globe' && kind !== 'road', floor: kind !== 'road' && kind !== 'laptop', dpr: 1.75, shadowSize: 1024, env: kind === 'chip' || kind === 'laptop' ? 0.7 : 0.55 }); }
+  try { st = stage(canvas, { shadow: kind !== 'globe', floor: kind === 'chip', dpr: 1.75, shadowSize: 1024, env: kind === 'chip' || kind === 'laptop' ? 0.7 : 0.55 }); }
   catch (e) { return; }
-  const item = { el, mode, st, visible: false, ready: false, shown: false };
+  const press = PRINT[kind] && printer(st.renderer, PRINT[kind]);
+  const item = { el, mode, st, draw: press ? press.render : (a, b) => st.renderer.render(a, b), visible: false, ready: false, shown: false };
   const done = (ok = true) => { item.ready = ok !== false; };
   item.tick = builders[kind](st, mode, done, el);
-  
   new ResizeObserver(() => st.size()).observe(canvas);
   new IntersectionObserver((en) => { item.visible = en[0].isIntersecting; }, { rootMargin: '120px' }).observe(el);
   live.push(item);
@@ -140,7 +144,7 @@ if (motion) {
     for (const it of live) {
       if (!it.visible || !it.ready) continue;
       it.tick(t, progress(it.el, it.mode));
-      it.st.renderer.render(it.st.scene, it.st.camera);
+      it.draw(it.st.scene, it.st.camera);
       if (!it.shown) { it.shown = true; it.el.classList.add('live'); }
     }
     requestAnimationFrame(frame);

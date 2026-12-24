@@ -25,39 +25,39 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Hadi Al Shmaissani","url":"https://hadialshmaissani.com","image":"https://hadialshmaissani.com/assets/img/portrait.jpg","email":"mailto:hadi@hadialshmaissani.com","jobTitle":"Electrical and Computer Engineering student","affiliation":{"@type":"CollegeOrUniversity","name":"American University of Beirut"},"alumniOf":{"@type":"CollegeOrUniversity","name":"American University of Beirut"},"address":{"@type":"PostalAddress","addressLocality":"Beirut","addressCountry":"LB"},"knowsAbout":["Machine learning","Reinforcement learning","Autonomous driving","Digital hardware","RISC-V","Control systems","Self hosted infrastructure"],"sameAs":["https://linkedin.com/in/hadi-al-shmaissani","https://github.com/xHeedz"]}</script>
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=3caaa817">
+<link rel="stylesheet" href="assets/css/site.css?v=b0f0de36">
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"href_matches":"/work.html"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
-<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark')}catch(e){}})(document.documentElement);</script>
+<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="home" id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav" data-nav>
   <div class="nav-in wrap">
     <a class="logo" href="index.html">Hadi Al Shmaissani</a>
-    <nav class="nav-links" aria-label="Main"><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
-    <div class="nav-tools"><button class="theme-btn" type="button" data-theme-btn aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button><button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button></div>
+    <nav class="nav-links" aria-label="Main"><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact<b class="saved-n" data-saved-n hidden></b></a></nav>
+    <span class="nav-title" data-nav-title aria-hidden="true"></span>
+    <div class="nav-tools"><div class="find" data-find="top" role="search"><button type="button" class="find-open" data-find-open aria-label="Search the site" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.7 4.7"/></svg></button><input type="search" placeholder="Projects, skills, courses" aria-label="Search the site" autocomplete="off" spellcheck="false" tabindex="-1"><button type="button" class="find-close" data-find-close aria-label="Close search" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="find-list" data-find-list hidden></div></div><button class="switch" type="button" role="switch" data-theme-btn aria-label="Dark mode" aria-checked="false"><span class="knob"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><mask id="mot"><rect width="20" height="20" fill="#fff"/><circle class="bite" cx="21" cy="4" r="7" fill="#000"/></mask><g class="rays" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 1.200v2M10 16.800v2M1.2 10h2M16.8 10h2M3.8 3.800l1.4 1.400M14.8 14.800l1.4 1.400M3.8 16.200l1.4-1.400M14.8 5.200l1.4-1.4"/></g><circle class="disc" cx="10" cy="10" r="4.2" fill="currentColor" mask="url(#mot)"/></svg></span></button></div>
   </div>
 </header>
-<div class="menu" id="menu" data-menu hidden>
-  <nav class="wrap" aria-label="Mobile"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></nav>
-</div>
 <main id="main">
 <section class="hero" data-tone="dark" data-hero>
   <div class="hero-pin">
     <div class="hero-copy" data-hero-copy>
-      <h1 class="hero-name">Hadi Al Shmaissani</h1>
+      <h1 class="hero-name" data-letters aria-label="Hadi Al Shmaissani"><span class="hw" aria-hidden="true"><i style="--n:0">H</i><i style="--n:1">A</i><i style="--n:2">D</i><i style="--n:3">I</i></span> <span class="hw" aria-hidden="true"><i style="--n:4">A</i><i style="--n:5">L</i></span> <span class="hw" aria-hidden="true"><i style="--n:6">S</i><i style="--n:7">H</i><i style="--n:8">M</i><i style="--n:9">A</i><i style="--n:10">I</i><i style="--n:11">S</i><i style="--n:12">S</i><i style="--n:13">A</i><i style="--n:14">N</i><i style="--n:15">I</i></span></h1>
       <p class="hero-role">Electrical and Computer Engineering at the American University of Beirut</p>
     </div>
     <div class="scene hero-scene" data-scene="laptop" data-mode="hero"><img class="render" src="assets/img/render/hero.webp" alt="" width="1200" height="900" loading="eager"><canvas aria-hidden="true"></canvas></div>
     <div class="hero-after" data-hero-after>
       <p class="hero-intro">I build AI systems, digital hardware and the infrastructure they run on.</p>
-      <div class="actions"><a class="btn solid" href="projects.html">View projects</a><a class="btn " href="contact.html">Contact</a></div>
+      <div class="actions"><a class="btn solid" href="projects.html">View projects</a><a class="btn" href="contact.html">Contact</a></div>
     </div>
   </div>
 </section>
 
 <div class="hero-fade" aria-hidden="true"></div>
 <section class="intro wrap" data-intro>
+  <canvas class="mark" data-mark aria-hidden="true"></canvas>
   <p class="statement" data-words>Third year at AUB, on the Dean’s Honor List every term. Research in autonomous driving and privacy. Two podium finishes in 2026.</p>
   <dl class="figures">
     <div><dt>GPA</dt><dd data-count>4.0</dd></div>
@@ -69,71 +69,76 @@
 
 <section class="showcase" aria-labelledby="sel">
   <h2 class="sr" id="sel">Selected projects</h2>
-  <section class="tile tile-xl tile-drive" data-drive data-tone="dark" style="--tile:#000000">
+  <section class="tile tile-xl fill tile-drive" data-drive data-tone="light" style="--tile:#ffd02e;--flat:#ffd02e">
     <div class="tile-copy">
-      <h3 class="tile-title">Driver Aggressiveness Index</h3>
+      <h3 class="tile-title"><a href="project-driver-index.html">Driver Aggressiveness Index</a></h3>
       <p class="tile-tag">How aggressive is the driver in the next lane?</p>
       <div class="actions"><a class="btn solid" href="project-driver-index.html">View project</a><a class="more" href="project-driver-index.html#try">Try the demo</a></div>
     </div>
-    <div class="tile-media"><div class="scene" data-scene="road" data-mode="view"><img class="render" src="assets/img/render/driver-index.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"><canvas aria-hidden="true"></canvas></div></div>
-    <div class="drive">
-  <p class="drive-ai" aria-hidden="true"><span data-ai>0</span><em data-ai-word></em></p>
+    <div class="tile-media"><div class="road"><canvas data-traffic role="img" aria-label="A motorway seen from above. One white car changes how it drives, and its aggressiveness index is measured from its speed, acceleration, gap and lateral drift."></canvas></div></div>
+    <div class="drive wrap">
+  <p class="drive-ai" aria-hidden="true"><span class="roll" data-ai>00</span><em data-ai-word></em></p>
   <dl class="drive-terms" aria-hidden="true"><div data-gauge="speed"><dt>Speed</dt><dd><b></b><span><i></i></span></dd></div><div data-gauge="accel"><dt>Acceleration</dt><dd><b></b><span><i></i></span></dd></div><div data-gauge="gap"><dt>Gap ahead</dt><dd><b></b><span><i></i></span></dd></div><div data-gauge="drift"><dt>Lateral drift</dt><dd><b></b><span><i></i></span></dd></div></dl>
   <div class="seg" data-glide role="group" aria-label="How the white car drives"><button type="button" data-temper aria-pressed="true" class="on">Conservative</button><button type="button" data-temper aria-pressed="false">Normal</button><button type="button" data-temper aria-pressed="false">Aggressive</button></div>
 </div>
   </section>
-  <section class="tile tile-xl" data-tone="light" style="--tile:#edeff3">
-    <div class="tile-copy">
-      <h3 class="tile-title">3ayn <span class="ar" lang="ar">عين</span></h3>
+  <section class="tile tile-xl tile-behind" data-tone="light" style="--tile:#ff6a2b;--flat:#ff6a2b">
+    <span class="giant" aria-hidden="true">3ayn</span><div class="tile-copy">
+      <h3 class="tile-title"><a href="project-3ayn.html">3ayn</a></h3>
       <p class="tile-tag">Describes the room out loud, in Arabic.</p>
       <div class="actions"><a class="btn solid" href="project-3ayn.html">View project</a><a class="more" href="project-3ayn.html#try">Try the demo</a></div>
     </div>
-    <div class="tile-media" data-rise><div class="scene" data-scene="glasses" data-mode="view"><img class="render" src="assets/img/render/3ayn.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"><canvas aria-hidden="true"></canvas></div></div>
+    <div class="tile-media"><div class="scene" data-scene="glasses" data-mode="view"><img class="render" src="assets/img/render/3ayn.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"><canvas aria-hidden="true"></canvas></div></div>
     
   </section>
-  <section class="tile tile-xl" data-tone="dark" style="--tile:#160806">
+  <section class="tile tile-xl" data-tone="light" style="--tile:#bfe0ff;--flat:#bfe0ff">
     <div class="tile-copy">
-      <h3 class="tile-title">WhatsApp Fire Reporting</h3>
+      <h3 class="tile-title"><a href="project-fire-reporting.html">WhatsApp Fire Reporting</a></h3>
       <p class="tile-tag">Report a fire with one WhatsApp message.</p>
       <div class="actions"><a class="btn solid" href="project-fire-reporting.html">View project</a><a class="more" href="project-fire-reporting.html#try">Try the demo</a></div>
     </div>
-    <div class="tile-media" data-rise><figure class="screen"><div class="screen-glass"><video data-loop muted playsinline loop preload="none" poster="assets/video/fire.jpg" aria-label="WhatsApp Fire Reporting, recorded from the working demo"><source src="assets/video/fire.mp4" type="video/mp4"></video></div><div class="screen-base" aria-hidden="true"></div></figure></div>
+    <div class="tile-media"><img class="render" src="assets/img/render/fire-reporting.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
     
   </section>
-  <section class="tile tile-xl tile-wide" data-tone="dark" style="--tile:#7a0c2e">
+  <section class="tile tile-xl fill" data-tone="dark" style="--tile:#7a0c2e;--flat:#7a0c2e">
     <div class="tile-copy">
-      <h3 class="tile-title">ByteMed</h3>
+      <h3 class="tile-title"><a href="project-bytemed.html">ByteMed</a></h3>
       <p class="tile-tag">From a patient’s words to a clinician’s chart.</p>
       <div class="actions"><a class="btn solid" href="project-bytemed.html">View project</a></div>
     </div>
-    <div class="tile-media" data-rise><img class="cover-img" src="assets/img/work/bytemed-cover.jpg" alt="" loading="lazy" decoding="async"></div>
+    <div class="tile-media"><img class="render" src="assets/img/render/bytemed.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
     
   </section>
-  <div class="cards"><a class="tile tile-card" href="project-anti-sway-gantry.html" data-tone="light" data-cat="sig" style="--tile:#e6eef5">
+  <div class="cards"><article class="tile tile-card grain" data-tone="dark" data-cat="sig" style="--tile:linear-gradient(180deg, #1a050d 8%, #5a1018 38%, #b3301d 66%, #e8702a);--flat:#2a0710">
     <div class="tile-copy">
-      <span class="tile-title">Anti Sway Gantry</span>
-      <span class="tile-tag">Moves a hanging load fast without leaving it swinging.</span>
-      <span class="tile-meta">In progress, 2026</span>
+      <h3 class="tile-title"><a href="project-anti-sway-gantry.html">Anti Sway Gantry</a></h3>
+      <p class="tile-tag">Moves a hanging load fast without leaving it swinging.</p>
+      <p class="tile-meta">In progress, 2026</p>
     </div>
+    <button class="heart" type="button" data-save="gantry" data-name="Anti Sway Gantry" aria-pressed="false" aria-label="Save Anti Sway Gantry"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><clipPath id="h-gantry"><path d="M12 20.3C5.6 15.9 2.9 12.6 2.9 9A4.9 4.9 0 0 1 12 6.7 4.9 4.9 0 0 1 21.1 9c0 3.6-2.7 6.9-9.1 11.3Z"/></clipPath><g clip-path="url(#h-gantry)"><path class="liquid" d="M-24 24V2q6-4 12 0t12 0 12 0 12 0 12 0 12 0V34H-24Z"/></g><path class="rim" d="M12 20.3C5.6 15.9 2.9 12.6 2.9 9A4.9 4.9 0 0 1 12 6.7 4.9 4.9 0 0 1 21.1 9c0 3.6-2.7 6.9-9.1 11.3Z"/></svg></button>
     <div class="tile-media"><img class="render" src="assets/img/render/gantry.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
-  </a><a class="tile tile-card" href="project-dual-issue-cpu.html" data-tone="dark" data-cat="hw" style="--tile:#000000">
+  </article><article class="tile tile-card" data-tone="dark" data-cat="hw" style="--tile:#000000;--flat:#000000">
     <div class="tile-copy">
-      <span class="tile-title">Dual Issue RISC-V CPU</span>
-      <span class="tile-tag">Two instructions every cycle, in Verilog.</span>
-      <span class="tile-meta">Course project, 2026</span>
+      <h3 class="tile-title"><a href="project-dual-issue-cpu.html">Dual Issue <span class="nb">RISC-V</span> CPU</a></h3>
+      <p class="tile-tag">Two instructions every cycle, in Verilog.</p>
+      <p class="tile-meta">Course project, 2026</p>
     </div>
+    <button class="heart" type="button" data-save="dual-issue-cpu" data-name="Dual Issue RISC-V CPU" aria-pressed="false" aria-label="Save Dual Issue RISC-V CPU"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><clipPath id="h-dual-issue-cpu"><path d="M12 20.3C5.6 15.9 2.9 12.6 2.9 9A4.9 4.9 0 0 1 12 6.7 4.9 4.9 0 0 1 21.1 9c0 3.6-2.7 6.9-9.1 11.3Z"/></clipPath><g clip-path="url(#h-dual-issue-cpu)"><path class="liquid" d="M-24 24V2q6-4 12 0t12 0 12 0 12 0 12 0 12 0V34H-24Z"/></g><path class="rim" d="M12 20.3C5.6 15.9 2.9 12.6 2.9 9A4.9 4.9 0 0 1 12 6.7 4.9 4.9 0 0 1 21.1 9c0 3.6-2.7 6.9-9.1 11.3Z"/></svg></button>
     <div class="tile-media"><img class="render" src="assets/img/render/chip.webp" alt="" width="1200" height="900" loading="lazy" decoding="async"></div>
-  </a></div>
+  </article></div>
   <p class="showcase-more"><a class="btn solid" href="projects.html">See all 20 projects</a></p>
 </section>
 
-<section class="block wrap now-sec"><h2 class="block-title">What I’m working on</h2><div class="block-body"><ul class="rows "><li><div><span class="r1">Research</span><span class="r2">Driver aggressiveness index</span><span class="r3">Prof. Naseem Daher</span></div></li><li><div><span class="r1">Research</span><span class="r2">Privacy and information theory</span><span class="r3">Dr. Ibrahim Issa</span></div></li><li><div><span class="r1">Research</span><span class="r2">6G heterogeneous networks, optimization</span><span class="r3">URVP, Dr. Mohammad Zalghout</span></div></li><li><div><span class="r1">Teaching</span><span class="r2">TA and Coding Coach, EECE 330</span><span class="r3">Data Structures and Algorithms</span></div></li><li><div><span class="r1">Building</span><span class="r2">Emergency response on WhatsApp</span><span class="r3">Developer, EU funded MEDAIGENCY</span></div></li><li><div><span class="r1">Next</span><span class="r2">Telecom internship at Alfa, then Barcelona</span><span class="r3">Winter break, then UAB in spring 2027</span></div></li></ul></div></section>
+<section class="block wrap now-sec" id="what-i-m-working-on"><h2 class="block-title">What I’m working on</h2><div class="block-body"><ul class="rows "><li><div><span class="r1">Research</span><span class="r2">Driver aggressiveness index</span><span class="r3">Prof. Naseem Daher</span></div></li><li><div><span class="r1">Research</span><span class="r2">Privacy and information theory</span><span class="r3">Dr. Ibrahim Issa</span></div></li><li><div><span class="r1">Research</span><span class="r2">6G heterogeneous networks, optimization</span><span class="r3">URVP, Dr. Mohammad Zalghout</span></div></li><li><div><span class="r1">Teaching</span><span class="r2">TA and Coding Coach, EECE 330</span><span class="r3">Data Structures and Algorithms</span></div></li><li><div><span class="r1">Building</span><span class="r2">Emergency response on WhatsApp</span><span class="r3">Developer, EU funded MEDAIGENCY</span></div></li><li><div><span class="r1">Next</span><span class="r2">Telecom internship at Alfa, then Barcelona</span><span class="r3">Winter break, then UAB in spring 2027</span></div></li></ul></div></section>
 </main>
-<footer class="foot" data-tone="dark">
-  <div class="foot-cta wrap">
-    <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
-    <div class="cta-side"><p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
-    <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a></div></div>
+<footer class="foot foot-sky" data-tone="dark">
+  <div class="foot-scene" data-tone="light">
+    <div class="foot-art" aria-hidden="true"><img src="assets/img/foot/sky.webp" alt="" width="2000" height="1040" loading="lazy" decoding="async"></div>
+    <div class="foot-cta wrap">
+      <h2 class="cta-title">Open to summer 2027 internships and research.</h2>
+      <p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
+      <div class="actions"><a class="btn solid" href="contact.html">Get in touch</a></div>
+    </div>
   </div>
   <div class="foot-in wrap">
     <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
@@ -144,13 +149,24 @@
   <p class="foot-name wrap" aria-hidden="true" data-elastic><span class="fw"><i>H</i><i>A</i><i>D</i><i>I</i></span> <span class="fw"><i>A</i><i>L</i></span> <span class="fw"><i>S</i><i>H</i><i>M</i><i>A</i><i>I</i><i>S</i><i>S</i><i>A</i><i>N</i><i>I</i></span></p>
   <div class="foot-bottom wrap">
     <p>&copy; 2026 Hadi Al Shmaissani</p>
-    <a class="foot-top" href="#top">Back to top</a>
+    <a class="foot-top" href="#top" data-jump>Back to top</a>
   </div>
 </footer>
-<script src="assets/vendor/gsap.min.js?v=3caaa817" defer></script>
-<script src="assets/vendor/ScrollTrigger.min.js?v=3caaa817" defer></script>
-<script src="assets/vendor/lenis.min.js?v=3caaa817" defer></script>
-<script src="assets/js/site.js?v=3caaa817" defer></script>
-<script type="module" src="assets/js/scenes.js?v=3caaa817"></script>
+<nav class="dock" data-dock aria-label="Pages">
+  <div class="dock-grow" data-dock-grow id="dock-menu" hidden>
+    <div class="dock-links"><a href="index.html" aria-current="page">Home</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="skills.html">Skills</a><a href="courses.html">Courses</a><a href="contact.html">Contact</a></div>
+    <div class="dock-list" data-find-list hidden></div>
+    <div class="dock-foot"><input type="search" placeholder="Projects, skills, courses" aria-label="Search the site" autocomplete="off" spellcheck="false" data-dock-search><button class="switch" type="button" role="switch" data-theme-btn aria-label="Dark mode" aria-checked="false"><span class="knob"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><mask id="mod"><rect width="20" height="20" fill="#fff"/><circle class="bite" cx="21" cy="4" r="7" fill="#000"/></mask><g class="rays" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 1.200v2M10 16.800v2M1.2 10h2M16.8 10h2M3.8 3.800l1.4 1.400M14.8 14.800l1.4 1.400M3.8 16.200l1.4-1.400M14.8 5.200l1.4-1.4"/></g><circle class="disc" cx="10" cy="10" r="4.2" fill="currentColor" mask="url(#mod)"/></svg></span></button></div>
+  </div>
+  <div class="dock-bar"><span class="dock-pill" aria-hidden="true"></span><a href="index.html" class="dock-i on" aria-current="page" data-hold='[]'><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-roof" d="M3.5 11 12 4l8.5 7"/><path d="M5.8 9.4V20h12.4V9.4"/><path class="i-door" d="M10 20v-5.5h4V20"/></svg><span>Home</span></a><a href="projects.html" class="dock-i" data-hold='[["projects.html#ai","AI and ML"],["projects.html#hw","Hardware"],["projects.html#sig","Control and signals"],["projects.html#sys","Software and systems"]]'><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="i-a" x="4" y="4" width="7" height="7" rx="1.6"/><rect class="i-b" x="13" y="4" width="7" height="7" rx="1.6"/><rect class="i-c" x="4" y="13" width="7" height="7" rx="1.6"/><rect class="i-d" x="13" y="13" width="7" height="7" rx="1.6"/></svg><span>Projects</span></a><a href="about.html" class="dock-i" data-hold='[["about.html#experience","Experience"],["about.html#awards-and-honors","Awards"],["about.html#certificates","Certificates"]]'><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="i-head" cx="12" cy="8" r="3.8"/><path d="M4.8 20c.6-4 3.4-6 7.2-6s6.6 2 7.2 6"/></svg><span>About</span></a><a href="skills.html" class="dock-i" data-hold='[["courses.html","Courses"],["skills.html","Skills"]]'><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 7.200l9.6 3.400M7.2 8l4 8.6"/><circle class="i-a" cx="5.6" cy="6.4" r="2.3"/><circle class="i-b" cx="18.4" cy="11.2" r="2.3"/><circle class="i-c" cx="12" cy="18.6" r="2.3"/></svg><span>Skills</span></a><a href="contact.html" class="dock-i" data-hold='[["mailto:hadi@hadialshmaissani.com","Email me"],["tel:+96176705030","Call"],["https://linkedin.com/in/hadi-al-shmaissani","LinkedIn"]]'><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path class="i-flap" d="m4 7 8 6.200L20 7"/></svg><span>Contact</span><b class="saved-n" data-saved-n hidden></b></a><button type="button" class="dock-i dock-more" data-dock-more aria-expanded="false" aria-controls="dock-menu" aria-label="Search and menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.7 4.7"/></svg></button></div>
+</nav>
+<script src="assets/vendor/gsap.min.js?v=b0f0de36" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js?v=b0f0de36" defer></script>
+<script src="assets/vendor/lenis.min.js?v=b0f0de36" defer></script>
+<script src="assets/js/site.js?v=b0f0de36" defer></script>
+<script src="assets/js/ui.js?v=b0f0de36" defer></script>
+<script src="assets/js/fx.js?v=b0f0de36" defer></script>
+<script type="module" src="assets/js/scenes.js?v=b0f0de36"></script>
+<script type="module" src="assets/js/traffic.js?v=b0f0de36"></script>
 </body>
 </html>
