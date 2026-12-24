@@ -8,7 +8,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - `src/build.mjs`: the templates. `node src/build.mjs` rewrites every HTML page in `site/`, plus `sitemap.xml` and `robots.txt`.
 - `src/diagrams.mjs`: inline SVG diagrams on the ByteMed, gantry and CPU project pages.
 - `site/`: the web root exactly as deployed. Generated HTML is committed, so always run the build after editing `src/` and commit `src/` and `site/` together.
-- `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, home hero, ring, filters), `js/ui.js` (search, phone bar, swipes, project drawer, gallery, hearts, message form), `js/fx.js` (chip lens, monogram), `js/demos.js` ("Try it" demos), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `js/macbook.js` (the home laptop), `js/print.js` (draws a three.js scene as ink lines and halftone dots), `js/traffic.js` (the driver index road, a flat 2D drawing seen from above), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/work/` (screenshots), `img/og/` (link preview images), `data/land-dots.json` (contact globe), `data/search.json` (search index, written by the build), `models/` (3ayn glasses), `video/`, `fonts/`.
+- `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, home hero, ring, filters), `js/ui.js` (search, phone bar, swipes, project drawer, gallery, hearts, message form), `js/fx.js` (chip lens, monogram), `js/demos.js` ("Try it" demos), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `js/macbook.js` (the home laptop), `js/print.js` (draws a three.js scene as ink lines and halftone dots), `js/viewer.js` (the 3ayn hardware viewer: glasses, cane and sensor, on any project with `hardware`), `js/traffic.js` (the driver index road, a flat 2D drawing seen from above), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/work/` (screenshots), `img/og/` (link preview images), `data/land-dots.json` (contact globe), `data/search.json` (search index, written by the build), `models/` (3ayn glasses), `video/`, `fonts/`.
 - `tools/og/`: regenerates the 1200x630 link preview images.
 - `tools/render/`: draws the covers (`render.py`, from the same models as the site) and the phone icon (`icon.py`).
 - `tools/qa/`: screenshot and contrast checks.
@@ -28,6 +28,9 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - Wording: "Projects" (never "Work"), "What I’m working on", "Awards and honors" (About page only).
 - No Arabic script anywhere, pictures and videos included. English sentences that mention Arabic are fine.
 - Keep the normal cursor.
+- GPA is shown as "through summer 2026" (the August 2026 transcript). The Dean's Honor List names only the terms with a certificate, fall 2024 and spring 2025. Change either only from an official record.
+- `hidden: true` on a project keeps it in `content.mjs` but off the site (Black Hole Simulation, until it has something to show). `smaller` lists small builds under the projects.
+- The 3ayn glasses and cane are designs, not built hardware. The gantry was made by three people with no leader.
 - Little text, short sentences, nothing that reads as generated. Facts only from Hadi or his master record. Never publish Section 17 of the master record or anything marked [confirm].
 - Every page keeps the shared theme and its own signature: home laptop hero that opens on scroll, projects 3D ring, skills graph linking each skill to the projects that used it, courses curriculum map, About numbers, award tiles and certificate tabs, contact postcard whose stamp is the globe with the Beirut to Barcelona arc, a diagram on flagship project pages.
 
@@ -68,8 +71,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 
 ## Open items
 
-- Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 461, EECE 503P, EECE 503N, PHIL 200B and CMPS 262, direct LinkedIn article links, a sharper portrait.
+- Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 503N, PHIL 200B and CMPS 262, when EECE 421 will be taken, the gantry videos (inverted pendulum first), the Smart Lab event, team and result, direct LinkedIn article links, a sharper portrait.
 - Decisions pending: phone number public or not; a real contact form through n8n; self hosted visitor stats; a web CV page; grades per course; home project order and cuts.
 - Keep the GPA and honor list wording on Home, About and Courses current each term.
-- The VPS behind the Homelab project was deleted in December 2026, so that page describes services that are offline. Hadi decides: past tense, remove the project, or update it after a rebuild.
 - Still missing from `site/`: `cv.pdf`, `portfolio.pdf`, and every file in `site/certs/` except `harvard-team-byte.pdf`. The build hides their links until the files are added.

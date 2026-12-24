@@ -37,7 +37,7 @@ const gantry = () => {
   const body = [
     label(14, y + h / 2 - 12, 'Target', 'start', 'dg-in'), label(14, y + h / 2 + 12, 'position', 'start', 'dg-in'),
     `<g class="dg-node dg-sum" style="--n:0"><circle cx="150" cy="${y + h / 2}" r="22"/><text class="dg-t" x="150" y="${y + h / 2 + 7}" text-anchor="middle">+</text></g>`,
-    node(214, y, 190, h, 'Controller', ['Designed on the', 'MATLAB model']),
+    node(214, y, 190, h, 'Controller', ['State feedback', 'every 10 ms']),
     node(444, y, 190, h, 'Gearmotor', ['12 V, 6.3 to 1', 'reduction']),
     node(674, y, 190, h, 'Cart and load', ['Linear guide,', 'hanging load'], 'dg-end'),
     wire(`M96 ${y + h / 2} H124`, '', 0),
@@ -46,13 +46,15 @@ const gantry = () => {
     wire(`M636 ${y + h / 2} H670`, '', 3),
     wire(`M866 ${y + h / 2} H950`, '', 4),
     label(930, y + h / 2 - 14, 'position', 'middle', 'dg-out'),
-    node(444, y + h + 70, 190, 84, 'Hall encoder', ['measures the cart']),
-    wire(`M910 ${y + h / 2} V${y + h + 112} H638`, 'dg-fb', 5),
-    wire(`M444 ${y + h + 112} H150 V${y + h / 2 + 26}`, 'dg-fb', 6),
+    node(354, y + h + 70, 190, 84, 'Hall encoder', ['measures the cart']),
+    node(574, y + h + 70, 190, 84, 'Angle sensor', ['measures the swing']),
+    wire(`M910 ${y + h / 2} V${y + h + 112} H768`, 'dg-fb', 5),
+    wire(`M572 ${y + h + 112} H548`, 'dg-fb', 6),
+    wire(`M352 ${y + h + 112} H150 V${y + h / 2 + 26}`, 'dg-fb', 7),
     label(166, y + h / 2 + 52, 'minus', 'start'),
     label(769, y - 18, 'swing to cancel'),
   ].join('');
-  return svg(980, 340, body, 'Anti sway gantry feedback loop: target, controller, gearmotor, cart and load, Hall encoder feedback');
+  return svg(980, 340, body, 'Anti sway gantry feedback loop: target, controller, gearmotor, cart and load, with feedback from the Hall encoder and the angle sensor');
 };
 
 const cpu = () => {

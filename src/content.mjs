@@ -10,7 +10,7 @@ export const site = {
   linkedin: 'https://linkedin.com/in/hadi-al-shmaissani',
   github: 'https://github.com/xHeedz',
   location: 'Beirut, Lebanon',
-  updated: 'November 2026',
+  updated: 'December 2026',
   intro: 'Electrical and Computer Engineering student at the American University of Beirut. I build AI systems, digital hardware and the infrastructure they run on.',
   description: 'Hadi Shmaissani, Electrical and Computer Engineering student at AUB. AI systems, autonomous driving research, digital hardware and self hosted infrastructure.',
 };
@@ -22,7 +22,7 @@ export const projects = [
     slug: '3ayn', file: 'project-3ayn.html', title: '3ayn', cat: 'ai', year: '2026', sort: 2026.7, featured: 2,
     result: '2nd place', context: 'IEEE WIE AUB and Amazon Industry Program 5.0', role: 'Backend, consent system, deployment',
     summary: 'Arabic-first vision assistant for blind and low-vision users.',
-    overview: 'An assistant that sees for a blind or low vision person and answers out loud in Arabic, through a phone camera or smart glasses. Built for a family: the wearer, their guardians and one shared account. Live on AWS and now in an accelerator program.',
+    overview: 'An assistant that sees for a blind or low vision person and answers out loud in Arabic, through a phone camera. Built for a family: the wearer, their guardians and one shared account. Live on AWS, with smart glasses and a sensor cane designed to go with it.',
     points: [
       'Built the backend: eight Java 21 Lambda handlers across eleven AWS services, deployed from one SAM template.',
       'Designed guardian consent as a server side state machine with six routes, checked again on every camera frame so a revoked guardian is cut off at the server.',
@@ -34,6 +34,11 @@ export const projects = [
     cover: 'img',
     demo: { key: 'announcer', title: 'Distance, direction and when to speak', hint: 'Drag the chair. 3ayn only speaks when the answer changes.' },
     team: 'Team Amazbytes, five people, mentored by Kshama Sharma of AWS',
+    hardware: [
+      ['glasses', 'Glasses', 'A camera at the right hinge, and bone conduction by the ears so they stay open.'],
+      ['cane', 'Cane', 'A folding white cane that still works as one if the electronics fail.'],
+      ['sensor', 'Sensor', 'Two ultrasonic sensors ahead of the grip, and a button under the thumb that vibrates.'],
+    ],
   },
   {
     slug: 'driver-index', file: 'project-driver-index.html', title: 'Driver-Aggressiveness Index', cat: 'ai', year: '2026 to now', sort: 2026.9, featured: 1,
@@ -111,6 +116,7 @@ export const projects = [
       'Gemini function calling bound to a Pydantic schema, so the intake comes back as typed JSON.',
       'Three Streamlit apps, patient chat, nurse dashboard and results portal, sharing one session.',
       'Uploaded lab reports read by Gemini, with abnormal values flagged for specialist routing.',
+      'The model only adds evidence. A fixed rule stops it from moving a patient down the queue.',
     ],
     stats: [['4', 'connected apps'], ['5', 'person team']],
     stack: ['FastAPI', 'Pydantic', 'Gemini 2.5 Flash', 'Streamlit', 'n8n'],
@@ -120,7 +126,7 @@ export const projects = [
   },
   {
     slug: 'smart-lab', file: 'project-smart-lab.html', title: 'Smart Lab Safety System', cat: 'hw', year: '2026', sort: 2026.75,
-    result: 'In progress', context: 'Raspberry Pi 4', role: 'Solo build',
+    result: 'In progress', context: 'Raspberry Pi 4', role: 'Hardware and software',
     summary: 'Lab check-in, desk assignment and safety status on a Raspberry Pi.',
     overview: 'A student presses a button to start a session, says what they plan to do, and gets a desk and a safety status. Sensors watch the room while they work.',
     points: [
@@ -210,14 +216,14 @@ export const projects = [
     demo: { key: 'bus', title: 'A value crossing the bus', hint: 'Step through an instruction.' },
   },
   {
-    slug: 'homelab', file: 'project-homelab.html', title: 'Homelab and Alfred', cat: 'sys', year: 'Ongoing', sort: 2026.65,
-    result: 'Running', context: 'Personal infrastructure', role: 'Solo',
-    summary: 'My own cloud on a VPS and a laptop, plus an assistant that lives on it.',
-    overview: 'Passwords, files, notes and photos on servers I run myself, joined by a WireGuard tunnel between a VPS and a GPU laptop. Fully open source, with Alfred, my assistant bot, on top.',
+    slug: 'homelab', file: 'project-homelab.html', title: 'Homelab and Alfred', cat: 'sys', year: 'Until 2026', sort: 2026.65,
+    result: 'Retired', context: 'Personal infrastructure', role: 'Solo',
+    summary: 'My own cloud on a VPS and a laptop, plus an assistant that lived on it.',
+    overview: 'Passwords, files, notes and photos on servers I ran myself, joined by a WireGuard tunnel between a VPS and a GPU laptop. Fully open source, with Alfred, my assistant bot, on top. I shut it down in December 2026.',
     points: [
       'Vaultwarden, Nextcloud, Joplin and Immich in Docker on the VPS; Ollama and Open WebUI on the laptop GPU.',
       'nginx at the edge with ssl_preread routing, Caddy as reverse proxy with certificates through deSEC DNS.',
-      'Alfred on n8n: digests every three hours, server health on demand, and email sorted by a local model.',
+      'Alfred on n8n: a digest every three hours, server health on demand, and email sorted by a local model.',
     ],
     stack: ['Linux', 'Docker Compose', 'WireGuard', 'nginx', 'Caddy', 'deSEC', 'n8n', 'Ollama'],
     links: [], cover: 'svg',
@@ -265,45 +271,48 @@ export const projects = [
   },
   {
     slug: 'gantry', file: 'project-anti-sway-gantry.html', title: 'Anti-Sway Gantry', cat: 'sig', year: '2026', sort: 2026.93, featured: 5,
-    result: 'In progress', context: 'EECE 460 Control Systems, Team 5', role: 'Team project',
-    summary: 'Position control and sway suppression for a load on a linear guide.',
-    overview: 'A cart on a linear guide carries a hanging load. The controller has to move it to a target fast without leaving it swinging. Modelling is done; the hardware build is next.',
+    result: 'Working on the rig', context: 'EECE 460 Control Systems, with Prof. Naseem Daher', role: 'Control design, modelling and testing',
+    summary: 'Position control, sway suppression and an inverted pendulum on a real rig.',
+    overview: 'A cart on a linear guide carries a hanging load. It moves the load to a target without leaving it swinging, and it can also swing the pendulum up and balance it upside down. Built, tuned and demonstrated on a physical rig.',
     points: [
-      'Phase one: a design and modelling notebook with a full MATLAB model.',
-      'An anti sway interface to command moves and watch the swing.',
-      'Driven by a 12 V DC gearmotor, 6.3 to 1, with a Hall encoder.',
+      'PID for position, PD for sway, and state feedback with integral action for both at once.',
+      'The model comes from step runs measured on the real rig, not from a datasheet.',
+      'Extra objective: the cart swings the pendulum up and balances it upside down.',
     ],
-    stack: ['MATLAB', 'Control design', 'DC motor control', 'Hall encoder'],
+    stats: [['10 ms', 'control loop'], ['9', 'step runs behind the model'], ['3', 'person team']],
+    stack: ['MATLAB', 'Simulink', 'Arduino Nano 33 BLE', 'State feedback', 'PID', 'System identification', 'AS5600 angle sensor', 'Hall encoder'],
     links: [],
   },
   {
     slug: 'edge-llm', file: 'project-edge-llm.html', title: 'On-Premise Edge LLM', cat: 'ai', year: '2026', sort: 2026.92,
-    result: 'In progress', context: 'EECE 490 Machine Learning, course project, with Carla Jaffal', role: 'Co-author',
-    summary: 'A language model hosted locally, answering from its own documents.',
-    overview: 'A language model that runs on local hardware and grounds its answers in a document set through retrieval augmented generation.',
+    result: 'Course project', context: 'EECE 490 Machine Learning, with Carla Jaffal', role: 'Co-author',
+    summary: 'Meetings, scans and documents turned into minutes, tasks and sourced answers, offline.',
+    overview: 'A workspace for meetings and documents that runs entirely on one laptop. It turns recordings, scanned pages and files into minutes, tasks, calendar dates and answers that name their source, in English, Arabic and French. Nothing is sent to the cloud.',
     points: [
-      'The model is hosted on premise, with no cloud API in the loop.',
-      'Retrieval augmented generation over a set of documents.',
-      'Built with Carla Jaffal for EECE 490.',
+      'On 60 questions with known answers, Qwen2.5 7B got 98.3% right and the smaller 3B model 95%, both offline.',
+      'GPT-4o-mini scored 10% without the documents and 96.7% with the same passages, so retrieval did most of the work.',
+      'Staff and manager accounts, with confidential passages removed before the model sees them. None leaked in testing.',
     ],
-    stack: ['Python', 'Local LLM', 'RAG'],
-    links: [],
+    stats: [['98.3%', 'Qwen2.5 7B, 60 questions'], ['0', 'confidential passages leaked'], ['17 s', 'per answer, no graphics card']],
+    stack: ['Python', 'Qwen2.5', 'Ollama', 'Whisper', 'EasyOCR', 'FAISS', 'scikit-learn', 'Streamlit'],
+    links: [['GitHub', 'https://github.com/Cjay230/Self-Hosted-RAG-LLM-Platform-']],
   },
   {
     slug: 'club-websites', file: 'project-club-websites.html', title: 'Club Websites', cat: 'sys', year: '2026', sort: 2026.55,
-    result: 'Live', context: 'Engineering Student Society and AI Mission, AUB', role: 'Built them',
-    summary: 'The ESS website and the AIM AI Weekend website.',
-    overview: 'Two sites for AUB student groups. The ESS site runs on WordPress with Divi on AUB Sites, with a members only card page behind login. The AIM AI Weekend site was built static first and now loads into AUB Sites from Netlify.',
+    result: 'Live', context: 'Engineering Student Society and AI Mission, AUB', role: 'Design and build',
+    summary: 'The ESS website, its daily word game and the AIM AI Weekend website.',
+    overview: 'Two sites for AUB student groups. I built the ESS site on WordPress with Divi, with a members only card page behind login, and handed it over in October 2026. The AIM AI Weekend site was built static first and loads into AUB Sites from Netlify.',
     points: [
       'A members only Member Card page behind per user login, with access granted by AUB IT.',
       'A blueprint style home redesign built inside a Divi code module, with no plugin upload or FTP.',
+      'ESS Daily, a word game: one engineering word, six tries, a new puzzle every day at midnight.',
       'AIM AI Weekend: static files on Netlify, loaded through Divi Theme Options.',
     ],
     stack: ['WordPress', 'Divi', 'HTML', 'CSS', 'JavaScript', 'Netlify'],
     links: [['ESS website', 'https://sites.aub.edu.lb/engineeringstudentsociety'], ['AIM website', 'https://sites.aub.edu.lb/aimission/']],
   },
   {
-    slug: 'black-hole', file: 'project-black-hole.html', title: 'Black Hole Simulation', cat: 'sys', year: '2026', sort: 2026.5,
+    slug: 'black-hole', hidden: true, file: 'project-black-hole.html', title: 'Black Hole Simulation', cat: 'sys', year: '2026', sort: 2026.5,
     result: 'Early stage', context: 'Personal learning project', role: 'Solo',
     summary: 'Light bending around a black hole, written from scratch in C++.',
     overview: 'A learning project in three stages: photon paths bent by the Schwarzschild geodesic equation in 2D, then a CPU ray tracer, then GPU compute shaders. Every line written by hand.',
@@ -315,7 +324,7 @@ export const projects = [
     stack: ['C++', 'Ray tracing', 'GPU compute'],
     links: [],
   },
-];
+].filter((p) => !p.hidden); // hidden: true keeps a project here but off the site
 
 // How each project is presented: tile colour (bg), an optional gradient (grad: top to bottom colours), text tone, live scene.
 export const looks = {
@@ -341,32 +350,45 @@ export const looks = {
   'black-hole': { tagline: 'Bending light around a black hole, from scratch.', bg: '#cbeafb', grad: ['#cbeafb', '#9f93e0', '#703dc6', '#16112b'], dark: 0, accent: '#e8590c', accentD: '#ffa94d' },
 };
 
+// Small things that do not need a page of their own, listed under the projects.
+export const smaller = [
+  ['Data structures in C++', 'Linked lists, heaps, hash tables and red black trees', 'EECE 330'],
+  ['Single cycle MIPS core', 'A working processor described in VHDL', 'EECE 321'],
+  ['Circuit simulations', 'About 15 PSpice circuits, one a MOSFET amplifier designed to a set gain', 'EECE 310 and 311'],
+  ['Raising the World', 'A podcast on raising children, made by a team of four', 'EDUC 211'],
+  ['Car diagnostics', 'Read and resolved the fault codes of a Peugeot 208', 'May 2026'],
+];
+
 export const now = [
   ['Research', 'Driver aggressiveness index', 'Prof. Naseem Daher'],
   ['Research', 'Privacy and information theory', 'Dr. Ibrahim Issa'],
   ['Research', '6G heterogeneous networks, optimization', 'URVP, Dr. Mohammad Zalghout'],
   ['Teaching', 'TA and Coding Coach, EECE 330', 'Data Structures and Algorithms'],
   ['Building', 'Emergency response on WhatsApp', 'Developer, EU funded MEDAIGENCY'],
-  ['Next', 'Telecom internship at Alfa, then Barcelona', 'Winter break, then UAB in spring 2027'],
+  ['Internship', 'Machine learning', 'Chimera'],
+  ['Internship', 'Telecom, radio access', 'Alfa, winter break'],
+  ['Competing', 'NXP Cup 2027', 'Autonomous model cars'],
+  ['Next', 'Exchange semester in Barcelona', 'UAB, spring 2027'],
 ];
 
 export const experience = [
-  ['Telecom Engineering Intern, incoming', 'Alfa', 'Dec 2026 to Jan 2027', 'Winter break internship at the Lebanese mobile operator.'],
-  ['Teaching Assistant and Coding Coach', 'EECE 330, AUB', 'Fall 2026 to now', 'Runs lab material on dynamic arrays, linked lists and binary search trees, and builds review quizzes and teaching summaries.'],
+  ['Machine Learning Intern', 'Chimera', 'Dec 2026 to now', ''],
+  ['Telecom Engineering Intern', 'Alfa', 'Dec 2026 to Jan 2027', 'Radio access engineering at the Lebanese mobile operator, over the winter break.'],
+  ['Teaching Assistant and Coding Coach', 'EECE 330, AUB, with Dr. Ibrahim Issa', 'Fall 2026 to now', 'Weekly sessions and grading, from dynamic arrays, linked lists and trees to heaps, hash tables, graphs and shortest paths. Wrote the C++ setup guide, the session summaries and the review quizzes.'],
   ['Undergraduate Researcher, URVP', '6G heterogeneous networks, Dr. Mohammad Zalghout', 'Fall 2026 to now', 'Working on the mathematical optimization for a paper.'],
-  ['Undergraduate Researcher', 'Privacy and information theory, Dr. Ibrahim Issa', 'Fall 2026 to now', 'Building on the Sort, Partition, Randomize (SPR) local differential privacy paper.'],
+  ['Undergraduate Researcher', 'Privacy and information theory, Dr. Ibrahim Issa', 'Fall 2026 to now', 'Hypothesis testing under local differential privacy, building on the Sort, Partition, Randomize (SPR) paper.'],
   ['Undergraduate Researcher', 'Autonomous driving, Prof. Naseem Daher', 'Jan 2026 to now', 'Author of the driver aggressiveness index, its validation and the reinforcement learning agents.'],
   ['Developer', 'MEDAIGENCY, EU funded emergency response', 'Feb 2026 to now', 'Carried the winning WhatsApp build into the project: moved it to the Meta WhatsApp Cloud API on a VPS, added a public health intake flow and a batched report endpoint for dispatch.'],
   ['Teaching Assistant', 'FEAA 200, AUB', 'Fall 2025', 'Supported the faculty wide first year Introduction to Engineering and Architecture course.'],
   ['Operations Manager and Technical Expert', 'Nabd El Madina NGO', '2024 to 2026', 'Ran daily operations for a free community clinic and fitness centre in Beirut: staffing, schedules, supplies, volunteer training and events.'],
-  ['STEM Tutor', 'Studify', '2024 to 2025', 'Mathematics, physics and introductory programming.'],
+  ['STEM Tutor', 'Studify', '2024 to 2026', 'Mathematics, physics and introductory programming.'],
 ];
 
 export const honors = [
   ['2026', '2nd place, Amazon Industry Program 5.0', 'IEEE WIE AUB', 'project-3ayn.html'],
   ['2026', '1st place, AI4Purpose Student Track', 'EU-funded MEDAIGENCY', 'certs/ai4purpose-first-place.jpg'],
   ['2026', 'Erasmus+ KA171 mobility grant', 'UAB Barcelona, spring 2027'],
-  ['2024 to now', 'Dean’s Honor List, every term', 'MSFEA, AUB', 'certs/dhl-fall-2024.pdf'],
+  ['2024', 'Dean’s Honor List, fall 2024 and spring 2025', 'MSFEA, AUB', 'certs/dhl-fall-2024.pdf'],
   ['2024', '30% merit scholarship', 'AUB, early admission'],
   ['2018', 'National Science Fair, winner', 'Arduino fire detection', 'project-science-fair.html'],
   ['2016', 'National Science Fair, winner', 'Water-leak detector', 'project-science-fair.html'],
@@ -386,8 +408,7 @@ export const events = [
   ['Feb 2026', 'AI4Purpose Hackathon', '1st place, Student Track', 'project-fire-reporting.html'],
   ['2026', 'Stars of Science', 'Applied with the Acoustic Leak Localizer', 'project-leak-localizer.html'],
   ['2025', 'Technologia x 42 Beirut, Agentic AI and Cybersecurity', 'AI Driven SOC Pipeline', 'project-soc-pipeline.html'],
-  ['Fall 2026', 'Accelerator program', 'With the 3ayn team'],
-  ['Fall 2026', 'LebNet Tech Fellows, Quantum Computing Cohort', 'With the Lebanese Science Organization'],
+  ['Fall 2026', 'LebNet Tech Fellows, Quantum Computing Cohort', 'Completed. Teleportation, Deutsch-Jozsa, Grover and error correction'],
 ];
 
 const LI = 'https://www.linkedin.com/in/hadi-al-shmaissani/recent-activity/articles/';
@@ -400,8 +421,8 @@ export const writing = [
 
 export const about = {
   bio: [
-    'I’m a third year Electrical and Computer Engineering student at AUB, on the Dean’s Honor List every term, with a minor in Applied Mathematics and concentrations in AI and in Control and Robotics.',
-    'I like work that has to hold up outside a demo: models on limited hardware, pipelines that survive failures, and servers I run myself. In most of it, the model brings evidence and a fixed rule decides what the system must never get wrong.',
+    'I’m a third year Electrical and Computer Engineering student at AUB, with a minor in Applied Mathematics and concentrations in AI and in Control and Robotics.',
+    'I like work that has to hold up outside a demo: models on limited hardware and pipelines that survive failures. In most of it, the model brings evidence and a fixed rule decides what the system must never get wrong.',
   ],
   facts: [
     ['Studying', 'B.E. ECE, minor in Applied Mathematics, 2024 to 2028'],
@@ -411,11 +432,12 @@ export const about = {
   ],
   orgs: [
     ['Engineering Student Society', 'Web Development Officer', 'Built the ESS website, its members only card page and a blueprint style home redesign.'],
-    ['IEEE AUB', 'Outreach Officer', 'One of five outreach officers for the student branch.'],
-    ['ACM AUB', 'AI Committee', 'Outreach for collaborations with 42 Beirut, ZAKA and Berytech.'],
+    ['IEEE AUB', 'Outreach Officer', 'One of five outreach officers. I contact companies, founders and alumni for talks and workshops.'],
+    ['ACM AUB', 'AI Committee', 'Committee work and outreach to possible partners.'],
     ['IEEE WIE AUB', 'Member at Large', 'Volunteered at a high school engineering summer camp.'],
     ['Engineering Tutoring Center', 'Operations and Logistics', 'Work study position.'],
-    ['Bridging the Gap', 'Outreach volunteer', 'Control systems workshops for high schools with robotic car kits, with Prof. Naseem Daher.'],
+    ['Bridging the Gap', 'Outreach volunteer', 'Control systems workshops for Grades 10 to 12, with Prof. Naseem Daher. I built and tested the circuit and robotic car kits.'],
+    ['AI Mission, MSFEA', 'Web', 'Built the AI Weekend website.'],
     ['MSFEA Pipeline Initiative', 'Volunteer', 'Three days at the High School Engineering and Design Day, August 2026.'],
     ['AUB Honor Society', 'Member', 'Member since 2024.'],
   ],
@@ -435,13 +457,13 @@ export const about = {
 };
 
 export const skills = [
-  ['AI and machine learning', [['PyTorch', ['driver-index']], ['Reinforcement learning, DQN and PPO', ['driver-index']], ['Computer vision, YOLO and depth estimation', ['3ayn']], ['scikit-learn', ['automl']], ['LLM APIs: Gemini, GPT, DeepSeek, Bedrock', ['3ayn', 'bytemed', 'soc-pipeline', 'smart-lab', 'fire-reporting']], ['Local models with Ollama', ['homelab']], ['Retrieval augmented generation', ['edge-llm']]]],
-  ['Languages', [['Python', ['driver-index', 'automl', 'bytemed', 'smart-lab']], ['Java', ['3ayn', 'fire-reporting']], ['JavaScript', ['soc-pipeline', 'club-websites']], ['C and C++', ['black-hole']], ['Verilog and SystemVerilog', ['dual-issue-cpu', 'fpga-labs', 'digital-safe']], ['RISC-V assembly', ['fpga-labs']], ['MATLAB', ['fourier', 'gantry']], ['SQL', ['smart-lab']], ['VHDL and MIPS assembly', [], 'Coursework']]],
-  ['Backend and automation', [['FastAPI', ['bytemed', 'fire-reporting']], ['Flask', ['smart-lab']], ['Pydantic and Streamlit', ['bytemed']], ['n8n', ['fire-reporting', 'soc-pipeline', 'homelab']], ['Twilio and Meta WhatsApp Cloud API', ['fire-reporting']], ['DynamoDB, SQLite, Postgres, MariaDB', ['3ayn', 'smart-lab', 'homelab']]]],
+  ['AI and machine learning', [['PyTorch', ['driver-index']], ['Reinforcement learning, DQN and PPO', ['driver-index']], ['Computer vision, YOLO and depth estimation', ['3ayn']], ['scikit-learn and SVMs', ['automl', 'edge-llm']], ['LLM APIs: Gemini, GPT, DeepSeek, Bedrock', ['3ayn', 'bytemed', 'soc-pipeline', 'smart-lab', 'fire-reporting']], ['Local models with Ollama', ['edge-llm', 'homelab']], ['Document search and retrieval, RAG', ['edge-llm']], ['Speech to text with Whisper', ['edge-llm']], ['Text recognition with EasyOCR', ['edge-llm']]]],
+  ['Languages', [['Python', ['driver-index', 'automl', 'edge-llm', 'bytemed', 'smart-lab']], ['Java', ['3ayn', 'fire-reporting']], ['JavaScript', ['soc-pipeline', 'club-websites']], ['C and C++', [], 'EECE 330 labs, and teaching them'], ['Verilog and SystemVerilog', ['dual-issue-cpu', 'fpga-labs', 'digital-safe']], ['RISC-V assembly', ['fpga-labs']], ['MATLAB', ['fourier', 'gantry']], ['SQL', ['smart-lab']], ['VHDL and MIPS assembly', [], 'A single cycle MIPS core, EECE 321']]],
+  ['Backend and automation', [['FastAPI', ['bytemed', 'fire-reporting']], ['Flask', ['smart-lab']], ['Pydantic', ['bytemed']], ['Streamlit', ['bytemed', 'edge-llm']], ['n8n', ['fire-reporting', 'soc-pipeline', 'homelab']], ['Twilio and Meta WhatsApp Cloud API', ['fire-reporting']], ['DynamoDB, SQLite, Postgres, MariaDB', ['3ayn', 'smart-lab', 'homelab']]]],
   ['Cloud and infrastructure', [['AWS: Lambda, SAM, Bedrock, Polly and more', ['3ayn']], ['Docker', ['homelab', 'fire-reporting']], ['Linux', ['homelab', 'smart-lab']], ['WireGuard, nginx, Caddy and DNS', ['homelab']], ['Netlify and WordPress', ['club-websites']]]],
-  ['Hardware, signals and control', [['Digital logic', ['8-bit', 'digital-safe']], ['Computer architecture', ['dual-issue-cpu', 'arm-riscv']], ['FPGA', ['fpga-labs']], ['Verification', ['dual-issue-cpu', 'digital-safe']], ['Embedded and GPIO', ['smart-lab', 'fpga-labs', 'science-fair']], ['Signal processing', ['fourier', 'leak-localizer']], ['Control systems', ['gantry']], ['Simulation: SUMO, TraCI, highway-env', ['driver-index']]]],
-  ['Security and privacy', [['Threat intelligence enrichment', ['soc-pipeline']], ['Privacy by design', ['3ayn', 'homelab']], ['Local differential privacy', [], 'Research with Dr. Ibrahim Issa']]],
-  ['On the bench', [['Arduino', ['science-fair']], ['Raspberry Pi', ['smart-lab']], ['PSpice, oscilloscopes and lab instruments', [], 'Coursework']]],
+  ['Hardware, signals and control', [['Digital logic', ['8-bit', 'digital-safe']], ['Computer architecture', ['dual-issue-cpu', 'arm-riscv']], ['FPGA', ['fpga-labs']], ['Verification', ['dual-issue-cpu', 'digital-safe']], ['Embedded and GPIO', ['gantry', 'smart-lab', 'fpga-labs', 'science-fair']], ['Signal processing', ['fourier', 'leak-localizer']], ['PID and state feedback control', ['gantry']], ['System identification', ['gantry']], ['Simulink', ['gantry']], ['Simulation: SUMO, TraCI, highway-env', ['driver-index']]]],
+  ['Security and privacy', [['Threat intelligence enrichment', ['soc-pipeline']], ['Privacy by design', ['3ayn', 'edge-llm', 'homelab']], ['Local differential privacy', [], 'Research with Dr. Ibrahim Issa']]],
+  ['On the bench', [['Arduino', ['gantry', 'science-fair']], ['Raspberry Pi', ['smart-lab']], ['PSpice, LabVIEW and lab instruments', [], 'Electronics and control labs']]],
 ];
 
 export const journey = [
@@ -478,19 +500,19 @@ const PDF = (n) => `https://www.aub.edu.lb/registrar/Documents/catalogue/undergr
 const CAT = 'https://www.aub.edu.lb/registrar/Pages/catalogue.aspx';
 export const courseLink = (code) => ({ EECE: ECE, MATH: PDF('mathematics'), STAT: PDF('mathematics'), PHYS: PDF('physics'), CHEM: PDF('chemistry'), ENGL: PDF('english'), PSYC: PDF('psychology'), EDUC: PDF('education') }[code.split(' ')[0]] || CAT);
 
-// Remaining terms as planned in November 2026. Titles marked as a category are still to confirm.
+// Remaining terms as planned in December 2026. Titles marked as a category are still to confirm.
 export const plan = [
-  ['Spring 2027', 'Exchange at UAB Barcelona', [['', 'Cultures and Histories elective'], ['EECE 693', 'Neural Networks'], ['EECE 421', 'Computer Architecture'], ['EECE 350', 'Computer Networks'], ['EECE 439', 'Cloud Computing'], ['EECE 503P', 'Special topics']]],
+  ['Spring 2027', 'Exchange at UAB Barcelona', [['EECE 693', 'Deep Learning', 'By petition'], ['EECE 692', 'Advanced Artificial Vision'], ['EECE 698', 'Autonomous Navigation'], ['EECE 461', 'Signal, Image and Video Processing'], ['PSYC 226', 'Intelligence and Cognitive Processes']]],
   ['Summer 2027', 'AUB', [['INDE 410', 'Engineering Ethics'], ['ARAB 201', 'Arabic', 'If allowed this summer']]],
   ['Fall 2027', '21 credits', [['EECE 660', 'Control systems, graduate level'], ['EECE 661', 'Robotics'], ['EECE 430L', 'Web, Mobile, and Application Development Lab'], ['EECE 501', 'Final Year Project I'], ['', 'Hardware elective', 'To be chosen'], ['PHIL 200B', 'Philosophy'], ['CHEM 203', 'Chemistry Laboratory'], ['CMPS 262', 'Computer science elective']]],
-  ['Spring 2028', '21 credits', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 461', 'Control and robotics track'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 311', 'Electronic Circuits'], ['EECE 503N', 'Special topics'], ['', 'Accelerator']]],
+  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 311', 'Electronic Circuits'], ['EECE 503N', 'Special topics'], ['', 'Accelerator']]],
 ];
 
-export const coursesMeta = [['GPA', '4.0'], ['Courses taken', '46'], ['Dean’s Honor List', 'Every term']];
+export const coursesMeta = [['GPA through summer 2026', '4.0'], ['Courses taken', '46'], ['Dean’s Honor List, 2024 to 2025', '2 terms']];
 export const tracks = [['Concentrations', 'Artificial Intelligence, Control and Robotics'], ['Focus areas', 'Computer Hardware Systems, Control and Intelligence Systems'], ['Minor', 'Applied Mathematics']];
 
 export const terms = [
-  ['Fall 2026', 'In progress', [
+  ['Fall 2026', '', [
     ['EECE 460', 'Control Systems', 3, 'ece', 'Modelling LTI systems with transfer functions and state space, and designing closed-loop control.'],
     ['EECE 460L', 'Control Systems Lab', 1, 'ece', 'Designing controllers for physical systems and verifying them experimentally.'],
     ['EECE 490', 'Introduction to Machine Learning', 3, 'ece', 'Supervised and unsupervised learning, SVMs, HMMs, reinforcement learning and neural networks.'],
@@ -560,12 +582,12 @@ export const details = {
   ],
   '3ayn': [
     ['The problem', 'Most assistive apps answer in English and only speak when asked. 3ayn is Arabic first and built for a family rather than one user: the wearer, their guardians and one shared account.'],
-    ['How it works', 'A phone camera or smart glasses describe scenes, text, objects, faces and directions out loud in Arabic. The split follows latency: social narration and the obstacle alarm run on the device, questions go to AWS. Voice commands are Arabic first: speak, watch, read, find and who.'],
-    ['Hardware', 'Smart glasses with a camera and bone conduction audio, and a sensor cane with ultrasonic and time of flight sensing and haptic feedback. If the electronics fail, the cane still works as a normal white cane.'],
+    ['How it works', 'A phone camera describes scenes, text, objects, faces and directions out loud in Arabic. The split follows latency: social narration and the obstacle alarm run on the device, questions go to AWS. Voice commands are Arabic first: speak, watch, read, find and who.'],
+    ['Hardware', 'Designed as 3D models and drawings, not built yet: smart glasses with a camera and bone conduction audio, and a sensor cane with ultrasonic and time of flight sensing and haptic feedback. If the electronics fail, the cane still works as a normal white cane.'],
     ['My part', ['The backend on eleven AWS services: eight Java 21 Lambda handlers deployed from one SAM template.', 'The accessibility system: a high contrast black and yellow theme for the wearer and a navy theme for guardians.', 'Guardian consent as a server side state machine with six routes (start, request, consent, frame, stop, poll), checked on every camera frame so a revoked guardian is cut off at the server.', 'The distance and direction prototype: YOLO detection plus monocular depth estimation, with 25 passing tests.', 'Deployment, and input on the wearable hardware design.']],
     ['Decisions that mattered', ['It refuses safety questions it cannot answer, such as whether it is safe to cross.', 'The service worker caches the app shell but never an API response.', 'The Web Speech API instead of AWS Transcribe Streaming, because per minute billing does not work for a device that is always listening.', 'The business study found that Polly neural speech, not Bedrock, is 62 to 78 percent of the cost of each interaction.']],
     ['Team', 'Team Amazbytes: Carla Jaffal (software and AWS architecture), Marita Gereige (machine learning), William Chalhoub (machine learning and guardian systems), Mary Abou Rjeili (market research and business) and me. Mentored by Kshama Sharma of AWS.'],
-    ['Result', 'Second place at the IEEE WIE AUB x Amazon Industry Program 5.0 on 15 September 2026, after a bootcamp in May and months of building. The team then joined an accelerator program. Native iOS and Android apps exist but are not deployed yet.'],
+    ['Result', 'Second place at the IEEE WIE AUB x Amazon Industry Program 5.0 on 15 September 2026, after a bootcamp in May and months of building. Native iOS and Android apps exist but are not deployed yet.'],
   ],
   'fire-reporting': [
     ['The idea', 'Report an emergency through an app people already use, with one message.'],
@@ -601,7 +623,7 @@ export const details = {
     ['Who decides', 'An LLM turns the free text into structured requirements. A deterministic rules engine assigns the desk and the safety status. The LLM never picks the desk.'],
     ['Hardware', ['Raspberry Pi 4.', 'DHT11 for temperature and humidity, HC-SR04 ultrasonic for presence.', 'A push button to start, a buzzer and an RGB light for status.']],
     ['Software', 'A Flask student portal and an admin dashboard on SQLite.'],
-    ['Status', 'In progress since September 2026, built solo.'],
+    ['Status', 'First built in September 2026, and still in progress.'],
   ],
   'leak-localizer': [
     ['The problem', 'The device targets water lost to leaks across the region. Leaks in buried plastic pipe are hard to locate, and the established correlators from companies like Echologics, Fluid Conservation Systems, Sewerin and Gutermann struggle with plastic.'],
@@ -614,7 +636,7 @@ export const details = {
     ['Checking the work', 'A tests.m script checks every task against theory. 940 lines of MATLAB, a full report and four audio files.'],
   ],
   'fpga-labs': [
-    ['FPGA half', ['Built week by week on a Digilent Nexys A7: hex to seven segment, a three bit ripple carry adder, a clock divider and decoder, then a first FSM with its testbench.', 'The midterm was a six state FSM, synthesised and downloaded to the board.']],
+    ['FPGA half', ['Built week by week on a Digilent Nexys A7: hex to seven segment, a three bit ripple carry adder, a clock divider and decoder, then a first FSM with its testbench.', 'The midterm was a six state FSM, synthesised and downloaded to the board.', 'About 1,780 lines of Verilog in all.']],
     ['Bare metal half', ['RISC-V assembly on a SparkFun RED-V with no OS, no drivers and no interrupts.', 'A seven segment counter that polls the mtime register directly, with increment, decrement and reset buttons.', 'A bit banged LCD driver written nibble by nibble against the controller’s timing spec.', 'GPIO and timers across labs 6 to 10.']],
     ['Partner', 'I did these labs with Jawad Kotaich.'],
   ],
@@ -637,8 +659,9 @@ export const details = {
   'homelab': [
     ['Why', 'Open source and owning my data. That drove the choices: deSEC over Cloudflare, WireGuard over Tailscale, Proton over Gmail.'],
     ['Layout', ['A VPS and a GPU laptop joined by a WireGuard tunnel.', 'On the VPS, in Docker: Vaultwarden for passwords, Nextcloud with MariaDB for files and calendar, Joplin with Postgres for notes, Immich for photos.', 'On the laptop GPU: Ollama and Open WebUI.']],
-    ['Networking', 'nginx at the edge routes traffic with ssl_preread, and Caddy is the reverse proxy, with certificates issued over DNS through deSEC. A major migration to a new VPS happened in September 2026.'],
-    ['Alfred', ['A personal assistant on n8n that sends a digest every three hours with my Joplin to dos and the Open-Meteo weather.', 'Answers commands on demand, including live server health.', 'Sorts email from two Gmail accounts and Proton Mail with a local qwen model through Ollama.', 'The messaging layer can switch between WhatsApp and Signal without touching the automations. My Alfred is moving to Signal so the WhatsApp number can serve MEDAIGENCY.']],
+    ['Networking', 'nginx at the edge routed traffic with ssl_preread, and Caddy was the reverse proxy, with certificates issued over DNS through deSEC. Everything moved to a new VPS in September 2026.'],
+    ['Alfred', ['A personal assistant on WhatsApp, built on n8n. It sent a digest every three hours with my Joplin to dos and the Open-Meteo weather.', 'It answered commands on demand, including live server health.', 'It sorted email from two Gmail accounts and Proton Mail with a local Qwen model through Ollama.', 'The messaging layer could switch between WhatsApp and Signal without touching the automations.']],
+    ['Status', 'Shut down in December 2026, when I closed the server account and its data was deleted.'],
   ],
   'soc-pipeline': [
     ['The event', 'Technologia x 42 Beirut, Lebanon’s first agentic AI and cybersecurity hackathon, in 2025.'],
@@ -652,17 +675,23 @@ export const details = {
   ],
   'gantry': [
     ['The problem', 'Moving a hanging load quickly makes it swing. The controller has to bring the cart to its target position and leave the load still when it arrives.'],
-    ['Where it stands', ['Phase one is done: a design and modelling notebook and a MATLAB model of the cart and load.', 'An anti sway interface is built for commanding moves and watching the swing.', 'The progress report went in on 21 October 2026. Hardware comes next.']],
-    ['Hardware', 'A 12 V DC gearmotor with a 6.3 to 1 reduction and a Hall encoder drives the cart along a linear guide.'],
-    ['Team', 'Team 5 in EECE 460 Control Systems.'],
+    ['The rig', ['An Arduino Nano 33 BLE runs the controller from Simulink, once every 10 ms.', 'A 12 V gearmotor with a 6.3 to 1 reduction drives the cart through an L298N driver. Its Hall encoder measures position.', 'An AS5600 magnetic sensor at the pivot measures the angle of the load.']],
+    ['The model', 'Nine step runs on the rig gave the numbers for the model, and the controllers were designed on that model in MATLAB.'],
+    ['The controllers', ['Position: PID.', 'Sway: PD, with a dead band.', 'Position and sway together: state feedback with integral action.', 'Extra objective: swing the pendulum up and balance it upside down. It works on the rig.']],
+    ['What broke, and the fix', 'At the demonstration on 4 December 2026 the combined controller struggled on an incline, with added weight and when knocked. We then redesigned it to be more robust against all three, added a safety cutoff, and finished on 12 December.'],
+    ['Team', 'A team of three, with the work shared equally.'],
   ],
   'edge-llm': [
-    ['The goal', 'Run a language model on local hardware and ground its answers in a set of documents through retrieval augmented generation.'],
-    ['Status', 'In progress for EECE 490, built with Carla Jaffal.'],
+    ['The goal', 'Give a company the use of a language model on its own meetings and documents, without any of them leaving the building.'],
+    ['What it does', ['Meetings: Whisper transcribes them, with a mode for Lebanese Arabic mixed with English, and the system writes the minutes.', 'Tasks and dates: action items go to an Excel file and dates to a calendar file. An item with no named owner is dropped, not guessed.', 'Scans: EasyOCR reads photographed pages in English, Arabic or French.', 'Answers: every answer names the passage it came from, so it can be checked.', 'It also translates between the three languages and groups documents by topic.']],
+    ['How it finds an answer', 'Two indexes run over the same passages. One matches words with TF-IDF, the other matches meaning with multilingual E5 vectors, so an English question can find an Arabic passage. Their scores are averaged and Qwen2.5, in 4 bit, answers only from the top passages.'],
+    ['Keeping secrets', ['A linear SVM predicts whether a passage is confidential. Staff accounts never retrieve those.', 'A guard screens questions for prompt injection.']],
+    ['Results', ['60 questions, 20 in each language, over 678 passages.', 'Qwen2.5 7B: 98.3 percent correct. Qwen2.5 3B: 95 percent.', 'GPT-4o-mini: 10 percent from the question alone, 96.7 percent with the same passages.', 'The right passage was named in 83 percent of answers.', 'On 20 questions with no answer in the documents, it refused 80 percent of the time. That is the part to improve.']],
+    ['Team', 'Built with Carla Jaffal for EECE 490.'],
   ],
   'club-websites': [
-    ['Engineering Student Society', ['Built and ran the ESS website on WordPress with the Divi theme on AUB Sites.', 'A members only Member Card page behind per user login, with access granted by AUB IT.', 'A blueprint style home redesign in ivory, navy and teal, built through a Divi code module.', 'No plugin uploads or FTP on AUB Sites, so everything is done in the builder or in custom CSS.', 'Day to day site work passed to a friend in October 2026.']],
-    ['AIM AI Weekend', 'Built static first for AI Mission at MSFEA. The site files are hosted on Netlify and loaded into AUB Sites through Divi Theme Options.'],
+    ['Engineering Student Society', ['Built the ESS website on WordPress with the Divi theme on AUB Sites.', 'A members only Member Card page behind per user login, with access granted by AUB IT.', 'A blueprint style home redesign in ivory, navy and teal, built through a Divi code module.', 'No plugin uploads or FTP on AUB Sites, so everything is done in the builder or in custom CSS.', 'ESS Daily, a word game I made for the site: one engineering word, six tries, a new puzzle every day at midnight.', 'Handed over to a friend in October 2026.']],
+    ['AIM AI Weekend', 'Built static first for AI Mission at MSFEA. The site files are hosted on Netlify and loaded into AUB Sites through Divi Theme Options. Its forms are built into the page in place of Microsoft Forms.'],
   ],
   'black-hole': [
     ['Stage one', 'Photon paths in 2D, bent by the Schwarzschild geodesic equation, to see lensing appear.'],

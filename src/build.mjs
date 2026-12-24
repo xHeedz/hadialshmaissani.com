@@ -11,7 +11,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(root, '../site');
 // cache key for css and js: changes only when those files change, so rebuilds without asset edits leave the HTML untouched
 const assetDir = path.join(out, 'assets');
-const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/print.js', 'js/fx.js', 'js/ui.js'].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js'].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
 
 // visible text never shows a hyphen; names that need one are kept
 const KEEP = ['RISC-V', 'RED-V', 'NCA-GENL', 'NCA-AIIO', 'Cortex-M'];
@@ -191,7 +191,7 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><re
 const DOCK = [['index.html', 'Home', 'home'], ['projects.html', 'Projects', 'projects'], ['about.html', 'About', 'about'], ['skills.html', 'Skills', 'skills'], ['contact.html', 'Contact', 'contact']];
 const HOLD = { 'projects.html': Object.entries(C.categories).map(([k, l]) => [`projects.html#${k}`, l]), 'about.html': [['about.html#experience', 'Experience'], ['about.html#awards-and-honors', 'Awards'], ['about.html#certificates', 'Certificates']], 'skills.html': [['courses.html', 'Courses'], ['skills.html', 'Skills']], 'contact.html': [[`mailto:${C.site.email}`, 'Email me'], [C.site.phoneHref, 'Call'], [C.site.linkedin, 'LinkedIn']] };
 
-function foot({ scripts = [], three = false, traffic = false, page, file = '' }) {
+function foot({ scripts = [], three = false, traffic = false, hardware = false, page, file = '' }) {
   const s = ['assets/vendor/gsap.min.js', 'assets/vendor/ScrollTrigger.min.js', 'assets/vendor/lenis.min.js', 'assets/js/site.js', 'assets/js/ui.js', 'assets/js/fx.js', ...scripts];
   const at = page === 'project' ? 'projects.html' : page === 'courses' ? 'skills.html' : file;
   return `</main>
@@ -212,7 +212,7 @@ function foot({ scripts = [], three = false, traffic = false, page, file = '' })
   <div class="dock-bar"><span class="dock-pill" aria-hidden="true"></span>${DOCK.map(([h, l, i]) => `<a href="${h}" class="dock-i${h === at ? ' on' : ''}"${h === file ? ' aria-current="page"' : ''} data-hold='${JSON.stringify(HOLD[h] || [])}'>${ICON[i]}<span>${l}</span>${i === 'contact' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}<button type="button" class="dock-i dock-more" data-dock-more aria-expanded="false" aria-controls="dock-menu" aria-label="Search and menu">${ICON.search}</button></div>
 </nav>
 ${s.map((x) => `<script src="${x}?v=${V}" defer></script>`).join('\n')}
-${three ? `<script type="module" src="assets/js/scenes.js?v=${V}"></script>\n` : ''}${traffic ? `<script type="module" src="assets/js/traffic.js?v=${V}"></script>\n` : ''}</body>
+${three ? `<script type="module" src="assets/js/scenes.js?v=${V}"></script>\n` : ''}${traffic ? `<script type="module" src="assets/js/traffic.js?v=${V}"></script>\n` : ''}${hardware ? `<script type="module" src="assets/js/viewer.js?v=${V}"></script>\n` : ''}</body>
 </html>`;
 }
 
@@ -243,9 +243,9 @@ function home() {
 <div class="hero-fade" aria-hidden="true"></div>
 <section class="intro wrap" data-intro>
   <canvas class="mark" data-mark="${MARK.over}|${MARK.under}" aria-hidden="true"></canvas>
-  <p class="statement" data-words>Third year at AUB, on the Dean’s Honor List every term. Research in autonomous driving and privacy. Two podium finishes in 2026.</p>
+  <p class="statement" data-words>Third year at AUB. Research in autonomous driving, privacy and 6G. Two podium finishes in 2026.</p>
   <dl class="figures">
-    <div><dt>GPA</dt><dd data-count>4.0</dd></div>
+    <div><dt>GPA through summer 2026</dt><dd data-count>4.0</dd></div>
     <div><dt>AI4Purpose hackathon</dt><dd data-count>1st</dd></div>
     <div><dt>Amazon Industry Program</dt><dd data-count>2nd</dd></div>
     <div><dt>Projects on this site</dt><dd data-count>${all.length}</dd></div>
@@ -279,6 +279,7 @@ ${pageHead('Projects', 'Research, hackathon builds, coursework and personal proj
   <div class="seg" data-glide role="group" aria-label="Layout"><button type="button" class="on" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
 </div>
 <section class="showcase showcase-work"><div class="cards" data-grid>${sorted.map(cardTile).join('')}</div></section>
+${block('Smaller builds', rows(C.smaller.map(([t, d, w]) => [w, t, d])))}
 ` + foot({ page: 'work', file: 'projects.html' });
 }
 
@@ -288,6 +289,18 @@ const xray = () => {
   const B = [[0, 0, 26, 30, 'Fetch', 'two instructions'], [28, 0, 30, 30, 'Decode A', ''], [60, 0, 40, 30, 'Execute A', 'ALU, branch'], [28, 32, 30, 26, 'Decode B', ''], [60, 32, 40, 26, 'Execute B', 'ALU'], [0, 32, 26, 26, 'Issue', 'six rules'], [0, 60, 44, 40, 'Registers', '32 x 32'], [46, 60, 28, 40, 'Memory', ''], [76, 60, 24, 40, 'Write back', '']];
   return `<figure class="xray" data-xray tabindex="0"><img src="assets/img/render/chip-top.webp" alt="The chip package from above" width="1200" height="900" loading="lazy"><div class="xray-in" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">${`<g transform="translate(337 187) scale(5.26)">${B.map(([x, y, w, h, a, b]) => `<rect x="${x + .4}" y="${y + .4}" width="${w - .8}" height="${h - .8}"/>${Array.from({ length: Math.floor((h - 13) / 2.2) }, (_, i) => `<path d="M${x + 2.5} ${(y + 11.5 + i * 2.2).toFixed(1)}h${w - 5}" stroke-dasharray="${(1.5 + (i * 7 + x) % 5).toFixed(1)} ${(.8 + (i * 3 + y) % 2).toFixed(1)}"/>`).join('')}<text x="${x + 2.5}" y="${y + 5.4}">${a}</text>${b ? `<text class="s" x="${x + 2.5}" y="${y + 9}">${b}</text>` : ''}`).join('')}</g>`}</svg></div><figcaption>Move over the chip to see the blocks inside the core. A sketch, not a layout.</figcaption></figure>`;
 };
+// the 3ayn hardware, drawn live by viewer.js
+const viewer = (parts) => `<section class="hw wrap" id="hardware">
+    <h2 class="sec-title">The hardware, in 3D</h2>
+    <div class="hw-card" data-viewer data-glb="assets/models/3ayn-glasses.glb">
+      <div class="hw-stage"><img src="assets/img/render/3ayn.webp" alt="The 3ayn smart glasses" width="1200" height="900" loading="lazy"><canvas tabindex="0" role="img" aria-label="A 3D model of the 3ayn hardware. Drag, or use the arrow keys, to turn it."></canvas></div>
+      <div class="hw-bar">
+        <div class="seg" data-glide role="group" aria-label="Part">${parts.map(([k, l, d], i) => `<button type="button" data-hw="${k}" data-note="${esc(d)}" aria-pressed="${!i}"${i ? '' : ' class="on"'}>${esc(l)}</button>`).join('')}</div>
+        <p data-hw-note>${esc(parts[0][2])}</p>
+        <div class="hw-zoom"><button type="button" class="round" data-hw-out aria-label="Zoom out">−</button><button type="button" class="round" data-hw-in aria-label="Zoom in">+</button></div>
+      </div>
+    </div>
+  </section>`;
 function project(p) {
   const next = sorted[(sorted.indexOf(p) + 1) % sorted.length];
   const drive = p.scene === 'traffic', live = !!p.scene && !drive;
@@ -295,7 +308,7 @@ function project(p) {
   if (p.video) shots.push(['video', p.video, 'Log analyzer, recorded from the demo']);
   if (p.cover === 'img' && ready(`assets/img/work/${p.slug}.jpg`)) shots.push(['img', p.slug, p.shotCaption || `${p.title}, from the project`]);
   (p.gallery || []).forEach(([n, c]) => shots.push(['img', n, c]));
-  const local = [['#overview', 'Overview'], ...((C.details[p.slug] || []).length ? [['#depth', 'In depth']] : []), ...(shots.length ? [['#shots', 'Gallery']] : []), ...(p.demo ? [['#try', 'Try it']] : []), ['#specs', 'Specs']];
+  const local = [['#overview', 'Overview'], ...((C.details[p.slug] || []).length ? [['#depth', 'In depth']] : []), ...(p.hardware ? [['#hardware', 'Hardware']] : []), ...(shots.length ? [['#shots', 'Gallery']] : []), ...(p.demo ? [['#try', 'Try it']] : []), ['#specs', 'Specs']];
   const primary = p.links[0];
   const specs = [['Year', esc(p.year)], ['Role', esc(p.role)], ...(p.team ? [['Team', esc(p.team)]] : []), ['Context', esc(p.context)], ['Outcome', esc(p.result)], ['Built with', `<span class="pills">${p.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`]];
   if (p.links.length) specs.push(['Links', p.links.map(([l, h]) => `<a href="${h}"${attrs(h)}>${esc(l)}</a>`).join('<br>')]);
@@ -334,6 +347,8 @@ function project(p) {
     <div class="depth">${C.details[p.slug].map(([h, body]) => `<div class="depth-row"><h3>${esc(h)}</h3><div class="depth-body">${Array.isArray(body) ? `<ul>${body.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : `<p>${esc(body)}</p>`}</div></div>`).join('')}</div>
   </section>` : ''}
 
+  ${p.hardware ? viewer(p.hardware) : ''}
+
   ${p.stats ? `<section class="p-stats wrap"><dl class="figures">${p.stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd data-count>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
 
   ${shots.length ? `<section class="p-shots" id="shots" aria-label="Gallery">
@@ -360,7 +375,7 @@ function project(p) {
     </a>
   </nav>
 </article>
-<aside class="drawer" id="drawer" data-drawer aria-label="All projects" hidden><div class="drawer-in"><div class="drawer-top"><h2>All projects</h2><button type="button" class="round" data-drawer-close aria-label="Close">${ICON.close}</button></div><ul>${sorted.map((x) => `<li><a href="${x.file}"${x === p ? ' aria-current="page"' : ''}>${thumb(x, 56, 42)}<span>${esc(x.title)}<small>${esc(x.result)}, ${esc(x.year)}</small></span></a></li>`).join('')}</ul></div></aside>` + foot({ scripts: p.demo ? ['assets/js/demos.js'] : [], three: live, traffic: drive, page: 'project', file: p.file });
+<aside class="drawer" id="drawer" data-drawer aria-label="All projects" hidden><div class="drawer-in"><div class="drawer-top"><h2>All projects</h2><button type="button" class="round" data-drawer-close aria-label="Close">${ICON.close}</button></div><ul>${sorted.map((x) => `<li><a href="${x.file}"${x === p ? ' aria-current="page"' : ''}>${thumb(x, 56, 42)}<span>${esc(x.title)}<small>${esc(x.result)}, ${esc(x.year)}</small></span></a></li>`).join('')}</ul></div></aside>` + foot({ scripts: p.demo ? ['assets/js/demos.js'] : [], three: live, traffic: drive, hardware: !!p.hardware, page: 'project', file: p.file });
 }
 
 /* ------------------------------------------------------------ about */
@@ -378,7 +393,7 @@ function aboutPage() {
 <section class="wrap"><dl class="facts">${A.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
 <section class="wrap about-nums"><dl class="figures"><div><dt>Research groups</dt><dd data-count>3</dd></div><div><dt>Clubs and organizations</dt><dd data-count>${A.orgs.length}</dd></div><div><dt>Certificates</dt><dd data-count>${A.certificates.length}</dd></div><div><dt>Projects</dt><dd data-count>${all.length}</dd></div></dl></section>
 ${block('Education', rows(C.education))}
-${block('Experience', `<ol class="tl" data-timeline><span class="tl-fill" aria-hidden="true"></span>${C.experience.map(([role, org, when, det]) => `<li><span class="tl-dot" aria-hidden="true"></span><p class="tl-when">${esc(when)}</p><h3 class="tl-role">${esc(role)}</h3><p class="tl-org">${esc(org)}</p><p class="tl-det">${esc(det)}</p></li>`).join('')}</ol>`)}
+${block('Experience', `<ol class="tl" data-timeline><span class="tl-fill" aria-hidden="true"></span>${C.experience.map(([role, org, when, det]) => `<li><span class="tl-dot" aria-hidden="true"></span><p class="tl-when">${esc(when)}</p><h3 class="tl-role">${esc(role)}</h3><p class="tl-org">${esc(org)}</p>${det ? `<p class="tl-det">${esc(det)}</p>` : ''}</li>`).join('')}</ol>`)}
 ${block('Clubs and organizations', `<ul class="orgs">${A.orgs.map(([org, role, det]) => `<li><strong>${esc(org)}</strong><div><span>${esc(role)}</span>${det ? `<small>${esc(det)}</small>` : ''}</div></li>`).join('')}</ul>`)}
 ${block('Awards and honors', `<ul class="awards">${C.honors.map(([y, t, by, h0]) => { const h = ready(h0) ? h0 : null; const m = t.match(/^(\d+(st|nd|rd|th))\b/); const big = m ? m[1] : y.replace(' to now', ''); return `<li>${h ? `<a href="${h}"${attrs(h)}>` : '<div>'}<span class="aw-big">${esc(big)}</span><span class="aw-t">${esc(m ? t.slice(m[0].length).replace(/^[ ,]+/, '').replace(/^place, /, '') : t)}</span><span class="aw-by">${esc(by)}${m || / to /.test(y) ? `, ${esc(y)}` : ''}</span>${h ? '</a>' : '</div>'}</li>`; }).join('')}</ul>`)}
 ${block('Hackathons and programs', rows(C.events))}
@@ -426,14 +441,14 @@ ${pageHead('Courses', 'Every course so far, by term. Open one for a short descri
 <section class="wrap"><dl class="figures figures-left">${C.coursesMeta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <dl class="facts">${C.tracks.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
 ${(() => {
-  const total = 173, done = 103;
-  const now = C.terms[0][2].reduce((a, c) => a + (Number(c[2]) || 0), 0);
+  const total = 173, done = 120; // 103 on the August 2026 transcript, plus the 17 of fall 2026
+  const now = C.terms.filter(([, st]) => st === 'In progress').reduce((a, [, , l]) => a + l.reduce((b, c) => b + (Number(c[2]) || 0), 0), 0);
   const left = total - done - now;
   const pct = (n) => ((n / total) * 100).toFixed(2);
   return `<section class="wrap degree" data-degree>
   <h2 class="sec-title">Degree progress</h2>
-  <div class="degree-bar" role="img" aria-label="${done} of ${total} credits completed, ${now} in progress, ${left} to go"><i class="d-done" style="--w:${pct(done)}%"></i><i class="d-now" style="--w:${pct(now)}%"></i></div>
-  <dl class="degree-key"><div><dt><i class="d-done"></i>Completed</dt><dd>${done}</dd></div><div><dt><i class="d-now"></i>This term</dt><dd>${now}</dd></div><div><dt><i class="d-left"></i>To go</dt><dd>${left}</dd></div><div><dt>Total credits</dt><dd>${total}</dd></div></dl>
+  <div class="degree-bar" role="img" aria-label="${done} of ${total} credits completed, ${now ? `${now} in progress, ` : ''}${left} to go"><i class="d-done" style="--w:${pct(done)}%"></i>${now ? `<i class="d-now" style="--w:${pct(now)}%"></i>` : ''}</div>
+  <dl class="degree-key"><div><dt><i class="d-done"></i>Completed</dt><dd>${done}</dd></div>${now ? `<div><dt><i class="d-now"></i>This term</dt><dd>${now}</dd></div>` : ''}<div><dt><i class="d-left"></i>To go</dt><dd>${left}</dd></div><div><dt>Total credits</dt><dd>${total}</dd></div></dl>
 </section>`;
 })()}
 ${(() => {
@@ -444,7 +459,7 @@ ${(() => {
   return `<section class="wrap cmap-sec">
   <h2 class="sec-title">Curriculum map</h2>
   <p class="page-sub">Every course, one block each, from transfer credits to graduation.</p>
-  <p class="cmap-legend"><span><i class="cat-ece"></i>ECE</span><span><i class="cat-math"></i>Math</span><span><i class="cat-sci"></i>Science</span><span><i class="cat-gen"></i>General</span><span><i class="lg-now"></i>This term</span><span><i class="lg-plan"></i>Planned</span></p>
+  <p class="cmap-legend"><span><i class="cat-ece"></i>ECE</span><span><i class="cat-math"></i>Math</span><span><i class="cat-sci"></i>Science</span><span><i class="cat-gen"></i>General</span>${cols.some((c) => c.state === 'now') ? '<span><i class="lg-now"></i>This term</span>' : ''}<span><i class="lg-plan"></i>Planned</span></p>
   <div class="cmap" data-cmap>${cols.map((col) => `<div class="cm-col cm-${col.state}"><div class="cm-stack">${col.items.map((it) => `<span class="cm-b cat-${it.cat}" style="--d:${(n++ * 0.012).toFixed(3)}s" title="${esc(it.code + ', ' + it.t)}"><b>${esc(it.code)}</b></span>`).join('')}</div><p class="cm-term">${esc(col.label.replace('Transferred', 'Transfer'))}</p></div>`).join('')}</div>
 </section>`;
 })()}
@@ -452,7 +467,7 @@ ${(() => {
   <h2 class="sec-title">Plan to graduation</h2>
   <div class="plan-grid">${C.plan.map(([term, note, list]) => `<div class="plan-term"><h3>${term}</h3><p class="plan-note">${esc(note)}</p><ul>${list.map(([code, t, d]) => `<li>${code ? `<span class="cc">${code}</span>` : ''}<span class="ct">${esc(t)}</span>${d ? `<small>${esc(d)}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</div>
 </section>
-<section class="wrap c-head"><h2 class="sec-title">Completed and in progress</h2></section>
+<section class="wrap c-head"><h2 class="sec-title">${C.terms.some(([, st]) => st === 'In progress') ? 'Completed and in progress' : 'Completed'}</h2></section>
 <section class="wrap c-tools">
   <div class="filters" data-glide role="group" aria-label="Category">${[['all', 'All'], ...Object.entries(cat)].map(([k, l], i) => `<button type="button" class="chip${i ? '' : ' on'}" data-cfilter="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
   <input class="search" type="search" placeholder="Search courses" aria-label="Search courses" data-csearch>
@@ -511,7 +526,7 @@ ${pageHead('Page not found', 'This page moved or never existed.')}
 <div class="wrap actions nf">${btn('Home', 'index.html', 'solid')}${btn('Projects', 'projects.html')}</div>` + foot({ page: 'nf', file: '404.html' });
 }
 
-const pages = { 'index.html': home(), 'projects.html': workPage(), 'work.html': redirect('projects.html'), 'about.html': aboutPage(), 'skills.html': skillsPage(), 'courses.html': coursesPage(), 'journey.html': journeyPage(), 'contact.html': contactPage(), '404.html': notFound() };
+const pages = { 'index.html': home(), 'projects.html': workPage(), 'work.html': redirect('projects.html'), 'project-black-hole.html': redirect('projects.html'), 'about.html': aboutPage(), 'skills.html': skillsPage(), 'courses.html': coursesPage(), 'journey.html': journeyPage(), 'contact.html': contactPage(), '404.html': notFound() };
 all.forEach((p) => (pages[p.file] = project(p)));
 // RISC-V stays on one line inside headings and leads
 const keepWhole = (h) => h.replace(/<(?:h[1-3]\b[^>]*|p class="lead")>[\s\S]*?<\/(?:h[1-3]|p)>/g, (t) => t.replace(/RISC-V(?![^<]*>)/g, '<span class="nb">RISC-V</span>'));

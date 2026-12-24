@@ -228,6 +228,19 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .depth-body li::before { content: ''; position: absolute; left: 0; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .p-stats .figures { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .p-shots { padding-top: var(--sec); }
+/* the 3ayn hardware viewer: a white sheet in both modes, printed like the covers */
+.hw { padding-top: var(--sec); }
+.hw .sec-title { margin-bottom: 1.6rem; }
+.hw-card { --paper: #f5f5f7; --white: #ffffff; --ink: #1d1d1f; --ink-2: #424245; --line: #d2d2d7; color: var(--ink); background: #ffd9c4; border-radius: var(--r-tile); overflow: hidden; }
+.hw-stage { position: relative; height: clamp(320px, 52vw, 600px); }
+.hw-stage img, .hw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hw-stage img { object-fit: contain; padding: 8%; transition: opacity .4s; }
+.hw-stage canvas { opacity: 0; transition: opacity .4s; cursor: grab; touch-action: pan-y; outline-offset: -4px; }
+.hw-card.live img { opacity: 0; } .hw-card.live canvas { opacity: 1; } .hw-card.turning canvas { cursor: grabbing; }
+.hw-bar { display: flex; align-items: center; gap: 1rem 1.4rem; padding: 1rem 1.2rem 1.2rem; }
+.hw-bar p { flex: 1; font-size: var(--t2); color: var(--ink-2); max-width: 52ch; } .hw-zoom { display: flex; gap: .5rem; margin-left: auto; }
+.hw-card .round, .hw-card .round:hover { background: #ffffff; color: #1d1d1f; }
+@media (max-width: 734px) { .hw-bar { flex-wrap: wrap; } .hw-bar .seg button { padding: 0 12px; } .hw-bar p { order: 3; flex-basis: 100%; min-height: 3em; } }
 .shots { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 max(var(--gut), calc((100vw - var(--wrap)) / 2)); scroll-padding: 0 max(var(--gut), calc((100vw - var(--wrap)) / 2)); }
 .shots::-webkit-scrollbar { display: none; }
 .shot { flex: 0 0 min(82vw, 980px); scroll-snap-align: start; display: grid; gap: .9rem; align-content: start; }

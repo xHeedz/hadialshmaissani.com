@@ -432,5 +432,33 @@ export function mcuBoard() {
   return shadowShadow(g);
 }
 
-export const builders = { globe, gantry, edgeBox, blackHole, clubSites, spectrum, chip, piBoard, breadboard, keypad, fpgaBoard, serverStack, pipe, phone, laptop, clusters, signal, graph, mcuBoard };
+/* ------------------------------------------------ the 3ayn sensor cane, in metres, tip on the ground */
+export function cane() {
+  const g = new THREE.Group();
+  const flat = (color, roughness = .5) => new THREE.MeshStandardMaterial({ color, roughness });
+  const white = flat(0xf5f3ef, .34), red = flat(0xec3013, .42), frame = flat(0x24211f, .62), rubber = flat(0x1c1a19, .85), metal = flat(0xa39e98, .34), dark = flat(0x0a0a0c, .2);
+  const tube = (r0, r1, y0, y1, mat) => g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, y1 - y0, 36), mat), 0, (y0 + y1) / 2, 0));
+  // tip, red section and three folding white sections with their joints
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.0115, 28, 20), red), 0, .0115, 0));
+  tube(.0105, .0118, .011, .052, red); tube(.009, .0095, .052, .165, red);
+  tube(.0089, .009, .165, .425, white); tube(.0088, .0089, .425, .685, white); tube(.0087, .0088, .685, .945, white);
+  [.165, .425, .685].forEach((y) => tube(.0102, .0102, y - .0075, y + .0075, metal));
+  // sensor module clamped ahead of the grip: two ultrasonic sensors, a status light and a USB C port
+  [.862, .918].forEach((y) => tube(.0125, .0125, y - .0055, y + .0055, frame));
+  g.add(at(rbox(.034, .076, .021, .004, frame), 0, .89, .0195), at(rbox(.03, .07, .002, .001, rubber), 0, .89, .0305));
+  [-1, 1].forEach((s) => {
+    const can = at(cyl(.0072, .011, metal, 28), s * .0082, .9, .0335), dish = at(cyl(.0055, .0015, dark, 24), s * .0082, .8988, .039);
+    can.rotation.x = dish.rotation.x = Math.PI / 2 + .22; g.add(can, dish);
+  });
+  g.add(at(box(.019, .0026, .0012, red), 0, .867, .0312), at(box(.0092, .002, .0034, dark), 0, .8515, .0195));
+  // grip, button under the thumb and wrist strap
+  const line = [[.0092, .945], [.0128, .958], [.015, .985], [.0158, 1.015], [.0155, 1.045], [.0138, 1.072], [.0128, 1.088], [.0142, 1.1], [.0128, 1.11], [0, 1.117]];
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(line.map(([r, y]) => new THREE.Vector2(r, y)), 40), rubber));
+  const ring = at(new THREE.Mesh(new THREE.TorusGeometry(.0122, .0014, 12, 32), red), 0, .947, 0); ring.rotation.x = Math.PI / 2;
+  const button = at(cyl(.0042, .0022, red, 24), 0, 1.05, .0152); button.rotation.x = Math.PI / 2;
+  g.add(ring, button, at(new THREE.Mesh(new THREE.TorusGeometry(.021, .0022, 10, 36), rubber), 0, 1.128, 0));
+  return shadowShadow(g);
+}
+
+export const builders = { globe, gantry, edgeBox, blackHole, clubSites, spectrum, chip, piBoard, breadboard, keypad, fpgaBoard, serverStack, pipe, phone, laptop, clusters, signal, graph, mcuBoard, cane };
 export { textTex, M };
