@@ -28,9 +28,9 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - Wording: "Projects" (never "Work"), "What I’m working on", "Awards and honors" (About page only).
 - No Arabic script anywhere, pictures and videos included. English sentences that mention Arabic are fine.
 - Keep the normal cursor.
-- GPA is shown as "through summer 2026" (the August 2026 transcript). The Dean's Honor List names only the terms with a certificate, fall 2024 and spring 2025. Change either only from an official record.
+- GPA is shown as "through summer 2026" (the August 2026 transcript). Change it only from an official record. The Dean's Honor List says "every term" on Hadi's word (25 December 2026); certificates exist for fall 2024 and spring 2025, the only two in the certificate tabs.
 - Filmed clips: `clip` (one, large, under the title) and `clips` (in the gallery) on a project, as `[name, caption]`, with `video/<name>.mp4` and a `.jpg` poster. No sound, no title or credit screens.
-- `hidden: true` on a project keeps it in `content.mjs` but off the site (Black Hole Simulation, until it has something to show). `smaller` lists small builds under the projects.
+- `hidden: true` on a project keeps it in `content.mjs` but off the site. `smaller` lists small builds under the projects.
 - The 3ayn glasses and cane are designs, not built hardware. The gantry was made by three people with no leader.
 - Little text, short sentences, nothing that reads as generated. Facts only from Hadi or his master record. Never publish Section 17 of the master record or anything marked [confirm].
 - Every page keeps the shared theme and its own signature: home laptop hero that opens on scroll, projects 3D ring, skills graph linking each skill to the projects that used it, courses curriculum map, About numbers, award tiles and certificate tabs, contact postcard whose stamp is the globe with the Beirut to Barcelona arc, a diagram on flagship project pages.

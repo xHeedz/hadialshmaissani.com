@@ -312,7 +312,7 @@ export const projects = [
     links: [['ESS website', 'https://sites.aub.edu.lb/engineeringstudentsociety'], ['AIM website', 'https://sites.aub.edu.lb/aimission/']],
   },
   {
-    slug: 'black-hole', hidden: true, file: 'project-black-hole.html', title: 'Black Hole Simulation', cat: 'sys', year: '2026', sort: 2026.5,
+    slug: 'black-hole', file: 'project-black-hole.html', title: 'Black Hole Simulation', cat: 'sys', year: '2026', sort: 2026.5,
     result: 'Early stage', context: 'Personal learning project', role: 'Solo',
     summary: 'Light bending around a black hole, written from scratch in C++.',
     overview: 'A learning project in three stages: photon paths bent by the Schwarzschild geodesic equation in 2D, then a CPU ray tracer, then GPU compute shaders. Every line written by hand.',
@@ -354,7 +354,7 @@ export const looks = {
 export const smaller = [
   ['Data structures in C++', 'Linked lists, heaps, hash tables and red black trees', 'EECE 330'],
   ['Single cycle MIPS core', 'A working processor described in VHDL', 'EECE 321'],
-  ['Circuit simulations', 'About 15 PSpice circuits, one a MOSFET amplifier designed to a set gain', 'EECE 310 and 311'],
+  ['Circuit simulations', 'About 15 PSpice circuits, one a MOSFET amplifier designed to a set gain', 'Electronics courses'],
   ['Raising the World', 'A podcast on raising children, made by a team of four', 'EDUC 211'],
   ['Car diagnostics', 'Read and resolved the fault codes of a Peugeot 208', 'May 2026'],
 ];
@@ -387,7 +387,7 @@ export const honors = [
   ['2026', '2nd place, Amazon Industry Program 5.0', 'IEEE WIE AUB', 'project-3ayn.html'],
   ['2026', '1st place, AI4Purpose Student Track', 'EU-funded MEDAIGENCY', 'certs/ai4purpose-first-place.jpg'],
   ['2026', 'Erasmus+ KA171 mobility grant', 'UAB Barcelona, spring 2027'],
-  ['2024', 'Dean’s Honor List, fall 2024 and spring 2025', 'MSFEA, AUB', 'certs/dhl-fall-2024.pdf'],
+  ['2024 to now', 'Dean’s Honor List, every term', 'MSFEA, AUB', 'certs/dhl-fall-2024.pdf'],
   ['2024', '30% merit scholarship', 'AUB, early admission'],
   ['2018', 'National Science Fair, winner', 'Arduino fire detection', 'project-science-fair.html'],
   ['2016', 'National Science Fair, winner', 'Water-leak detector', 'project-science-fair.html'],
@@ -421,7 +421,7 @@ export const writing = [
 
 export const about = {
   bio: [
-    'I’m a third year Electrical and Computer Engineering student at AUB, with a minor in Applied Mathematics and concentrations in AI and in Control and Robotics.',
+    'I’m a third year Electrical and Computer Engineering student at AUB, on the Dean’s Honor List every term, with a minor in Applied Mathematics and concentrations in AI and in Control and Robotics.',
     'I like work that has to hold up outside a demo: models on limited hardware and pipelines that survive failures. In most of it, the model brings evidence and a fixed rule decides what the system must never get wrong.',
   ],
   facts: [
@@ -458,7 +458,7 @@ export const about = {
 
 export const skills = [
   ['AI and ML', [['PyTorch', ['driver-index']], ['Reinforcement learning, DQN and PPO', ['driver-index']], ['Computer vision, YOLO and depth estimation', ['3ayn']], ['scikit-learn and SVMs', ['automl', 'edge-llm']], ['LLM APIs: Gemini, GPT, DeepSeek, Bedrock', ['3ayn', 'bytemed', 'soc-pipeline', 'smart-lab', 'fire-reporting']], ['Local models with Ollama', ['edge-llm', 'homelab']], ['Document search and retrieval, RAG', ['edge-llm']], ['Speech to text with Whisper', ['edge-llm']], ['Text recognition with EasyOCR', ['edge-llm']]]],
-  ['Languages', [['Python', ['driver-index', 'automl', 'edge-llm', 'bytemed', 'smart-lab']], ['Java', ['3ayn', 'fire-reporting']], ['JavaScript', ['soc-pipeline', 'club-websites']], ['C and C++', [], 'EECE 330 labs, and teaching them'], ['Verilog and SystemVerilog', ['dual-issue-cpu', 'fpga-labs', 'digital-safe']], ['RISC-V assembly', ['fpga-labs']], ['MATLAB', ['fourier', 'gantry']], ['SQL', ['smart-lab']], ['VHDL and MIPS assembly', [], 'A single cycle MIPS core, EECE 321']]],
+  ['Languages', [['Python', ['driver-index', 'automl', 'edge-llm', 'bytemed', 'smart-lab']], ['Java', ['3ayn', 'fire-reporting']], ['JavaScript', ['soc-pipeline', 'club-websites']], ['C and C++', ['black-hole'], 'EECE 330 labs, and teaching them'], ['Verilog and SystemVerilog', ['dual-issue-cpu', 'fpga-labs', 'digital-safe']], ['RISC-V assembly', ['fpga-labs']], ['MATLAB', ['fourier', 'gantry']], ['SQL', ['smart-lab']], ['VHDL and MIPS assembly', [], 'A single cycle MIPS core, EECE 321']]],
   ['Backend and automation', [['FastAPI', ['bytemed', 'fire-reporting']], ['Flask', ['smart-lab']], ['Pydantic', ['bytemed']], ['Streamlit', ['bytemed', 'edge-llm']], ['n8n', ['fire-reporting', 'soc-pipeline', 'homelab']], ['Twilio and Meta WhatsApp Cloud API', ['fire-reporting']], ['DynamoDB, SQLite, Postgres, MariaDB', ['3ayn', 'smart-lab', 'homelab']]]],
   ['Cloud and infrastructure', [['AWS: Lambda, SAM, Bedrock, Polly and more', ['3ayn']], ['Docker', ['homelab', 'fire-reporting']], ['Linux', ['homelab', 'smart-lab']], ['WireGuard, nginx, Caddy and DNS', ['homelab']], ['Netlify and WordPress', ['club-websites']]]],
   ['Hardware, signals and control', [['Digital logic', ['8-bit', 'digital-safe']], ['Computer architecture', ['dual-issue-cpu', 'arm-riscv']], ['FPGA', ['fpga-labs']], ['Verification', ['dual-issue-cpu', 'digital-safe']], ['Embedded and GPIO', ['gantry', 'smart-lab', 'fpga-labs', 'science-fair']], ['Signal processing', ['fourier', 'leak-localizer']], ['PID and state feedback control', ['gantry']], ['System identification', ['gantry']], ['Simulink', ['gantry']], ['Simulation: SUMO, TraCI, highway-env', ['driver-index']]]],
@@ -505,10 +505,10 @@ export const plan = [
   ['Spring 2027', 'Exchange at UAB Barcelona', [['EECE 693', 'Deep Learning', 'By petition'], ['EECE 692', 'Advanced Artificial Vision'], ['EECE 698', 'Autonomous Navigation'], ['EECE 421', 'Computer Architecture'], ['PSYC 226', 'Intelligence and Cognitive Processes']]],
   ['Summer 2027', 'AUB', [['INDE 410', 'Engineering Ethics'], ['ARAB 201', 'Arabic', 'If allowed this summer']]],
   ['Fall 2027', '21 credits', [['EECE 660', 'Control systems, graduate level'], ['EECE 661', 'Robotics'], ['EECE 430L', 'Web, Mobile, and Application Development Lab'], ['EECE 501', 'Final Year Project I'], ['', 'Hardware elective', 'To be chosen'], ['PHIL 200B', 'Philosophy'], ['CHEM 203', 'Chemistry Laboratory'], ['CMPS 262', 'Elective']]],
-  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 461', 'Control and robotics track'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 503N', 'Special topics']]],
+  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 461', 'Control and robotics track'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 311', 'Electronic Circuits'], ['EECE 503N', 'Special topics']]],
 ];
 
-export const coursesMeta = [['GPA through summer 2026', '4.0'], ['Courses taken', '46'], ['Dean’s Honor List, 2024 to 2025', '2 terms']];
+export const coursesMeta = [['GPA through summer 2026', '4.0'], ['Courses completed', '45'], ['Dean’s Honor List', 'Every term']];
 export const tracks = [['Concentrations', 'Artificial Intelligence, Control and Robotics'], ['Focus areas', 'Computer Hardware Systems, Control and Intelligence Systems'], ['Minor', 'Applied Mathematics']];
 
 export const terms = [
@@ -527,7 +527,6 @@ export const terms = [
     ['PHYS 212', 'Modern Physics', 3, 'sci', 'Relativity, quantum mechanics, atomic and nuclear physics.'],
   ]],
   ['Spring 2026', '', [
-    ['EECE 311', 'Electronic Circuits', 3, 'ece', 'Transistor amplifiers, frequency response, feedback, op-amps and CMOS.'],
     ['EECE 321', 'Computer Organization', 3, 'ece', 'Assembly, datapath, control, cache and buses.'],
     ['EECE 321L', 'Computer Organization Lab', 1, 'ece', 'FPGA design, I/O, memory and microcontrollers.'],
     ['ENGL 206', 'Technical English', 3, 'gen', 'Technical writing and reports.'],

@@ -246,7 +246,7 @@ function home() {
 <div class="hero-fade" aria-hidden="true"></div>
 <section class="intro wrap" data-intro>
   <canvas class="mark" data-mark="${MARK.over}|${MARK.under}" aria-hidden="true"></canvas>
-  <p class="statement" data-words>Third year at AUB. Research in autonomous driving, privacy and 6G. Two podium finishes in 2026.</p>
+  <p class="statement" data-words>Third year at AUB, on the Dean’s Honor List every term. Research in autonomous driving, privacy and 6G. Two podium finishes in 2026.</p>
   <dl class="figures">
     <div><dt>GPA through summer 2026</dt><dd data-count>4.0</dd></div>
     <div><dt>AI4Purpose hackathon</dt><dd data-count>1st</dd></div>
@@ -441,8 +441,8 @@ ${C.skills.map(([g, list], i) => {
 /* ------------------------------------------------------------ courses */
 function coursesPage() {
   const cat = { ece: 'ECE', math: 'Math', sci: 'Science', gen: 'General' };
-  return head({ title: 'Courses', page: 'courses', file: 'courses.html', og: 'courses', desc: 'Every course Hadi Shmaissani has taken and plans to take in Electrical and Computer Engineering at AUB.' }) + `
-${pageHead('Courses', 'Every course so far, by term. Open one for a short description.')}
+  return head({ title: 'Courses', page: 'courses', file: 'courses.html', og: 'courses', desc: 'Courses Hadi Shmaissani has taken and plans to take in Electrical and Computer Engineering at AUB.' }) + `
+${pageHead('Courses', 'My courses by term. Open one for a short description.')}
 <section class="wrap"><dl class="figures figures-left">${C.coursesMeta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <dl class="facts">${C.tracks.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
 ${(() => {
@@ -463,7 +463,7 @@ ${(() => {
   let n = 0;
   return `<section class="wrap cmap-sec">
   <h2 class="sec-title">Curriculum map</h2>
-  <p class="page-sub">Every course, one block each, from transfer credits to graduation.</p>
+  <p class="page-sub">One block for each course, from transfer credits to graduation.</p>
   <p class="cmap-legend"><span><i class="cat-ece"></i>ECE</span><span><i class="cat-math"></i>Math</span><span><i class="cat-sci"></i>Science</span><span><i class="cat-gen"></i>General</span>${cols.some((c) => c.state === 'now') ? '<span><i class="lg-now"></i>This term</span>' : ''}<span><i class="lg-plan"></i>Planned</span></p>
   <div class="cmap" data-cmap>${cols.map((col) => `<div class="cm-col cm-${col.state}"><div class="cm-stack">${col.items.map((it) => `<span class="cm-b cat-${it.cat}" style="--d:${(n++ * 0.012).toFixed(3)}s" title="${esc(it.code + ', ' + it.t)}"><b>${esc(it.code)}</b></span>`).join('')}</div><p class="cm-term">${esc(col.label.replace('Transferred', 'Transfer'))}</p></div>`).join('')}</div>
 </section>`;
@@ -531,7 +531,7 @@ ${pageHead('Page not found', 'This page moved or never existed.')}
 <div class="wrap actions nf">${btn('Home', 'index.html', 'solid')}${btn('Projects', 'projects.html')}</div>` + foot({ page: 'nf', file: '404.html' });
 }
 
-const pages = { 'index.html': home(), 'projects.html': workPage(), 'work.html': redirect('projects.html'), 'project-black-hole.html': redirect('projects.html'), 'about.html': aboutPage(), 'skills.html': skillsPage(), 'courses.html': coursesPage(), 'journey.html': journeyPage(), 'contact.html': contactPage(), '404.html': notFound() };
+const pages = { 'index.html': home(), 'projects.html': workPage(), 'work.html': redirect('projects.html'), 'about.html': aboutPage(), 'skills.html': skillsPage(), 'courses.html': coursesPage(), 'journey.html': journeyPage(), 'contact.html': contactPage(), '404.html': notFound() };
 all.forEach((p) => (pages[p.file] = project(p)));
 // RISC-V stays on one line inside headings and leads
 const keepWhole = (h) => h.replace(/<(?:h[1-3]\b[^>]*|p class="lead")>[\s\S]*?<\/(?:h[1-3]|p)>/g, (t) => t.replace(/RISC-V(?![^<]*>)/g, '<span class="nb">RISC-V</span>'));
