@@ -10,7 +10,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - `site/`: the web root exactly as deployed. Generated HTML is committed, so always run the build after editing `src/` and commit `src/` and `site/` together.
 - `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, home hero, ring, filters), `js/ui.js` (search, phone bar, swipes, project drawer, gallery, hearts, message form), `js/fx.js` (chip lens, letters video, monogram), `js/demos.js` ("Try it" demos), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `js/print.js` (draws a three.js scene as ink lines and halftone dots), `js/traffic.js` (the driver index road, a flat 2D drawing seen from above), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/foot/` (the eight print patterns for the name in the footer), `img/work/` (screenshots), `img/og/` (link preview images), `data/land-dots.json` (contact globe), `data/search.json` (search index, written by the build), `models/` (3ayn glasses), `video/`, `fonts/`.
 - `tools/og/`: regenerates the 1200x630 link preview images.
-- `tools/render/`: draws the covers (`render.py`, from the same models as the site), the footer patterns (`names.py`) the site icon (`icon.py`) and the video inside the letters of the name (`letters.py`).
+- `tools/render/`: draws the covers (`render.py`, from the same models as the site), the footer patterns (`names.py`), the site icon (`icon.py`) and the video inside the letters of the name (`letters.py`).
 - `tools/qa/`: screenshot and contrast checks.
 - `.github/workflows/pages.yml`: builds and publishes to GitHub Pages on every push to `main`.
 
