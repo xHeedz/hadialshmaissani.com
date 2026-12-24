@@ -184,7 +184,7 @@
     io($$('[data-dg]'), (el) => el.classList.add('in'), '0px 0px -20% 0px');
 
     // courses: course blocks drop into their terms
-    io($$('[data-cmap]'), (el) => el.classList.add('in'), '0px 0px -15% 0px');
+    io($$('[data-cmap]'), (el) => el.classList.add('in'), '0px 0px -8% 0px');
 
     // about: the portrait settles as the page scrolls
     $$('[data-parallax] img').forEach((img) => gs.fromTo(img, { scale: 1.14, yPercent: -4 }, { scale: 1, yPercent: 4, ease: 'none', scrollTrigger: { trigger: img.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } }));

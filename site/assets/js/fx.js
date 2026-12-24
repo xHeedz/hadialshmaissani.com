@@ -37,10 +37,10 @@
   if (mark && mark.offsetWidth) {
     let [g, W, H, D] = fit(mark); const o = document.createElement('canvas'), S = 7; o.width = W; o.height = H; const c = o.getContext('2d', { willReadFrequently: true }); c.font = `700 ${H * 1.18}px "Instrument Sans"`; c.textAlign = 'center'; c.textBaseline = 'middle';
     const P = [], build = () => { c.clearRect(0, 0, W, H); c.fillText('HA', W / 2, H * .54); const im = c.getImageData(0, 0, W, H).data; P.length = 0; for (let y = S / 2; y < H; y += S) for (let x = S / 2; x < W; x += S) if (im[((y | 0) * W + (x | 0)) * 4 + 3] > 128) P.push({ hx: x, hy: y, x: W * Math.random(), y: H * (Math.random() * 2 - .5), vx: 0, vy: 0, k: Math.random() }); };
-    const COL = ['#ff6a2b', '#ffd02e', '#5aa2ff', '#ff7fa3', '#5fd39a', '#a98bf0']; let mx = -999, my = -999, seen = false;
+    const COL = ['#ff6a2b', '#ffd02e']; let mx = -999, my = -999, seen = false;
     (document.fonts ? document.fonts.load('700 100px "Instrument Sans"') : Promise.resolve()).then(() => { build(); loop(mark, () => {
       const ink = getComputedStyle(mark).color; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
-      for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy), R = 78; if (d < R) { const f = (1 - d / R) * 3.4; p.vx += (dx / (d || 1)) * f; p.vy += (dy / (d || 1)) * f; } p.vx = (p.vx + (p.hx - p.x) * .045) * .84; p.vy = (p.vy + (p.hy - p.y) * .045) * .84; p.x += p.vx; p.y += p.vy; const off = Math.hypot(p.x - p.hx, p.y - p.hy); g.fillStyle = off > 3 ? COL[(p.k * 6) | 0] : ink; const z = S * .74; g.fillRect(p.x - z / 2, p.y - z / 2, z, z); }
+      for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy), R = 78; if (d < R) { const f = (1 - d / R) * 3.4; p.vx += (dx / (d || 1)) * f; p.vy += (dy / (d || 1)) * f; } p.vx = (p.vx + (p.hx - p.x) * .045) * .84; p.vy = (p.vy + (p.hy - p.y) * .045) * .84; p.x += p.vx; p.y += p.vy; const off = Math.hypot(p.x - p.hx, p.y - p.hy); g.fillStyle = off > 3 ? COL[p.k > .5 ? 1 : 0] : ink; const z = S * .74; g.fillRect(p.x - z / 2, p.y - z / 2, z, z); }
     }); });
     addEventListener('pointermove', (e) => { const r = mark.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }, { passive: true });
     new ResizeObserver(() => { const [, w] = [0, mark.clientWidth]; if (!w || w === W) return; [g, W, H, D] = fit(mark); o.width = W; o.height = H; c.font = `700 ${H * 1.18}px "Instrument Sans"`; c.textAlign = 'center'; c.textBaseline = 'middle'; build(); }).observe(mark);
@@ -67,7 +67,7 @@
     addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true }); new ResizeObserver(() => { if (storm.clientWidth) [g, W, H, D] = fit(storm, 1.75); }).observe(storm);
     loop(storm, (t) => {
       t /= 1000; const want = clamp(scrollY / 420); k += (want - k) * .09; rx += (my * .9 - rx) * .05; ry += (mx * 1.4 - ry) * .05; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
-      const R = W < 500 ? 60 : W < 600 ? 84 : 168, cx = W < 500 ? W - 92 : W < 600 ? W - 150 : W * .62, cy = W < 500 ? 112 : W < 600 ? 138 : 258, ca = Math.cos(t * .25 + ry), sa = Math.sin(t * .25 + ry), cb = Math.cos(.35 + rx), sb = Math.sin(.35 + rx), dark = document.documentElement.classList.contains('theme-dark');
+      const R = W < 500 ? 60 : W < 600 ? 84 : 156, cx = W < 500 ? W - 92 : W < 600 ? W - 150 : W * .62, cy = W < 500 ? 124 : W < 600 ? 138 : 246, ca = Math.cos(t * .25 + ry), sa = Math.sin(t * .25 + ry), cb = Math.cos(.35 + rx), sb = Math.sin(.35 + rx), dark = document.documentElement.classList.contains('theme-dark');
       for (let i = 0; i < N; i++) { const p = P[i], e = clamp(k * 1.5 - p.d * .5), burst = 1 + e * e * (1.2 + p.s * 2.6), sw = e * Math.sin(t * .9 + p.w) * .25; let x = p.x * ca + p.z * sa, z = p.z * ca - p.x * sa, y = p.y * cb - z * sb; z = z * cb + p.y * sb; const f = 2.8 / (2.8 - z * burst * .55); if (f < 0 || f > 9) continue; const wave = 1 + Math.sin(p.y * 5 + t * 1.4) * .035, px = cx + (x * burst * wave + sw) * R * f, py = cy + (y * burst * wave + sw) * R * f, q = (1.6 + p.s * 2.2) * f; g.globalAlpha = clamp((.25 + (z + 1) * .42) * (1 - e * .55)); g.fillStyle = i % 7 ? (dark ? '#34c759' : '#15803d') : COL[(i / 7 | 0) % 6]; g.fillRect(px - q / 2, py - q / 2, q, q); }
       g.globalAlpha = 1;
     });

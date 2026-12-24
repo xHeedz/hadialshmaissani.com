@@ -33,7 +33,7 @@ const featured = all.filter((p) => p.featured).sort((a, b) => a.featured - b.fea
 const work = (n) => `assets/img/work/${n}.jpg`;
 const renderSrc = (p) => `assets/img/render/${p.render || p.slug}.webp`;
 const gradient = (p, dir = '180deg') => p.grad ? `linear-gradient(${dir}, ${p.grad[0]} 8%, ${p.grad[1]} 38%, ${p.grad[2]} 66%, ${p.grad[3]})` : p.bg;
-const paint = (p, dir) => `--tile:${gradient(p, dir)};--flat:${p.bg}`;
+const paint = (p, dir) => `--tile:${gradient(p, dir)};--flat:${p.bg}${p.pos ? `;--pos:${p.pos}` : ''}`;
 const tileClass = (p) => `${p.grad ? ' grain' : ''}${p.fill ? ' fill' : ''}`;
 const thumb = (p, w, h) => `<img src="${renderSrc(p)}" alt="" loading="lazy" width="${w}" height="${h}" style="background:${gradient(p)}">`;
 const tone = (p) => (p.dark ? 'dark' : 'light');
@@ -170,7 +170,7 @@ function head({ title, desc = C.site.description, page, file, three = false, acc
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css?v=${V}">
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"href_matches":"/work.html"}}]},"eagerness":"moderate"}]}</script>
-${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>\n` : ''}<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
+${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>\n` : ''}<script>(function(d){d.classList.add('js');addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="${page}" id="top"${accent ? ` style="--accent:${accent[0]};--accent-l:${accent[0]};--accent-d:${accent[1]}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
@@ -337,7 +337,10 @@ function project(p) {
 
   <section class="p-overview wrap" id="overview">
     <p class="lead">${esc(p.overview)}</p>
-    <ul class="highlights">${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="p-more">
+      <div class="p-close${p.grad ? ' grain' : ''}" style="${paint(p)}${p.at ? `;--at:${p.at}` : ''}" aria-hidden="true"><img src="${renderSrc(p)}" alt="" width="1200" height="900" loading="lazy"></div>
+      <ul class="highlights">${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    </div>
   </section>
 
   ${(C.details[p.slug] || []).length ? `<section class="p-depth wrap" id="depth">
@@ -411,7 +414,7 @@ function skillsPage() {
   const nSkills = C.skills.reduce((a, [, l]) => a + l.length, 0);
   const used = new Set(C.skills.flatMap(([, l]) => l.flatMap(([, u]) => u)));
   return head({ title: 'Skills', page: 'skills', file: 'skills.html', og: 'skills', desc: 'Skills and tools of Hadi Al Shmaissani, each linked to the projects that used it.' }) + `
-${pageHead('Skills', 'Pick an area, then point at a skill to see where I used it.', '<canvas class="storm" data-storm aria-hidden="true"></canvas>', ' has-storm')}
+${pageHead('Skills', 'Pick an area to see where I used each skill.', '<canvas class="storm" data-storm aria-hidden="true"></canvas>', ' has-storm')}
 <section class="wrap"><dl class="figures figures-left"><div><dt>Skills and tools</dt><dd data-count>${nSkills}</dd></div><div><dt>Projects they connect to</dt><dd data-count>${used.size}</dd></div><div><dt>Areas</dt><dd data-count>${C.skills.length}</dd></div></dl></section>
 <div class="wrap"><div class="skill-tabs" data-glide role="tablist" aria-label="Skill areas">${C.skills.map(([g], i) => `<button type="button" role="tab" id="tab-${slug(g)}" aria-controls="panel-${slug(g)}" aria-selected="${!i}" class="${i ? '' : 'on'}" data-tab="${slug(g)}">${esc(g)}</button>`).join('')}</div></div>
 <div class="wrap skill-panels">

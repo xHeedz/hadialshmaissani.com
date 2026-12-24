@@ -53,16 +53,24 @@ def save(n, rgb, alpha=None, q=82):
     im = Image.fromarray(a); im.save(f'{OUT}/{n}.webp', quality=q, method=6); print(n, os.path.getsize(f'{OUT}/{n}.webp') // 1024, 'KB')
 foam = lambda m, px: nd.binary_dilation(m > .5, iterations=px)
 
-def sky():   # sky swap: rocks in halftone, sea in ruled lines, the sky cut out for whatever the page paints behind it
-    s = 2; l, k, a = load('day'); up = lambda m: np.asarray(Image.fromarray(np.float32(m)).resize((W * s, H * s), Image.BICUBIC)); L = nd.gaussian_filter(l, 2.2); lo = nd.gaussian_filter(l, 26)
-    G = np.clip(.5 + (up(L) - .40) * 1.25 + up(L - lo) * 1.1, 0, 1); K, A = up(k), up(a); yy, xx = np.mgrid[0:H * s, 0:W * s].astype(np.float32); cell = 13.; c, d = np.cos(.52), np.sin(.52); u, v = (xx * c + yy * d) / cell, (yy * c - xx * d) / cell
-    r = np.hypot(u % 1 - .5, v % 1 - .5); q = np.hypot((u + .5) % 1 - .5, (v + .5) % 1 - .5); t = 1 - G; dots = np.where(t < .5, np.clip((np.sqrt(t) * .56 - r) * cell / 2 + .5, 0, 1), 1 - np.clip((np.sqrt(1 - t) * .56 - q) * cell / 2 + .5, 0, 1)); dots = np.where(t < .04, 0, dots)
-    f = np.abs((yy / 11) % 1 - .5) * 2; sea = np.clip((.30 + .95 * (1 - up(nd.gaussian_filter(l, (.6, 5)))) - f) * 11 / 4 + .5, 0, 1); e = np.clip(np.hypot(nd.sobel(K, 0), nd.sobel(K, 1)) * 1.6 - .2, 0, 1); e = nd.grey_dilation(e, size=(3, 3))
-    ink = np.where(K > .5, dots, sea); ink = np.maximum(ink, e); ink = np.asarray(Image.fromarray(np.float32(ink)).resize((W, H), Image.LANCZOS)); save('sky', mix(np.broadcast_to(hexc('#ffffff'), (H, W, 3)), hexc('#232428'), ink), a, q=72)
+lift = lambda m, s=2: np.asarray(Image.fromarray(np.float32(m)).resize((W * s, H * s), Image.BICUBIC))
+drop = lambda m: np.asarray(Image.fromarray(np.float32(m)).resize((W, H), Image.LANCZOS))
+def screen(t, cell=13., angle=.52, s=2):   # halftone: dots of ink that grow, touch, and leave dots of paper
+    yy, xx = np.mgrid[0:H * s, 0:W * s].astype(np.float32); c, d = np.cos(angle), np.sin(angle); u, v = (xx * c + yy * d) / cell, (yy * c - xx * d) / cell
+    r = np.hypot(u % 1 - .5, v % 1 - .5); q = np.hypot((u + .5) % 1 - .5, (v + .5) % 1 - .5)
+    dots = np.where(t < .5, np.clip((np.sqrt(np.clip(t, 0, 1)) * .56 - r) * cell / 2 + .5, 0, 1), 1 - np.clip((np.sqrt(np.clip(1 - t, 0, 1)) * .56 - q) * cell / 2 + .5, 0, 1)); return np.where(t < .04, 0, np.where(t > .97, 1, dots))
+def printed(l, k, a, mid=.40, gain=1.25, cell=13., angle=.52, base=.30):   # ink for the rocks in dots, for the sea in ruled lines, and a line round every edge
+    lo = nd.gaussian_filter(l, 26); L = nd.gaussian_filter(l, 2.2); K = lift(k); rock = screen(1 - np.clip(.5 + (lift(L) - mid) * gain + lift(L - lo) * 1.1, 0, 1), cell, angle)
+    f = np.abs((np.mgrid[0:H * 2, 0:W * 2][0].astype(np.float32) / 11) % 1 - .5) * 2; sea = np.clip((base + .95 * (1 - lift(nd.gaussian_filter(l, (.6, 5)))) - f) * 11 / 4 + .5, 0, 1); e = np.clip(np.hypot(nd.sobel(K, 0), nd.sobel(K, 1)) * 1.6 - .2, 0, 1)
+    return drop(np.maximum(np.where(K > .5, rock, sea), nd.grey_dilation(e, size=(3, 3))))
+flat = lambda c: np.broadcast_to(hexc(c), (H, W, 3))
 
-def highkey():
-    l, k, a = load('day'); g = np.where(k > .5, .5 + .52 * np.clip(l * 1.2, 0, 1), .84 + .16 * l); fog = np.clip((y - HZ) / (1 - HZ), 0, 1) ** 1.2
-    g = mix(g[..., None], np.float32(1), np.where(k > .5, .1, .25 + .75 * fog)); c = ramp(g[..., 0], [(.4, '#5f7480'), (.7, '#b4c5cd'), (.88, '#e9f0f3'), (1, '#ffffff')]); s = mix(hexc('#ffffff'), hexc('#e4eef3'), (y / HZ).clip(0, 1) ** 2.2); save('highkey', mix(s, c, a) + grain(.008))
+def sky():   # sky swap: the sky is cut out for whatever the page paints behind it
+    l, k, a = load('day'); save('sky', mix(flat('#ffffff'), hexc('#232428'), printed(l, k, a)), a, q=72)
+
+def highkey():   # overexposed: almost all paper, the little ink there is in one blue
+    l, k, a = load('day'); ink = printed(l, k, a, mid=.16, gain=1.7, base=-.22); fade = np.clip(1 - (y - HZ) / (1 - HZ) * 1.15, 0, 1); ink = ink * np.where(k > .5, 1, fade) * a; save('highkey', mix(flat('#ffffff'), hexc('#0b46e8'), ink), q=72)
+
 
 def speed():
     l, k, a = load('day'); cx, cy = 1330., H * HZ * .98; dx, dy = X - cx, (Y - cy); ang = np.arctan2(dy, dx); r = np.hypot(dx, dy * 1.15)
@@ -76,26 +84,27 @@ def speed():
     sea = np.clip((nd.gaussian_filter(l, (.5, 7)) - .56) * 12 + .5, 0, 1); seac = mix(np.broadcast_to(ink, (H, W, 3)), blue, .85 * np.ones((H, W), np.float32)); seac = mix(seac, white, sea * .9 * np.clip(1.2 - (y - HZ) / (1 - HZ), 0, 1))
     c = mix(c, seac, a * (1 - k)); c = mix(c, white, edge); c = mix(c, rock, k); save('speed', c, q=86)
 
-def golden():
-    l, k, a = load('back'); sx, sy = 720., H * HZ - 26; r = np.hypot(X - sx, (Y - sy) * 1.0); rr = np.hypot((X - sx) * .72, (Y - sy)) / H
-    s = ramp(np.clip(rr * 1.02 + .0, 0, 1.4), [(0, '#ffe9a8'), (.09, '#ffc45c'), (.19, '#ff8f33'), (.33, '#d64c21'), (.56, '#a5301c'), (.95, '#5f1715')]); clouds = nd.gaussian_filter(rng.random((H, W)).astype(np.float32), (5, 130)); clouds = (clouds - clouds.mean()) / clouds.std(); s = s * (1 + .055 * np.clip(clouds, -1.6, 1.6) * np.clip((.55 - np.abs(y - .42)) * 3, 0, 1))[..., None]
-    s = mix(s, hexc('#fff3cf'), np.clip((46 - r) / 1.5 + .5, 0, 1)); s += np.exp(-r / 130)[..., None] * hexc('#ff9a3c') * .35
-    d = np.clip((y - HZ) / (1 - HZ), 0, 1); path = np.exp(-(((X - sx) / (60 + 330 * d)) ** 2)); g = nd.gaussian_filter(l, (0, 1)); sea = ramp(np.clip(g * (.62 - .35 * d) + path * (g > .45) * (1.0 - .35 * d), 0, 1), [(0, '#2a0b10'), (.25, '#6e1d1a'), (.55, '#d4552a'), (.8, '#ffa446'), (1, '#ffe7ae')])
-    rock = ramp(np.clip(l * 2.2, 0, 1), [(0, '#1b070b'), (.3, '#3d1216'), (1, '#a43a22')]); rim = np.clip(nd.gaussian_filter(k, 3) * -1 + 1, 0, 1) * k * np.exp(-np.abs(X - 860) / 260); rock = mix(rock, hexc('#ff9d47'), np.clip(rim * 2.6, 0, 1))
-    c = mix(s, sea, a * (1 - k)); c = mix(c, rock, k); save('golden', c + grain(.022))
+def golden():   # golden hour: flat rings of colour round a hard edged sun, each fading into the next in dots
+    l, k, a = load('back'); sx, sy = 720., H * HZ - 26; r = lift(np.hypot(X - sx, Y - sy)); cols = ['#ffd45e', '#ffa62b', '#ff7420', '#e8481c', '#b82a1c']; edge = [175, 330, 560, 880]; c = np.broadcast_to(hexc(cols[0]), (H, W, 3))
+    for q, e in zip(cols[1:], edge): c = mix(c, hexc(q), drop(screen(np.clip((r - e) / (e * .30) + .5, 0, 1), 13)))
+    c = mix(c, hexc('#fff6d6'), np.clip(78 - np.hypot(X - sx, Y - sy) + .5, 0, 1)); d = np.clip((y - HZ) / (1 - HZ), 0, 1); f = np.abs((Y / 7) % 1 - .5) * 2
+    n = nd.gaussian_filter(rng.random((H, W)).astype(np.float32), (1.2, 26)); n = (n - n.mean()) / n.std(); glint = np.clip((.62 - f + n * .22) * 5, 0, 1) * (np.abs(X - sx) < (74 + 150 * d) * (1 + n * .35)); warm = np.clip((.40 - f + n * .2) * 5, 0, 1) * np.clip(1.25 - np.abs(X - sx) / 900, 0, 1)
+    sea = mix(mix(flat('#7a1a1c'), hexc('#e8481c'), warm), hexc('#ffd45e'), glint); c = mix(c, sea, a * (1 - k)); rim = drop(screen(lift(np.clip(nd.gaussian_filter(1 - k, 9) * 1.9, 0, 1)), 11)) * (k > .5) * np.clip(1.5 - np.abs(X - 860) / 620, 0, 1) * (X > W * .42)
+    save('golden', mix(mix(c, hexc('#2a0b10'), k), hexc('#ff7420'), rim), q=80)
 
-def duotone():   # grey here; the page lays its two colours over it
-    l, k, a = load('side'); s = .30 + .34 * np.clip(y / HZ, 0, 1) ** 1.7; g = np.where(k > .5, np.clip(l * 1.25, 0, 1), .10 + .70 * l * (1 - .6 * np.clip((y - HZ) / (1 - HZ), 0, 1))); g = s * (1 - a) + g * a; save('duotone', np.repeat(g[..., None], 3, -1) + grain(.02), q=74)
 
-def night():
-    l, k, a = load('side'); c = ramp(np.clip(y / HZ, 0, 1), [(0, '#03050d'), (.55, '#0a1330'), (.86, '#1b2c58'), (1, '#45608f')]); px, py = 1360., 250.
-    out = Image.new('RGB', (W, H)); from PIL import ImageDraw; dr = ImageDraw.Draw(out)
-    big = Image.new('RGB', (W * 2, H * 2)); dr = ImageDraw.Draw(big)
-    for _ in range(620):   # the sky turning round the pole during one long exposure
-        R = 26 + 1500 * rng.random() ** .8; t0 = rng.uniform(0, 360); sp = rng.uniform(13, 17); v = rng.uniform(.18, 1) ** 1.8; tint = [(1, .93, .84), (.86, .92, 1), (1, 1, 1)][rng.integers(3)]; dr.arc([2 * (px - R), 2 * (py - R), 2 * (px + R), 2 * (py + R)], t0, t0 + sp, fill=tuple(int(255 * v * q) for q in tint), width=int(rng.integers(2, 5)))
-    st = np.asarray(big.resize((W, H), Image.LANCZOS), np.float32) / 255; c = c + st * (1 - np.clip((y - HZ * .55) / (HZ * .5), 0, 1) ** 1.3)[..., None] * np.clip(.3 + x * 1.4, 0, 1)[..., None]
-    sea = ramp(np.clip(l * (1 - .6 * np.clip((y - HZ) / (1 - HZ), 0, 1)), 0, 1), [(0, '#02040b'), (.5, '#0f1d3f'), (1, '#4d6a9c')]); rock = ramp(np.clip(l * 1.1, 0, 1), [(0, '#05070f'), (.4, '#1b2745'), (1, '#93a9cf')])
-    lamp = np.hypot(X - LAMP[0], Y - LAMP[1]); c = mix(c, sea, a * (1 - k)); c = mix(c, rock, k); c += (np.exp(-lamp / 7) * 1.4 + np.exp(-lamp / 60) * .3)[..., None] * hexc('#ffc46b'); d = np.clip((Y - LAMP[1]), 0, None); c += (np.exp(-np.abs(X - LAMP[0]) / (6 + d * .05)) * np.exp(-d / 110) * (Y > LAMP[1]) * (l > .3) * .7 * a)[..., None] * hexc('#ffb350'); save('night', c + grain(.014))
+def duotone():   # black and white here; the page swaps in the two colours of the project
+    l, k, a = load('side'); s = drop(screen(lift(np.clip(.62 - y / HZ * .72, 0, .6)), 13)); ink = printed(l, k, a, mid=.34, gain=1.4, base=.42); v = np.where(a > .5, .92 - .92 * ink, .55 - .30 * s); save('duotone', np.repeat(v[..., None], 3, -1), q=74)
+
+
+def night():   # a long exposure, drawn: every star a clean stroke round the pole
+    from PIL import ImageDraw
+    l, k, a = load('side'); px, py = 1360., 250.; big = Image.new('L', (W * 2, H * 2)); dr = ImageDraw.Draw(big)
+    for _ in range(330): R = 30 + 1500 * rng.random() ** .8; t0 = rng.uniform(0, 360); dr.arc([2 * (px - R), 2 * (py - R), 2 * (px + R), 2 * (py + R)], t0, t0 + rng.uniform(12, 20), fill=255, width=int(rng.choice([3, 4, 4, 6])))
+    st = np.asarray(big.resize((W, H), Image.LANCZOS), np.float32) / 255; c = mix(flat('#0a1440'), hexc('#1b2f86'), drop(screen(lift(np.clip((y / HZ - .35) * 1.1, 0, .75)), 13))); c = mix(c, hexc('#cfe0ff'), st * (y < HZ * .93))
+    ink = printed(l, k, a, mid=.30, gain=1.5, base=.52); c = mix(c, mix(flat('#8fb0ff'), hexc('#070d2b'), ink), a); lx, ly = LAMP; d = np.clip(Y - ly, 0, None); f = np.abs((Y / 7) % 1 - .5) * 2
+    beam = np.clip((.6 - f) * 5, 0, 1) * (np.abs(X - lx) < 9 + d * .10) * (d > 26) * (d < 150); c = mix(mix(c, hexc('#ffc93c'), beam), hexc('#ffc93c'), np.clip(13 - np.hypot(X - lx, Y - ly) + .5, 0, 1)); save('night', c, q=80)
+
 
 def hatching():   # steel engraving: line spacing never changes, line weight carries the tone
     s = 2; l, k, a = load('day'); L = nd.gaussian_filter(l, 1.6); g = np.where(k > .5, np.clip((L - .02) * 1.15, 0, 1), np.where(a > .5, .28 + .72 * L, 1.0))
@@ -112,7 +121,7 @@ def oil():
     sea = ramp(np.clip(l * (1 - .3 * d), 0, 1), [(0, '#0d3247'), (.45, '#1d6d80'), (.75, '#6bb3ad'), (1, '#f6d9b4')]); rock = ramp(np.clip(l * 1.05, 0, 1), [(0, '#2a2140'), (.25, '#5c3d58'), (.5, '#b0694f'), (.78, '#eaa868'), (1, '#ffe2ab')]); c = mix(mix(s, sea, a * (1 - k)), rock, k)
     # brush: thousands of short strokes, big ones first, each taking the colour under it and following the form
     from PIL import ImageDraw; im = Image.fromarray((np.clip(nd.gaussian_filter(c, (6, 6, 0)), 0, 1) * 255).astype(np.uint8)); dr = ImageDraw.Draw(im); L = nd.gaussian_filter(l * a + s.mean(-1) * (1 - a), 5); gx, gy = nd.sobel(L, 1), nd.sobel(L, 0); C = nd.gaussian_filter(c, (2, 2, 0)); det = nd.gaussian_filter(np.abs(nd.sobel(nd.gaussian_filter(l + k * .6, 1.5), 1)) + np.abs(nd.sobel(k, 0)), 6)
-    for w, ln, n in ((26, 90, 7000), (14, 52, 16000), (7, 28, 34000), (4, 15, 42000)):
+    for w, ln, n in ((30, 110, 7000), (17, 62, 15000), (10, 34, 26000)):
         xs, ys = rng.integers(0, W, n), rng.integers(0, H, n)
         for px, py in zip(xs, ys):
             if w < 10 and det[py, px] < .16 and rng.random() < .8: continue

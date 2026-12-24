@@ -153,7 +153,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* ------------------------------------------------ statement and figures */
 .intro { padding-top: var(--sec); padding-bottom: var(--sec); }
-.statement { max-width: 24ch; font-size: var(--t6); font-weight: 600; letter-spacing: -0.035em; line-height: var(--lh-h); }
+.statement { max-width: 20ch; font-size: var(--t6); font-weight: 600; letter-spacing: -0.035em; line-height: var(--lh-h); }
 .statement .w { display: inline-block; }
 .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem var(--gut); margin-top: clamp(3rem, 7vw, 5.5rem); }
 .figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .4rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
@@ -215,7 +215,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* ------------------------------------------------ project */
 .p-overview { padding-top: var(--sec); }
-.p-depth { padding-top: var(--sec); }
+.p-depth { padding-top: calc(var(--sec) * .72); }
 .depth { margin-top: 2rem; }
 .depth-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: .6rem var(--gut); padding: 1.6rem 0; border-top: 1px solid var(--line); }
 .depth-row:last-child { border-bottom: 1px solid var(--line); }
@@ -465,15 +465,15 @@ html:not(.js) .sk-list { display: block; }
 .theme-dark .cm-plan .cm-b { color: color-mix(in srgb, var(--c) 50%, #fff); border-color: color-mix(in srgb, var(--c) 65%, #fff); }
 .theme-dark .cmap-legend i[class^="cat-"] { background: color-mix(in srgb, var(--c) 80%, #fff); }
 .cmap-legend i[class^="cat-"] { background: var(--c); }
-.lg-now { background: repeating-linear-gradient(45deg, var(--accent) 0 3px, color-mix(in srgb, var(--accent) 45%, var(--white)) 3px 6px); }
+.lg-now { background: var(--accent); box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3.5px var(--white); }
 .lg-plan { border: 1.5px dashed var(--ink-3); }
-.cmap { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(78px, 1fr); gap: 8px; align-items: end; margin-top: 1.6rem; padding-bottom: .5rem; overflow-x: auto; }
+.cmap { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(82px, 1fr); gap: 8px; align-items: end; margin-top: 1.6rem; padding-bottom: .5rem; overflow-x: auto; }
 .cm-col { display: grid; gap: .6rem; align-content: end; }
 .cm-stack { display: flex; flex-direction: column-reverse; gap: 4px; }
-.cm-b { display: flex; align-items: center; justify-content: center; height: 26px; padding: 0 4px; border-radius: 7px; background: var(--c); color: #fff; font-size: var(--t1); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; cursor: default; transition: transform .25s var(--ease), box-shadow .25s; }
+.cm-b { display: flex; align-items: center; justify-content: center; height: 34px; padding: 0 4px; border-radius: 8px; background: var(--c); color: #fff; font-size: var(--t2); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; cursor: default; transition: transform .25s var(--ease), box-shadow .25s; }
 .cm-b b { font-weight: 600; }
 .cm-b:hover { transform: scale(1.08); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .35); z-index: 1; }
-.cm-now .cm-b { background: repeating-linear-gradient(45deg, var(--c) 0 6px, color-mix(in srgb, var(--c) 86%, #000) 6px 12px); }
+.cm-now .cm-b { box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 4px var(--white); }
 .cm-plan .cm-b { background: transparent; color: var(--c); border: 1.5px dashed var(--c); }
 .cm-term { font-size: var(--t2); line-height: var(--lh-s); color: var(--ink-3); text-align: center; }
 .cm-now .cm-term { color: var(--accent); font-weight: 600; }
@@ -558,7 +558,7 @@ p, li, dd, dt, figcaption, summary, small { text-wrap: pretty; }
 .seg { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); }
 .seg button { height: 38px; padding: 0 16px; border-radius: 999px; font-size: var(--t2); font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .skill-tabs { position: relative; display: flex; flex-wrap: wrap; gap: .25rem; margin-top: clamp(2.5rem, 5vw, 4rem); padding-bottom: 1.6rem; }
-.skill-tabs button { flex: none; height: 40px; padding: 0 16px; border-radius: 999px; font-size: var(--t3); font-weight: 500; color: var(--ink-2); }
+.skill-tabs button { flex: none; height: 40px; padding: 0 13px; border-radius: 999px; font-size: .94rem; font-weight: 500; color: var(--ink-2); }
 .skill-tabs button:hover { color: var(--ink); }
 .filters { position: relative; }
 .seg button.on { background: var(--ink); color: var(--paper); }
@@ -625,7 +625,10 @@ p, li, dd, dt, figcaption, summary, small { text-wrap: pretty; }
 .p-result span { font-weight: 400; color: var(--ink-3); }
 .p-hero-media { margin: 0 auto; view-transition-name: shot; }
 .lead { max-width: 40ch; font-size: var(--t5); font-weight: 500; letter-spacing: -0.025em; line-height: var(--lh-s); }
-.highlights { margin: clamp(2.5rem, 5vw, 4rem) 0 0 calc((100% - var(--gut)) / 3 + var(--gut)); }
+.p-more { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--gut); margin-top: clamp(2.5rem, 5vw, 4rem); }
+/* the cover seen through a loupe */
+.p-close { position: relative; min-height: 170px; border-radius: 22px; background: var(--tile); overflow: hidden; }
+.p-close img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 2.6; transform-origin: var(--at, 60% 55%); }
 .highlights li { padding: 1.2rem 0; border-top: 1px solid var(--line); }
 .highlights li:last-child { border-bottom: 1px solid var(--line); }
 .p-try-head { padding: 0 calc(var(--edge) - var(--gap)) 1.8rem; max-width: none; }
@@ -693,13 +696,16 @@ p, li, dd, dt, figcaption, summary, small { text-wrap: pretty; }
 .tile-xl.fill .tile-media { position: absolute; right: 0; top: 0; bottom: 0; width: 60%; margin: 0 !important; }
 .tile-xl.fill .render { width: 100%; height: 100%; object-fit: cover; object-position: 100% 0; }
 
+/* the driver tile: words, then the road across the full width */
+.tile-xl.tile-drive .tile-media { position: relative; inset: auto; width: 100%; height: auto; margin: 0; }
+
 /* project pages: words top left, the picture large and running off the right and bottom edges */
 .p-hero:not(.p-hero-drive) { height: clamp(560px, calc(100svh - 116px), 860px); }
 .p-hero:not(.p-hero-drive) .p-hero-copy { max-width: 50%; margin: 0; }
 .p-hero:not(.p-hero-drive) .p-hero-media { position: absolute; right: 0; bottom: 0; width: 64%; height: 100%; }
 .p-hero-media .scene { width: 100%; height: 100%; aspect-ratio: auto; }
 .p-hero-media .render { width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; }
-.p-hero.fill .p-hero-media .render { object-fit: cover; object-position: 0 0; }
+.p-hero.fill .p-hero-media .render { object-fit: cover; object-position: var(--pos, 0 0); }
 .p-hero.fill:not(.p-hero-drive) .p-hero-media { width: 58%; }
 .p-hero-behind .p-hero-media { width: 100% !important; }
 .tile-next { min-height: clamp(380px, 36vw, 560px); }
@@ -779,7 +785,7 @@ html:not(.js) .drive { display: none; }
 .motion .hero-copy.in .hero-name i { transform: none; }
 .intro { position: relative; }
 .mark { display: none; }
-.motion .mark { display: block; position: absolute; right: var(--edge); top: var(--sec); width: min(29vw, 400px); height: min(19vw, 270px); }
+.motion .mark { display: block; position: absolute; right: var(--edge); top: var(--sec); width: min(25vw, 360px); height: min(17vw, 244px); }
 
 /* ------------------------------------------------ project pictures that follow the cursor on a page title */
 .has-trail { position: relative; }
@@ -1049,7 +1055,7 @@ body.drawer-open { overflow: hidden; }
   .showcase-work .cards:not(.list) .heart { right: 2px; top: 4px; }
   .cards.list .tile-copy { grid-template-columns: 1fr auto; }
   .cards.list .tile-tag { grid-column: 1 / -1; grid-row: 2; }
-  .highlights { margin-left: 0; }
+  .p-more { grid-template-columns: 1fr; } .p-close { min-height: 200px; }
   .compose, .c-list > div { grid-template-columns: 1fr; }
   .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }

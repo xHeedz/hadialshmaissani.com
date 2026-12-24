@@ -43,12 +43,15 @@ def foil(im):
     rgb = stops[i] * (1 - f) + stops[(i + 1) % 6] * f; return Image.fromarray((np.dstack([np.clip(rgb * 1.04, 0, 1), a[..., 3]]) * 255).astype(np.uint8))
 
 def fluted():
-    """the ByteMed screen seen through ribbed glass"""
-    src = Image.open(f'{ROOT}/tools/render/src/bytemed-phone.jpg').convert('RGB'); w, h = 1200, 900; bg = Image.new('RGB', (w, h), '#7a0c2e'); from PIL import ImageDraw; d = ImageDraw.Draw(bg)
-    d.ellipse([-160, 300, 560, 1020], fill='#ff5c8a'); d.ellipse([330, -240, 860, 290], fill='#f2a33c'); d.ellipse([900, 520, 1400, 1020], fill='#c2185b')
-    ph = src.crop((884, 14, 1244, 584)).resize((720, 1140), Image.LANCZOS); q = np.asarray(ph, np.int16); m = Image.new('L', (360, 570), 0); ImageDraw.Draw(m).rounded_rectangle([42, 16, 324, 532], 46, fill=255); m = m.rotate(-6.9, center=(183, 284), resample=Image.BICUBIC).resize((720, 1140)); bg.paste(ph, (330, 60), m)
-    a = np.asarray(bg, np.float32); rib = 46; x = np.arange(w); u = (x % rib) / rib - .5; sx = np.clip(x - u * rib + np.sign(u) * (np.abs(u * 2) ** 1.6) * rib * 1.55, 0, w - 1); blur = nd.gaussian_filter(a, (5, 2, 0)); g = blur[:, sx.astype(int)]; light = 1 + .16 * np.sin(u * 2 * np.pi) - .30 * np.clip(np.abs(u) * 2 - .82, 0, 1) / .18 + .20 * np.exp(-((u + .28) / .06) ** 2); g = g * light[None, :, None]
-    edge = 660; out = np.where(x[None, :, None] < edge, g, a); out[:, edge:edge + 4] = 255 * .85; out[:, edge + 4:edge + 26] *= np.linspace(.72, 1, 22)[None, :, None]; return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    """the ByteMed screen, half of it behind a pane of ribbed glass; flat colour and hard edges, like a cut paper print"""
+    from PIL import ImageDraw
+    z, w, h = 2, 1200, 900; bg = Image.new('RGB', (w * z, h * z), '#7a0c2e'); d = ImageDraw.Draw(bg); ball = lambda x, y, r, c: d.ellipse([(x - r) * z, (y - r) * z, (x + r) * z, (y + r) * z], fill=c)
+    ball(470, 690, 330, '#ff5c8a'); ball(620, 170, 210, '#ffb52e'); src = Image.open(f'{ROOT}/tools/render/src/bytemed-phone.jpg').convert('RGB').crop((884, 14, 1244, 584))
+    m = Image.new('L', (360 * 4, 570 * 4), 0); ImageDraw.Draw(m).rounded_rectangle([42 * 4, 16 * 4, 324 * 4, 532 * 4], 46 * 4, fill=255); m = m.resize((360, 570), Image.LANCZOS).rotate(-6.9, center=(183, 284), resample=Image.BICUBIC)
+    k = 1.52; size = (int(360 * k * z), int(570 * k * z)); at = (560 * z, 14 * z); bg.paste(src.resize(size, Image.LANCZOS), at, m.resize(size, Image.LANCZOS)); a = np.asarray(bg, np.float32)
+    x0, x1, y0, y1, rib = 200 * z, 800 * z, 90 * z, 810 * z, 50 * z; x = np.arange(x0, x1); u = ((x - x0) % rib) / rib - .5; sx = np.clip(x + u * rib * 1.5, 0, w * z - 1).astype(int); pane = a[y0:y1, sx].copy()
+    line = np.abs(u) > .5 - 1.6 / 50; pane[:, line] = pane[:, line] * .25 + 255 * .75; pane[:, (u > .30) & ~line] *= .86; mask = Image.new('L', ((x1 - x0), (y1 - y0)), 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, x1 - x0 - 1, y1 - y0 - 1], 34 * z, fill=255); q = np.asarray(mask, np.float32)[..., None] / 255
+    a = a.copy(); a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - q) + pane * q; return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS)
 
 def save(name, im): im.save(f'{OUT}/{name}.webp', quality=84, method=6); print(name, os.path.getsize(f'{OUT}/{name}.webp') // 1024, 'KB')
 

@@ -181,6 +181,10 @@
     clear.addEventListener('pointerdown', down); clear.addEventListener('keydown', down); ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach((n) => clear.addEventListener(n, off)); clear.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
+  /* phone: the curriculum map opens on this term */
+  const map = $('[data-cmap]'), now = map && $('.cm-now', map);
+  if (now && map.scrollWidth > map.clientWidth + 8) map.scrollLeft = now.offsetLeft - map.offsetLeft - (map.clientWidth - now.offsetWidth) / 2;
+
   /* ------------------------------------------------ sliders: the value leans with the speed of the hand */
   let bub = null;
   document.addEventListener('pointerdown', (e) => {

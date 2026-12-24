@@ -8,8 +8,9 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 - `src/build.mjs`: the templates. `node src/build.mjs` rewrites every HTML page in `site/`, plus `sitemap.xml` and `robots.txt`.
 - `src/diagrams.mjs`: inline SVG diagrams on the ByteMed, gantry and CPU project pages.
 - `site/`: the web root exactly as deployed. Generated HTML is committed, so always run the build after editing `src/` and commit `src/` and `site/` together.
-- `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, interactions), `js/demos.js` ("Try it" demos), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `js/road.js` (the driver index traffic scene), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/work/` (screenshots), `img/og/` (link preview images), `data/land-dots.json` (contact globe), `models/` (3ayn glasses), `video/`, `fonts/`.
+- `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, home hero, ring, filters), `js/ui.js` (search, phone bar, swipes, project drawer, gallery, hearts, message form), `js/fx.js` (chip lens, letters video, monogram, cover trail, skills ball), `js/demos.js` ("Try it" demos), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `js/print.js` (draws a three.js scene as ink lines and halftone dots), `js/traffic.js` (the driver index road, a flat 2D drawing seen from above), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/foot/` (the eight footer pictures), `img/work/` (screenshots), `img/og/` (link preview images), `data/land-dots.json` (contact globe), `data/search.json` (search index, written by the build), `models/` (3ayn glasses), `video/`, `fonts/`.
 - `tools/og/`: regenerates the 1200x630 link preview images.
+- `tools/render/`: draws the covers (`render.py`, from the same models as the site), the footers (`coast.py` then `footers.py`) and the video inside the letters of the name (`letters.py`).
 - `tools/qa/`: screenshot and contrast checks.
 - `.github/workflows/pages.yml`: builds and publishes to GitHub Pages on every push to `main`.
 
@@ -25,6 +26,7 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 - The major is "Electrical and Computer Engineering". Never add Computer Science.
 - The home hero shows the name in capitals: HADI AL SHMAISSANI.
 - Wording: "Projects" (never "Work"), "What I’m working on", "Awards and honors" (About page only).
+- No Arabic script anywhere, pictures and videos included. English sentences that mention Arabic are fine.
 - Keep the normal cursor.
 - Little text, short sentences, nothing that reads as generated. Facts only from Hadi or his master record. Never publish Section 17 of the master record or anything marked [confirm].
 - Every page keeps the shared theme and its own signature: home laptop hero that opens on scroll, projects 3D ring, skills graph linking each skill to the projects that used it, courses curriculum map, About numbers, award tiles and certificate tabs, contact globe with the Beirut to Barcelona arc, a diagram on flagship project pages.
@@ -34,7 +36,10 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 - Font: Instrument Sans variable, self hosted.
 - Accents. Default blue `#0062e6` (light) and `#5a9fff` (dark). About orange `#c2410c` / `#ff8a4c`, Skills green `#15803d` / `#34c759`, Courses violet `#7c3aed` / `#a78bfa`. Each project sets `accent` and `accentD` in `looks`; `readable()` in the build darkens the light accent until it passes AA. Solid buttons use `--accent-l`.
 - Dark mode: `html.theme-dark`, stored in localStorage `theme`. Sections with `data-tone="dark"` are dark in both modes. Light tiles are tinted in dark mode.
-- Driver scene (`road.js`): traffic simulated in metres and seconds. The number on screen is the index from the project page, 100(0.5 s² + 0.2 a + 0.8 p² + 0.4 d), computed from the white car every frame. The readout markup is `readout()` in the build. After changing the scene, redraw `img/render/driver-index.webp` from it.
+- Pictures: everything looks printed. Ink lines, halftone dots and one spot colour, on a strong flat colour or a grainy four colour gradient (`grad` in `looks`). No glossy 3D, glow, bloom or soft shading. Posters keep the same colours in light and dark mode, and their text is one ink. After changing a model or a colour, run `tools/render/render.py <slug>`.
+- Footers: one view of the Raouche rocks and a fisherman, printed eight ways. Home sky swap (day, dusk or night by the hour in Beirut), Projects speed lines, About golden hour, Skills star trails, Courses engraving, Contact high key, project pages duotone in the project's accent (SVG filter), 404 oil paint.
+- Phone: the menu is a floating bar at the bottom (Home, Projects, About, Skills, Contact, and search, which opens the full menu). Hold a tab for shortcuts, swipe sideways between pages, swipe right to leave a project.
+- Driver scene (`traffic.js`): traffic simulated in metres and seconds. The number on screen is the index from the project page, 100(0.5 s² + 0.2 a + 0.8 p² + 0.4 d), computed from the white car every frame. The readout markup is `readout()` in the build. After changing the scene, run `tools/render/render.py driver-index`.
 - Type: tokens `--t1` to `--t8`. 16px body, each heading step is 1.5 times the last. Line heights `--lh-h`, `--lh-s`, `--lh-b`.
 - Layout: one left edge (`--edge`), lists as rows with a hairline, not cards. Award tiles are the exception.
 - Dark mode surfaces: page `#0b0b0d`, raised `#17171a`. Closer to the reader is lighter.
@@ -42,7 +47,7 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 - `ready()` in the build hides links to `cv.pdf`, `portfolio.pdf` and certificates until the file is in `site/`. Add the file and rebuild, and the link appears.
 - All text passes WCAG AA in light and dark (`tools/qa/contrast.py`).
 - Motion: GSAP, ScrollTrigger and Lenis. `html.motion` is set only when reduced motion is off, and every page must work and read well without it.
-- 3D: three.js through an import map. Builders in `scenes.js`: `laptop`, `chip`, `glasses`, `globe`, and `road` from `road.js`. Every `[data-scene]` has a static image fallback in `img/render/`.
+- 3D: three.js through an import map. Builders in `scenes.js`: `laptop`, `chip`, `glasses`, `globe`. The first three are printed by `print.js`. Every `[data-scene]` has a static image fallback in `img/render/`.
 - CSS and JS links carry `?v=` with a hash of the asset files, so publishing refreshes them. `models.js` and `stage.js` are imported by `scenes.js` without a version.
 - When a page or project title changes, regenerate its preview with `tools/og`.
 
@@ -62,7 +67,7 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 ## Open items
 
 - Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 461, EECE 503P, EECE 503N, PHIL 200B and CMPS 262, direct LinkedIn article links, a sharper portrait.
-- Decisions pending: phone number public or not; a real contact form through n8n; self hosted visitor stats; a web CV page; grades per course; home project order and cuts; an Arabic version.
+- Decisions pending: phone number public or not; a real contact form through n8n; self hosted visitor stats; a web CV page; grades per course; home project order and cuts.
 - Keep the GPA and honor list wording on Home, About and Courses current each term.
 - The VPS behind the Homelab project was deleted in December 2026, so that page describes services that are offline. Hadi decides: past tense, remove the project, or update it after a rebuild.
 - Still missing from `site/`: `cv.pdf`, `portfolio.pdf`, and every file in `site/certs/` except `harvard-team-byte.pdf`. The build hides their links until the files are added.
