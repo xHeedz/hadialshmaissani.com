@@ -198,6 +198,6 @@
   /* back to top: the letters crouch, then jump, then the page goes */
   $$('[data-jump]').forEach((a) => a.addEventListener('click', (e) => { if (!motion || !HAS.jump || e.detail === -1) return; e.preventDefault(); e.stopPropagation(); HAS.jump(); setTimeout(() => HAS.top && HAS.top(), 420); }));
 
-  /* home footer: the sky follows the hour in Beirut */
-  const sky = $('.foot-sky'); if (sky) { const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Beirut', hour: 'numeric', hour12: false }).format(new Date())); sky.dataset.sky = h >= 19 || h < 5 ? 'night' : h >= 16 || h < 7 ? 'dusk' : 'day'; if (sky.dataset.sky === 'night') $('.foot-scene', sky).dataset.tone = 'dark'; }
+  /* home footer: the name takes the colours of the sky over Beirut at this hour */
+  const sky = $('.foot-sky'); if (sky) { const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Beirut', hour: 'numeric', hour12: false }).format(new Date())); sky.dataset.sky = h >= 19 || h < 5 ? 'night' : h >= 16 || h < 7 ? 'dusk' : 'day' }
 })();

@@ -31,7 +31,7 @@ function textTex(lines, { w = 1024, h = 1024, bg = null, color = '#c9ccd1', font
 export function shadowShadow(o) { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; }
 
 /* ------------------------------------------------ chip */
-export function chip({ label = ['HAS', ['RV32I  DUAL ISSUE', 44, 500]], size = 4 } = {}) {
+export function chip({ label = ['HS', ['RV32I  DUAL ISSUE', 44, 500]], size = 4 } = {}) {
   const g = new THREE.Group();
   const s = size;
   g.add(at(rbox(s * 1.25, 0.14, s * 1.25, 0.06, new THREE.MeshPhysicalMaterial({ color: 0x17181a, roughness: 0.6, metalness: 0.3 })), 0, 0.07, 0));
@@ -185,7 +185,7 @@ export function laptopPro() {
   lid.add(at(rbox(W - 0.12, LH - 0.12, 0.012, 0.06, new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.12, clearcoat: 1 })), 0, LH / 2, 0.051));
   const screen = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
   lid.add(at(new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.5), screen), 0, LH / 2 + 0.07, 0.059));
-  const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshPhysicalMaterial({ map: textTex(['HA'], { w: 512, h: 512, color: '#9a9da2', size: 260 }), transparent: true, metalness: 1, roughness: 0.25 }));
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshPhysicalMaterial({ map: textTex(['HS'], { w: 512, h: 512, color: '#9a9da2', size: 260 }), transparent: true, metalness: 1, roughness: 0.25 }));
   logo.rotation.set(0, Math.PI, Math.PI); lid.add(at(logo, 0, LH / 2, -0.051));
   g.add(lid);
   shadowShadow(g);
@@ -205,9 +205,9 @@ export function portfolioScreen(base = '') {
     g.fillStyle = '#f5f5f7'; g.fillRect(0, 0, 2048, 1280);
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, 2048, 70);
     g.textBaseline = 'middle';
-    g.fillStyle = '#1d1d1f'; g.font = `600 28px ${F}`; g.textAlign = 'left'; g.fillText('Hadi Al Shmaissani', 64, 35);
+    g.fillStyle = '#1d1d1f'; g.font = `600 28px ${F}`; g.textAlign = 'left'; g.fillText('Hadi Shmaissani', 64, 35);
     g.fillStyle = '#6e6e73'; g.font = `500 26px ${F}`; g.textAlign = 'right'; g.fillText('Projects      About      Skills      Courses      Contact', 1984, 35);
-    g.textAlign = 'center'; g.fillStyle = '#1d1d1f'; g.font = `600 150px ${F}`; g.fillText('Hadi Al Shmaissani', 1024, 255);
+    g.textAlign = 'center'; g.fillStyle = '#1d1d1f'; g.font = `600 150px ${F}`; g.fillText('Hadi Shmaissani', 1024, 255);
     g.fillStyle = '#6e6e73'; g.font = `400 48px ${F}`; g.fillText('Electrical and Computer Engineering, AUB', 1024, 370);
     const tw = 600, th = 760, gap = 26, x0 = (2048 - (3 * tw + 2 * gap)) / 2, y0 = 470;
     tiles.forEach(([t, bg, ink, im], i) => {

@@ -1,7 +1,7 @@
 // All site copy and data. Pages are generated from this file by build.mjs.
 
 export const site = {
-  name: 'Hadi Al Shmaissani',
+  name: 'Hadi Shmaissani',
   url: 'https://hadialshmaissani.com',
   email: 'hadi@hadialshmaissani.com',
   email2: 'hadialshmaissani@gmail.com',
@@ -12,7 +12,7 @@ export const site = {
   location: 'Beirut, Lebanon',
   updated: 'November 2026',
   intro: 'Electrical and Computer Engineering student at the American University of Beirut. I build AI systems, digital hardware and the infrastructure they run on.',
-  description: 'Hadi Al Shmaissani, Electrical and Computer Engineering student at AUB. AI systems, autonomous driving research, digital hardware and self hosted infrastructure.',
+  description: 'Hadi Shmaissani, Electrical and Computer Engineering student at AUB. AI systems, autonomous driving research, digital hardware and self hosted infrastructure.',
 };
 
 export const categories = { ai: 'AI and ML', hw: 'Hardware', sig: 'Control and signals', sys: 'Software and systems' };
@@ -322,11 +322,11 @@ export const looks = {
   '3ayn': { tagline: 'Describes the room out loud, in Arabic.', bg: '#ff6a2b', dark: 0, scene: 'glasses', behind: 1, accent: '#d9480f', accentD: '#ff8a4c' },
   'driver-index': { tagline: 'How aggressive is the driver in the next lane?', bg: '#ffd02e', dark: 0, fill: 1, scene: 'traffic', accent: '#e03131', accentD: '#ff6b6b' },
   'fire-reporting': { tagline: 'Report a fire with one WhatsApp message.', bg: '#bfe0ff', dark: 0, shotCaption: 'Dispatch dashboard', accent: '#d9480f', accentD: '#ff7a59' },
-  'bytemed': { tagline: 'From a patient’s words to a clinician’s chart.', bg: '#7a0c2e', dark: 1, fill: 1, pos: '100% 50%', accent: '#a61e4d', accentD: '#ff5c8a' },
+  'bytemed': { tagline: 'From a patient’s words to a clinician’s chart.', bg: '#7a0c2e', dark: 1, accent: '#a61e4d', accentD: '#ff5c8a' },
   'automl': { tagline: 'Turns any table into a tuned model in under 60 seconds.', bg: '#a98bf0', dark: 0, accent: '#6741d9', accentD: '#a78bfa' },
   'dual-issue-cpu': { tagline: 'Two instructions every cycle, in Verilog.', bg: '#000000', dark: 1, render: 'chip', scene: 'chip', xray: 1, accent: '#0066ff', accentD: '#4f9dff' },
   'fourier': { tagline: 'Fourier from scratch, tested on my own voice.', bg: '#f7d37b', grad: ['#f7d37b', '#f0936a', '#cf386d', '#3d1c4f'], dark: 0, accent: '#c2255c', accentD: '#f783ac' },
-  'soc-pipeline': { tagline: 'Turns firewall logs into triaged incidents.', bg: '#19c3b2', dark: 0, fill: 1, video: 'soc', accent: '#0c8599', accentD: '#3bc9db' },
+  'soc-pipeline': { tagline: 'Turns firewall logs into triaged incidents.', bg: '#19c3b2', dark: 0, fill: 1, shot: 'soc', video: 'soc', accent: '#0c8599', accentD: '#3bc9db' },
   'smart-lab': { tagline: 'Check in, get a desk, stay safe.', bg: '#cff367', dark: 0, accent: '#2b8a3e', accentD: '#51cf66' },
   'homelab': { tagline: 'My own cloud, built from scratch.', bg: '#8ceaef', grad: ['#8ceaef', '#5f9ce8', '#2e4ad1', '#0c1433'], dark: 0, accent: '#0066ff', accentD: '#4f9dff' },
   'leak-localizer': { tagline: 'Find a buried leak by listening in two places.', bg: '#8ceaef', dark: 0, accent: '#1971c2', accentD: '#4dabf7' },
@@ -337,7 +337,7 @@ export const looks = {
   'science-fair': { tagline: 'A leak detector and a fire alarm, built at school.', bg: '#5fd39a', dark: 0, accent: '#3b5bdb', accentD: '#748ffc' },
   'gantry': { tagline: 'Moves a hanging load fast without leaving it swinging.', bg: '#2a0710', grad: ['#1a050d', '#5a1018', '#b3301d', '#e8702a'], dark: 1, accent: '#1971c2', accentD: '#4dabf7' },
   'edge-llm': { tagline: 'A language model that never leaves the building.', bg: '#cff367', grad: ['#cff367', '#ee9a78', '#dd3d9a', '#04321e'], dark: 0, accent: '#2b8a3e', accentD: '#51cf66' },
-  'club-websites': { tagline: 'Websites for the clubs I’m part of.', bg: '#e9e9ec', dark: 0, fill: 1, accent: '#0f8a82', accentD: '#3dd6cc' },
+  'club-websites': { tagline: 'Websites for the clubs I’m part of.', bg: '#e9e9ec', dark: 0, fill: 1, shot: 'blocks', at: '30% 0%', accent: '#0f8a82', accentD: '#3dd6cc' },
   'black-hole': { tagline: 'Bending light around a black hole, from scratch.', bg: '#cbeafb', grad: ['#cbeafb', '#9f93e0', '#703dc6', '#16112b'], dark: 0, accent: '#e8590c', accentD: '#ffa94d' },
 };
 
@@ -432,7 +432,6 @@ export const about = {
   ],
   workshops: ['Hack The Box and Chimera cybersecurity workshops', 'AWS cloud workshops through IEEE WIE', 'IEEE technical workshops'],
   working: [['AWS Solutions Architect Associate (SAA-C03)', 'In progress'], ['NVIDIA Generative AI LLMs Associate (NCA-GENL)', 'In progress'], ['NVIDIA AI Infrastructure and Operations Associate (NCA-AIIO)', 'In progress'], ['HashiCorp Terraform Associate (004)', 'Planned'], ['Certified Kubernetes Administrator (CKA)', 'Planned']],
-  outside: ['Formula 1', 'Cars and vehicle diagnostics', 'Basketball', 'Running', 'Strength training', 'Philosophy and history', 'Geopolitics'],
 };
 
 export const skills = [

@@ -51,7 +51,7 @@ const ICON = {
   search: I('<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.7 4.7"/>'),
   close: I('<path d="M6 6l12 12M18 6 6 18"/>'),
 };
-const themeSwitch = (id) => `<button class="switch" type="button" role="switch" data-theme-btn aria-label="Dark mode" aria-checked="false"><span class="knob"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><mask id="mo${id}"><rect width="20" height="20" fill="#fff"/><circle class="bite" cx="21" cy="4" r="7" fill="#000"/></mask><g class="rays" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 1.200v2M10 16.800v2M1.2 10h2M16.8 10h2M3.8 3.800l1.4 1.400M14.8 14.800l1.4 1.400M3.8 16.200l1.4-1.400M14.8 5.200l1.4-1.4"/></g><circle class="disc" cx="10" cy="10" r="4.2" fill="currentColor" mask="url(#mo${id})"/></svg></span></button>`;
+const themeSwitch = () => `<button class="switch" type="button" role="switch" data-theme-btn aria-label="Dark mode" aria-checked="false"><span class="knob"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2.800v2.200M12 19v2.200M2.800 12H5M19 12h2.200M5.500 5.500l1.550 1.550M16.950 16.950l1.550 1.550M5.500 18.500l1.550-1.550M16.950 7.050l1.550-1.550" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><path class="moon" d="M20.300 14.600A8.700 8.700 0 1 1 9.400 3.700a7 7 0 0 0 10.900 10.900Z" fill="currentColor"/></svg></span></button>`;
 const searchBox = (where) => `<div class="find" data-find="${where}" role="search"><button type="button" class="find-open" data-find-open aria-label="Search the site" aria-expanded="false">${ICON.search}</button><input type="search" placeholder="Projects, skills, courses" aria-label="Search the site" autocomplete="off" spellcheck="false" tabindex="-1"><button type="button" class="find-close" data-find-close aria-label="Close search" tabindex="-1">${ICON.close}</button><div class="find-list" data-find-list hidden></div></div>`;
 
 /* ------------------------------------------------------------ media */
@@ -176,45 +176,41 @@ ${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/t
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav${isProject ? ' nav-static' : ''}" data-nav>
   <div class="nav-in wrap">
-    <a class="logo" href="index.html">Hadi Al Shmaissani</a>
+    <a class="logo" href="index.html">Hadi Shmaissani</a>
     <nav class="nav-links" aria-label="Main">${NAV.map(([h, l]) => `<a href="${h}"${file === h || (h === 'projects.html' && isProject) ? ' class="on" aria-current="page"' : ''}>${l}${h === 'contact.html' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}</nav>
     <span class="nav-title" data-nav-title aria-hidden="true">${esc(isProject ? '' : title || '')}</span>
-    <div class="nav-tools">${searchBox('top')}${themeSwitch('t')}</div>
+    <div class="nav-tools">${searchBox('top')}${themeSwitch()}</div>
   </div>
 </header>
 <main id="main">`;
 }
 
-// the footer picture: one view of the Raouche rocks, treated differently on each page. [file, tone of the text in the sky, tone below]
-const COAST = { home: ['sky', 'light', 'dark'], work: ['speed', 'dark', 'dark'], about: ['golden', 'dark', 'dark'], skills: ['night', 'dark', 'dark'], courses: ['hatching', 'light', 'dark'], contact: ['highkey', 'light', 'light'], project: ['duotone', 'dark', 'dark'], nf: ['oil', 'light', 'dark'] };
+// the footer: the large name is cut from a different print pattern on each page. [pattern, tone]
+const PRINT = { home: ['sky', 'dark'], work: ['speed', 'dark'], about: ['golden', 'dark'], skills: ['night', 'dark'], courses: ['hatching', 'dark'], contact: ['highkey', 'light'], project: ['duotone', 'dark'], nf: ['oil', 'dark'] };
 const DOCK = [['index.html', 'Home', 'home'], ['projects.html', 'Projects', 'projects'], ['about.html', 'About', 'about'], ['skills.html', 'Skills', 'skills'], ['contact.html', 'Contact', 'contact']];
 const HOLD = { 'projects.html': Object.entries(C.categories).map(([k, l]) => [`projects.html#${k}`, l]), 'about.html': [['about.html#experience', 'Experience'], ['about.html#awards-and-honors', 'Awards'], ['about.html#certificates', 'Certificates']], 'skills.html': [['courses.html', 'Courses'], ['skills.html', 'Skills']], 'contact.html': [[`mailto:${C.site.email}`, 'Email me'], [C.site.phoneHref, 'Call'], [C.site.linkedin, 'LinkedIn']] };
 
 function foot({ scripts = [], three = false, traffic = false, page, file = '', colour = null }) {
   const s = ['assets/vendor/gsap.min.js', 'assets/vendor/ScrollTrigger.min.js', 'assets/vendor/lenis.min.js', 'assets/js/site.js', 'assets/js/ui.js', 'assets/js/fx.js', ...scripts];
   const name = C.site.name.toUpperCase().split(' ').map((w) => `<span class="fw">${[...w].map((c) => `<i>${c}</i>`).join('')}</span>`).join(' ');
-  // duotone: shadows, middle and light all come from the project's accent
-  const duo = colour && [blend(colour[0], '#050508', .74), colour[0], blend(colour[1], '#ffffff', .62)];
-  const [art, up, down] = COAST[page], at = page === 'project' ? 'projects.html' : page === 'courses' ? 'skills.html' : file;
+  // project pages: the paper and the ink both come from the project's accent
+  const duo = colour && [blend(colour[0], '#050508', .74), blend(colour[1], '#ffffff', .35), colour[1]];
+  const [art, tone] = PRINT[page], at = page === 'project' ? 'projects.html' : page === 'courses' ? 'skills.html' : file;
   return `</main>
-<footer class="foot foot-${art}" data-tone="${down}"${duo ? ` style="--duo:${duo[0]}"` : ''}>${duo ? `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo" color-interpolation-filters="sRGB"><feComponentTransfer>${['R', 'G', 'B'].map((c, i) => `<feFunc${c} type="table" tableValues="${duo.map((h) => (parseInt(h.slice(1 + i * 2, 3 + i * 2), 16) / 255).toFixed(3)).join(' ')}"/>`).join('')}</feComponentTransfer></filter></svg>` : ''}
-  <div class="foot-scene" data-tone="${up}">
-    <div class="foot-art" aria-hidden="true"><img src="assets/img/foot/${art}.webp"${duo ? ' style="filter:url(#duo)"' : ''} alt="" width="2000" height="1040" loading="lazy" decoding="async"></div>
-    <div class="foot-cta wrap">
+<footer class="foot foot-${art}" data-tone="${tone}" style="--print:url(../img/foot/${art}.webp)${duo ? `;--fb:${duo[0]};--n1:${duo[1]};--n2:${duo[2]}` : ''}">
+  <div class="foot-in wrap">
+    <div class="foot-cta">
       <h2 class="cta-title">${page === 'contact' ? 'Beirut, Lebanon' : 'Open to summer 2027 internships and research.'}</h2>
       ${page === 'contact' ? '' : `<p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
       <div class="actions">${btn('Get in touch', 'contact.html', 'solid')}${btn('Download CV', 'cv.pdf')}</div>`}
     </div>
-  </div>
-  <div class="foot-in wrap">
-    <p class="foot-brand">Electrical and Computer Engineering, American University of Beirut.</p>
     <nav class="foot-col" aria-label="Footer"><h2>Site</h2>${[['index.html', 'Home'], ...NAV].map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</nav>
     <div class="foot-col"><h2>Contact</h2><a href="mailto:${C.site.email}">${C.site.email}</a><a href="mailto:${C.site.email2}">${C.site.email2}</a><a href="${C.site.phoneHref}">${C.site.phone}</a></div>
     <div class="foot-col"><h2>Elsewhere</h2><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a>${[['CV', 'cv.pdf'], ['Portfolio PDF', 'portfolio.pdf']].filter(([, h]) => ready(h)).map(([l, h]) => `<a href="${h}" target="_blank" rel="noopener">${l}</a>`).join('')}</div>
   </div>
   <p class="foot-name wrap" aria-hidden="true" data-elastic>${name}</p>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 ${C.site.name}</p>
+    <p>&copy; 2026 ${C.site.name}. Electrical and Computer Engineering, American University of Beirut.</p>
     <a class="foot-top" href="#top" data-jump>Back to top</a>
   </div>
 </footer>
@@ -222,7 +218,7 @@ function foot({ scripts = [], three = false, traffic = false, page, file = '', c
   <div class="dock-grow" data-dock-grow id="dock-menu" hidden>
     <div class="dock-links">${[['index.html', 'Home'], ...NAV].map(([h, l]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div>
     <div class="dock-list" data-find-list hidden></div>
-    <div class="dock-foot"><input type="search" placeholder="Projects, skills, courses" aria-label="Search the site" autocomplete="off" spellcheck="false" data-dock-search>${themeSwitch('d')}</div>
+    <div class="dock-foot"><input type="search" placeholder="Projects, skills, courses" aria-label="Search the site" autocomplete="off" spellcheck="false" data-dock-search>${themeSwitch()}</div>
   </div>
   <div class="dock-bar"><span class="dock-pill" aria-hidden="true"></span>${DOCK.map(([h, l, i]) => `<a href="${h}" class="dock-i${h === at ? ' on' : ''}"${h === file ? ' aria-current="page"' : ''} data-hold='${JSON.stringify(HOLD[h] || [])}'>${ICON[i]}<span>${l}</span>${i === 'contact' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}<button type="button" class="dock-i dock-more" data-dock-more aria-expanded="false" aria-controls="dock-menu" aria-label="Search and menu">${ICON.search}</button></div>
 </nav>
@@ -244,7 +240,7 @@ function home() {
 <section class="hero" data-tone="dark" data-hero>
   <div class="hero-pin">
     <div class="hero-copy" data-hero-copy>
-      <h1 class="hero-name" data-letters aria-label="Hadi Al Shmaissani">${((n) => 'HADI AL SHMAISSANI'.split(' ').map((w) => `<span class="hw" aria-hidden="true">${[...w].map((c) => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' '))(0)}</h1>
+      <h1 class="hero-name" data-letters aria-label="Hadi Shmaissani">${((n) => 'HADI SHMAISSANI'.split(' ').map((w) => `<span class="hw" aria-hidden="true">${[...w].map((c) => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' '))(0)}</h1>
       <p class="hero-role">Electrical and Computer Engineering at the American University of Beirut</p>
     </div>
     <div class="scene hero-scene" data-scene="laptop" data-mode="hero"><img class="render" src="assets/img/render/hero.webp" alt="" width="1200" height="900" loading="eager"><canvas aria-hidden="true"></canvas></div>
@@ -281,8 +277,8 @@ ${block('What I’m working on', rows(C.now), 'now-sec')}
 /* ------------------------------------------------------------ work */
 function workPage() {
   const counts = Object.fromEntries(Object.keys(C.categories).map((k) => [k, all.filter((p) => p.cat === k).length]));
-  return head({ title: 'Projects', page: 'work', file: 'projects.html', og: 'projects', desc: `${all.length} projects by Hadi Al Shmaissani.` }) + `
-${pageHead('Projects', 'Research, hackathon builds, coursework and personal projects. Drag the ring or scroll down for the full list.', '', ' has-trail')}
+  return head({ title: 'Projects', page: 'work', file: 'projects.html', og: 'projects', desc: `${all.length} projects by Hadi Shmaissani.` }) + `
+${pageHead('Projects', 'Research, hackathon builds, coursework and personal projects. Drag the ring or scroll down for the full list.')}
 <section class="ring-stage" data-ring aria-label="All projects">
   <div class="ring">${sorted.map((p, i) => `<a class="ring-card${tileClass(p)}" href="${p.file}" data-tone="${tone(p)}" style="${paint(p)};--i:${i}"><span class="rc-name">${esc(p.title)}</span><span class="rc-year">${esc(p.year)}</span><span class="rc-media">${renderImg(p)}</span></a>`).join('')}</div>
 </section>
@@ -324,7 +320,7 @@ function project(p) {
   <span class="local-progress" data-progress aria-hidden="true"></span>
 </nav>
 <article class="project">
-  <header class="p-hero${tileClass(p)}${drive ? ' p-hero-drive' : ''}${p.behind ? ' p-hero-behind' : ''}"${drive ? ' data-drive' : ''} data-tone="${tone(p)}" style="${paint(p)}">
+  <header class="p-hero${tileClass(p)}${drive ? ' p-hero-drive' : ''}${p.behind ? ' p-hero-behind' : ''}${p.shot ? ` shot-${p.shot}` : ''}"${drive ? ' data-drive' : ''} data-tone="${tone(p)}" style="${paint(p)}">
     ${heart(p)}${p.behind ? `<span class="giant" aria-hidden="true">${titleHtml(p)}</span>` : ''}
     <div class="p-hero-copy wrap">
       <h1 class="p-title">${titleHtml(p)}</h1>
@@ -381,9 +377,9 @@ function project(p) {
 /* ------------------------------------------------------------ about */
 function aboutPage() {
   const A = C.about;
-  return head({ title: 'About', page: 'about', file: 'about.html', og: 'about', desc: 'About Hadi Al Shmaissani: education, experience, research, clubs, awards and certificates.' }) + `
+  return head({ title: 'About', page: 'about', file: 'about.html', og: 'about', desc: 'About Hadi Shmaissani: education, experience, research, clubs, awards and certificates.' }) + `
 <section class="about wrap">
-  <figure class="portrait" data-parallax><img src="assets/img/portrait.jpg" alt="Hadi Al Shmaissani" width="720" height="900" loading="eager" onerror="this.parentNode.classList.add('none')"><span aria-hidden="true">HA</span></figure>
+  <figure class="portrait" data-parallax><img src="assets/img/portrait.jpg" alt="Hadi Shmaissani" width="720" height="900" loading="eager" onerror="this.parentNode.classList.add('none')"><span aria-hidden="true">HS</span></figure>
   <div class="about-text">
     <h1 class="page-title">About</h1>
     ${A.bio.map((t) => `<p>${esc(t)}</p>`).join('')}
@@ -404,7 +400,6 @@ ${block('Certificates', `<div class="ctabs" data-ctabs>
   <div class="ct-panel" data-cp="progress"><h3 class="ct-h">In progress</h3>${rows(A.working.map(([t, s]) => [s, t, '']))}</div>
   <div class="ct-panel" data-cp="ws"><h3 class="ct-h">Workshops</h3><p class="pills">${A.workshops.map((o) => `<span>${esc(o)}</span>`).join('')}</p></div>
 </div>`)}
-${block('Outside of work', `<p class="pills big">${A.outside.map((o) => `<span>${esc(o)}</span>`).join('')}</p>`)}
 ` + foot({ page: 'about', file: 'about.html' });
 }
 
@@ -413,8 +408,8 @@ function skillsPage() {
   const slug = (t) => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
   const nSkills = C.skills.reduce((a, [, l]) => a + l.length, 0);
   const used = new Set(C.skills.flatMap(([, l]) => l.flatMap(([, u]) => u)));
-  return head({ title: 'Skills', page: 'skills', file: 'skills.html', og: 'skills', desc: 'Skills and tools of Hadi Al Shmaissani, each linked to the projects that used it.' }) + `
-${pageHead('Skills', 'Pick an area to see where I used each skill.', '<canvas class="storm" data-storm aria-hidden="true"></canvas>', ' has-storm')}
+  return head({ title: 'Skills', page: 'skills', file: 'skills.html', og: 'skills', desc: 'Skills and tools of Hadi Shmaissani, each linked to the projects that used it.' }) + `
+${pageHead('Skills', 'Pick an area to see where I used each skill.')}
 <section class="wrap"><dl class="figures figures-left"><div><dt>Skills and tools</dt><dd data-count>${nSkills}</dd></div><div><dt>Projects they connect to</dt><dd data-count>${used.size}</dd></div><div><dt>Areas</dt><dd data-count>${C.skills.length}</dd></div></dl></section>
 <div class="wrap"><div class="skill-tabs" data-glide role="tablist" aria-label="Skill areas">${C.skills.map(([g], i) => `<button type="button" role="tab" id="tab-${slug(g)}" aria-controls="panel-${slug(g)}" aria-selected="${!i}" class="${i ? '' : 'on'}" data-tab="${slug(g)}">${esc(g)}</button>`).join('')}</div></div>
 <div class="wrap skill-panels">
@@ -437,7 +432,7 @@ ${C.skills.map(([g, list], i) => {
 /* ------------------------------------------------------------ courses */
 function coursesPage() {
   const cat = { ece: 'ECE', math: 'Math', sci: 'Science', gen: 'General' };
-  return head({ title: 'Courses', page: 'courses', file: 'courses.html', og: 'courses', desc: 'Every course Hadi Al Shmaissani has taken and plans to take in Electrical and Computer Engineering at AUB.' }) + `
+  return head({ title: 'Courses', page: 'courses', file: 'courses.html', og: 'courses', desc: 'Every course Hadi Shmaissani has taken and plans to take in Electrical and Computer Engineering at AUB.' }) + `
 ${pageHead('Courses', 'Every course so far, by term. Open one for a short description.')}
 <section class="wrap"><dl class="figures figures-left">${C.coursesMeta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <dl class="facts">${C.tracks.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
@@ -490,7 +485,7 @@ function journeyPage() {
 /* ------------------------------------------------------------ contact */
 function contactPage() {
   const copy = (e) => `<button class="btn sm" type="button" data-copy="${e}">Copy</button>`;
-  return head({ title: 'Contact', page: 'contact', file: 'contact.html', three: true, og: 'contact', desc: 'Contact Hadi Al Shmaissani. Open to summer 2027 internships and research.' }) + `
+  return head({ title: 'Contact', page: 'contact', file: 'contact.html', three: true, og: 'contact', desc: 'Contact Hadi Shmaissani. Open to summer 2027 internships and research.' }) + `
 ${pageHead('Contact', 'Open to summer 2027 internships and research. I reply within a day.')}
 <section class="globe-tile" data-tone="dark">
   <div class="globe-copy">
@@ -504,7 +499,7 @@ ${pageHead('Contact', 'Open to summer 2027 internships and research. I reply wit
   <dl class="c-list">
     ${[C.site.email, C.site.email2].map((e, i) => `<div${i ? '' : ' class="c-first"'}><dt>${i ? 'Gmail' : 'Email'}</dt><dd><a href="mailto:${e}">${e}</a>${copy(e)}</dd></div>`).join('')}
     <div><dt>Phone</dt><dd><a href="${C.site.phoneHref}">${C.site.phone}</a></dd></div>
-    <div><dt>LinkedIn</dt><dd><a href="${C.site.linkedin}" target="_blank" rel="noopener">Hadi Al Shmaissani</a></dd></div>
+    <div><dt>LinkedIn</dt><dd><a href="${C.site.linkedin}" target="_blank" rel="noopener">Hadi Shmaissani</a></dd></div>
     <div><dt>GitHub</dt><dd><a href="${C.site.github}" target="_blank" rel="noopener">xHeedz</a></dd></div>
     <div><dt>Open to</dt><dd><p>AI, hardware and systems internships in summer 2027, and research.</p></dd></div>
     ${ready('cv.pdf') || ready('portfolio.pdf') ? `<div><dt>Documents</dt><dd class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</dd></div>` : ''}
@@ -526,7 +521,7 @@ ${pageHead('Contact', 'Open to summer 2027 internships and research. I reply wit
 
 function notFound() {
   return head({ title: 'Not found', page: 'nf', file: '404.html' }) + `
-${pageHead('Page not found', 'This page moved or never existed.', '', ' has-trail')}
+${pageHead('Page not found', 'This page moved or never existed.')}
 <div class="wrap actions nf">${btn('Home', 'index.html', 'solid')}${btn('Projects', 'projects.html')}</div>` + foot({ page: 'nf', file: '404.html' });
 }
 

@@ -26,7 +26,7 @@ JS = r"""
     const cs = getComputedStyle(el); let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
     if (op < 0.95) return;
     const c = parse(cs.color); if (!c) return;
-    const over = (() => { for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (e.matches('.foot-scene, .grad, .grain') || /gradient|url/.test(s.backgroundImage)) return true; const b = parse(s.backgroundColor); if (b && b[3] >= 1) return false; } return false; })();
+    const over = (() => { for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (e.matches('.grad, .grain') || /gradient|url/.test(s.backgroundImage)) return true; const b = parse(s.backgroundColor); if (b && b[3] >= 1) return false; } return false; })();
     if (over) { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); const size = parseFloat(cs.fontSize); pix.push({ n: `${String(typeof el.className === 'string' && el.className || el.tagName).slice(0, 40)} "${txt.slice(0, 30)}"`, c, box: [b.left + scrollX, b.top + scrollY, b.width, b.height], need: size >= 24 || (size >= 18.66 && +cs.fontWeight >= 600) ? 3 : 4.5, size }); return; }
     const bg = bgOf(el);
     const fg = [0, 1, 2].map((i) => c[i] * c[3] + bg[i] * (1 - c[3]));

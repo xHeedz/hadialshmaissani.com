@@ -8,6 +8,9 @@
 #chip{color:#fff}#chip .p{font:500 15px/20px ui-monospace,Menlo,monospace;white-space:pre}#chip .n{font:700 150px/120px "IS";font-stretch:75%;letter-spacing:-.05em}.hz{height:26px;background:repeating-linear-gradient(115deg,#fff 0 7px,transparent 7px 15px)}.rl{height:12px;background:repeating-linear-gradient(90deg,#fff 0 1.5px,transparent 1.5px 12px)}
 /* black and white blocks */
 #club-websites{color:#0a0a0a}#club-websites .k{background:#0a0a0a;color:#fff}#club-websites .big{font-weight:700;font-stretch:75%;letter-spacing:-.05em;line-height:.78}
+/* the triage screen of ByteMed, in front of two discs seen through ribbed glass */
+#bytemed .ph{left:585px;top:36px;width:404px;height:828px;transform:rotate(7deg);background:#fff;border:15px solid #111113;border-radius:66px;color:#1f1f24;font-size:18.5px;line-height:25px;padding:64px 16px 0}#bytemed .ph::before{content:'';position:absolute;left:50%;top:14px;width:108px;height:31px;margin-left:-54px;border-radius:20px;background:#111113}
+#bytemed .ph p{border-radius:12px;padding:12px 14px;margin-bottom:10px}#bytemed .ph h3{font-size:29px;line-height:34px;font-stretch:88%;letter-spacing:-.02em;margin:22px 0 14px}#bytemed .ph div{border:2px solid #e4e4ea;border-radius:12px;padding:14px}#bytemed .ph h4{font-size:21px;margin-bottom:8px;color:#a61e4d}#bytemed .ph div span{display:block;margin-top:9px}
 </style>
 <div class="c" id="fire-reporting"><canvas width="2400" height="1800" style="width:1200px;height:900px"></canvas><img src="out/fire-phone.png" style="left:330px;top:0;width:1200px;transform:translateX(-330px) rotate(7deg);transform-origin:50% 60%"></div>
 <div class="c" id="soc-pipeline"><div class="logs"></div></div>
@@ -38,6 +41,9 @@ AI WEEKEND</div>
   <div class="big" style="left:52px;top:560px;font-size:180px;transform:rotate(-90deg);transform-origin:0 0;letter-spacing:-.04em;display:none">2026</div>
   <div class="big" style="left:26px;top:372px;font-size:200px">2026</div>
 </div>
+<div class="c" id="bytemed"><canvas width="2400" height="1800" style="width:1200px;height:900px"></canvas>
+  <div class="ph"><p style="background:#ffeeb8"><b>Age:</b> 28</p><p style="background:#ffd3df"><b>Chief Complaint:</b> exhaustion, feeling freezing, weight gain (5kg), dry and brittle hair (Duration: 1 month)</p><p style="background:#e9e6f5"><b>Medical History:</b> No personal history, not on any medications.</p>
+  <h3>AI Triage Assessment</h3><div><h4>Clinical Summary</h4><b>Professional Translation:</b> Patient presents with exhaustion symptoms for 1 month.<span><b>Recommended Labs:</b> Thyroid Panel (TSH, Free T3, Free T4)</span><span><b>History Note:</b> Mother has some kind of thyroid issue.</span></div></div></div>
 <div class="c" id="driver-index"><canvas width="2400" height="1800" style="width:1200px;height:900px"></canvas></div>
 <div class="c" id="chip-top"><canvas width="1200" height="900"></canvas></div>
 <div class="c" id="gantry"><canvas width="1200" height="900"></canvas><img src="out/gantry-still.png" style="left:0;top:0;width:1200px"></div>
@@ -53,6 +59,10 @@ AI WEEKEND</div>
 window.show = async (id) => { document.querySelectorAll('.c').forEach((c) => (c.style.display = c.id === id ? 'block' : 'none')); await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode().catch(() => 0))); };
 { // a hard edged sun, its light thinning out in dots
   const g = document.querySelector('#gantry canvas').getContext('2d'), c = Math.cos(.52), d = Math.sin(.52), X = 500, Y = 545; g.fillStyle = '#ffb347'; for (let i = -90; i < 90; i++) for (let j = -90; j < 90; j++) { const x = X + (i * c - j * d) * 13, y = Y + (i * d + j * c) * 13, r = Math.hypot(x - X, y - Y), v = 1 - (r - 140) / 290; if (r < 130 || v <= .05) continue; g.beginPath(); g.arc(x, y, Math.min(9.4, 8.6 * Math.sqrt(v)), 0, 7); g.fill(); } g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(X, Y, 142, 0, 7); g.fill();
+}
+{ // ribbed glass: every rib squeezes a wider slice of the two discs into itself, and darkens towards its right edge
+  const g = document.querySelector('#bytemed canvas').getContext('2d'), rib = 92, discs = [[1130, 560, 450, [255, 190, 60], [240, 120, 30]], [860, 1190, 560, [255, 118, 158], [214, 38, 98]]];
+  for (let x = 0; x < 2400; x++) { const u = (x % rib) / rib, from = x + (u - .5) * rib * 1.7, t = u * u * (3 - 2 * u); for (const [X, Y, R, a, b] of discs) { const h = R * R - (from - X) ** 2; if (h <= 0) continue; g.fillStyle = `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`; g.fillRect(x, Y - Math.sqrt(h), 1, 2 * Math.sqrt(h)); } }
 }
 { // the package from above: contacts round the edge, eight parts, the lid in halftone
   const g = document.querySelector('#chip-top canvas').getContext('2d'), box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); }; g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 3;
