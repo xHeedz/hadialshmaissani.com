@@ -11,13 +11,13 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 - `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, interactions), `js/demos.js` ("Try it" demos), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/work/` (screenshots), `img/og/` (link preview images), `data/land-dots.json` (contact globe), `models/` (3ayn glasses), `video/`, `fonts/`.
 - `tools/og/`: regenerates the 1200x630 link preview images.
 - `tools/qa/`: screenshot and contrast checks.
-- `deploy.sh`: builds, backs up the live site and uploads.
+- `.github/workflows/pages.yml`: builds and publishes to GitHub Pages on every push to `main`.
 
 ## Commands
 
 - Build: `node src/build.mjs` (Node 18 or newer). Must print `built 29 pages` (or the new count) with no error.
 - Preview: `cd site && python3 -m http.server 8126`, then open http://localhost:8126.
-- Deploy: `./deploy.sh`. Only when Hadi says to publish.
+- Publish: push or merge to `main`. Only when Hadi says to publish.
 
 ## Rules for anything visible on the site
 
@@ -37,18 +37,17 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 - All text passes WCAG AA in light and dark (`tools/qa/contrast.py`).
 - Motion: GSAP, ScrollTrigger and Lenis. `html.motion` is set only when reduced motion is off, and every page must work and read well without it.
 - 3D: three.js through an import map. Builders in `scenes.js`: `laptop`, `chip`, `glasses`, `road`, `globe`. Every `[data-scene]` has a static image fallback in `img/render/`.
-- CSS and JS links carry `?v=` with a hash of the asset files, so a deploy refreshes them. `models.js` and `stage.js` are imported by `scenes.js` without a version.
+- CSS and JS links carry `?v=` with a hash of the asset files, so publishing refreshes them. `models.js` and `stage.js` are imported by `scenes.js` without a version.
 - When a page or project title changes, regenerate its preview with `tools/og`.
 
-## Server and deploy
+## Hosting and publishing
 
-- Contabo VPS, Ubuntu, logged in as `root`. nginx serves `/var/www/site` on `127.0.0.1:8443` (`/etc/nginx/sites-available/site-ssl`), behind an nginx stream on 443 that routes by name. The subdomains vault, cloud, notes and photos go to Caddy on `127.0.0.1:8444` and are not part of this repo. Do not touch them.
-- HTML is served with `Cache-Control: no-cache`.
-- These live only on the server, are not in this repo, and a deploy never deletes them: `certs/`, `cv.pdf`, `portfolio.pdf`, `fourier-report.pdf`, `soc-brief.pdf`, `fourier-*.wav`.
-- `deploy.sh` backs up `/var/www/site`, uploads `site/` with rsync without `--delete`, keeps the three newest backups, and resets ownership to `ubuntu:ubuntu`.
+- The site is hosted on GitHub Pages. `.github/workflows/pages.yml` builds and publishes `site/` on every push to `main`, and fails if a page contains a dash. Publishing means merging to `main`, and only when Hadi says to.
+- Custom domain `hadialshmaissani.com` is set in the repository's Settings › Pages. DNS is at deSEC (registrar Porkbun); the apex has GitHub's four A and four AAAA records and `www` is a CNAME to `xheedz.github.io`. Email for the domain runs through Proton, so never touch the MX, SPF, DKIM or DMARC records.
+- Files the site links to that are not generated (certificates in `site/certs/`, `cv.pdf`, `portfolio.pdf`, `fourier-report.pdf`, `soc-brief.pdf`, `fourier-*.wav`) must be committed under `site/`. Until Hadi supplies them, those links are broken.
 - `work.html` forwards to `projects.html` and `journey.html` to `about.html`. Keep them.
 
-## Checks before a deploy
+## Checks before publishing
 
 1. The build passes and the dash check finds nothing.
 2. Changed pages look right at 1440 and 390 wide, light and dark, with motion and with reduced motion, and the browser console is clean (`tools/qa/shots.py`).
@@ -58,4 +57,4 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 
 - Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 461, EECE 503P, EECE 503N, PHIL 200B and CMPS 262, direct LinkedIn article links, a sharper portrait.
 - Decisions pending: phone number public or not; a real contact form through n8n; self hosted visitor stats; a web CV page; grades per course; home project order and cuts; an Arabic version.
-- Update the GPA and honor list wording on Home, About and Courses after the fall 2026 grades.
+- Keep the GPA and honor list wording on Home, About and Courses current each term.

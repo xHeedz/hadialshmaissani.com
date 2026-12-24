@@ -2,18 +2,11 @@
 
 Static site. Every page is generated from `src/content.mjs` by `src/build.mjs`.
 
-## Deploy
+## Publish
 
-Run `./deploy.sh`. It builds, backs up the live site on the server, uploads `site/` and keeps the files that exist only on the server. Doing it by hand means copying the contents of `site/` into the web root on the server. Keep these existing files from the current web root, since the pages link to them:
+The site is hosted on GitHub Pages. Every push to `main` builds the pages and publishes `site/` (see `.github/workflows/pages.yml`).
 
-- `certs/` (all certificate files)
-- `cv.pdf`, `portfolio.pdf`
-- `fourier-report.pdf`, `soc-brief.pdf`
-- `fourier-original.wav`, `fourier-filtered.wav`, `fourier-recon-8khz.wav`, `fourier-aliased-5khz.wav`
-
-All existing URLs still work: `project-*.html` pages keep their names, `work.html` now forwards to `projects.html` and `journey.html` forwards to `about.html`. New project pages: `project-automl.html`, `project-smart-lab.html`, `project-homelab.html`, `project-8-bit-computer.html`, `project-science-fair.html`, `project-anti-sway-gantry.html`, `project-edge-llm.html`, `project-club-websites.html`, `project-black-hole.html`.
-
-`sitemap.xml` and `robots.txt` sit in `site/` and belong at the web root. After the first deploy, submit `https://hadialshmaissani.com/sitemap.xml` in Google Search Console.
+Certificates, `cv.pdf`, `portfolio.pdf`, `fourier-report.pdf`, `soc-brief.pdf` and the Fourier audio files go in `site/` so they publish with everything else.
 
 ## Tools
 
