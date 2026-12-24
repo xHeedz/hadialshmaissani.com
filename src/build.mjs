@@ -289,6 +289,8 @@ const xray = () => {
   const B = [[0, 0, 26, 30, 'Fetch', 'two instructions'], [28, 0, 30, 30, 'Decode A', ''], [60, 0, 40, 30, 'Execute A', 'ALU, branch'], [28, 32, 30, 26, 'Decode B', ''], [60, 32, 40, 26, 'Execute B', 'ALU'], [0, 32, 26, 26, 'Issue', 'six rules'], [0, 60, 44, 40, 'Registers', '32 x 32'], [46, 60, 28, 40, 'Memory', ''], [76, 60, 24, 40, 'Write back', '']];
   return `<figure class="xray" data-xray tabindex="0"><img src="assets/img/render/chip-top.webp" alt="The chip package from above" width="1200" height="900" loading="lazy"><div class="xray-in" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">${`<g transform="translate(337 187) scale(5.26)">${B.map(([x, y, w, h, a, b]) => `<rect x="${x + .4}" y="${y + .4}" width="${w - .8}" height="${h - .8}"/>${Array.from({ length: Math.floor((h - 13) / 2.2) }, (_, i) => `<path d="M${x + 2.5} ${(y + 11.5 + i * 2.2).toFixed(1)}h${w - 5}" stroke-dasharray="${(1.5 + (i * 7 + x) % 5).toFixed(1)} ${(.8 + (i * 3 + y) % 2).toFixed(1)}"/>`).join('')}<text x="${x + 2.5}" y="${y + 5.4}">${a}</text>${b ? `<text class="s" x="${x + 2.5}" y="${y + 9}">${b}</text>` : ''}`).join('')}</g>`}</svg></div><figcaption>Move over the chip to see the blocks inside the core. A sketch, not a layout.</figcaption></figure>`;
 };
+// a filmed clip: plays by itself while on screen, with the browser's own controls
+const film = ([name, label]) => `<video data-loop controls muted playsinline loop preload="none" poster="assets/video/${name}.jpg" aria-label="${esc(label)}"><source src="assets/video/${name}.mp4" type="video/mp4"></video>`;
 // the 3ayn hardware, drawn live by viewer.js
 const viewer = (parts) => `<section class="hw wrap" id="hardware">
     <h2 class="sec-title">The hardware, in 3D</h2>
@@ -306,6 +308,7 @@ function project(p) {
   const drive = p.scene === 'traffic', live = !!p.scene && !drive;
   const shots = [];
   if (p.video) shots.push(['video', p.video, 'Log analyzer, recorded from the demo']);
+  (p.clips || []).forEach((c) => shots.push(['film', ...c]));
   if (p.cover === 'img' && ready(`assets/img/work/${p.slug}.jpg`)) shots.push(['img', p.slug, p.shotCaption || `${p.title}, from the project`]);
   (p.gallery || []).forEach(([n, c]) => shots.push(['img', n, c]));
   const local = [['#overview', 'Overview'], ...((C.details[p.slug] || []).length ? [['#depth', 'In depth']] : []), ...(p.hardware ? [['#hardware', 'Hardware']] : []), ...(shots.length ? [['#shots', 'Gallery']] : []), ...(p.demo ? [['#try', 'Try it']] : []), ['#specs', 'Specs']];
@@ -333,6 +336,8 @@ function project(p) {
     ${drive ? readout() : ''}
   </header>
 
+  ${p.clip ? `<figure class="p-clip wrap">${film(p.clip)}<figcaption>${esc(p.clip[1])}</figcaption></figure>` : ''}
+
   <section class="p-overview wrap" id="overview">
     <p class="lead">${esc(p.overview)}</p>
     <div class="p-more">
@@ -352,7 +357,7 @@ function project(p) {
   ${p.stats ? `<section class="p-stats wrap"><dl class="figures">${p.stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd data-count>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
 
   ${shots.length ? `<section class="p-shots" id="shots" aria-label="Gallery">
-    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot">${k === 'video' ? screen(n, c) : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
+    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot">${k === 'video' ? screen(n, c) : k === 'film' ? `<div class="shot-film">${film([n, c])}</div>` : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
     ${shots.length > 1 ? `<div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>` : ''}
   </section>` : ''}
 
