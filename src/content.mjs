@@ -125,7 +125,7 @@ export const projects = [
   },
   {
     slug: 'smart-lab', file: 'project-smart-lab.html', title: 'Smart Lab Safety System', cat: 'hw', year: '2026', sort: 2026.75,
-    result: 'In progress', context: 'Raspberry Pi 4', role: 'Hardware and software',
+    result: 'Competition build', context: 'UA Raspberry Pi competition, with Rayen Tabet', role: 'Hardware and software',
     summary: 'Lab check-in, desk assignment and safety status on a Raspberry Pi.',
     overview: 'A student presses a button to start a session, says what they plan to do, and gets a desk and a safety status. Sensors watch the room while they work.',
     points: [
@@ -273,11 +273,13 @@ export const projects = [
     summary: 'Position control, sway suppression and an inverted pendulum on a real rig.',
     overview: 'A cart on a linear guide carries a hanging load. It moves the load to a target without leaving it swinging, and it can also swing the pendulum up and balance it upside down. Built, tuned and demonstrated on a physical rig.',
     points: [
-      'PID for position, PD for sway, and state feedback with integral action for both at once.',
+      'PID for position, PD for sway, and two controllers that handle both at once: state feedback with integral action, and lag lead.',
       'The model comes from step runs measured on the real rig, not from a datasheet.',
       'Extra objective: the cart swings the pendulum up and balances it upside down.',
     ],
     stats: [['10 ms', 'control loop'], ['9', 'step runs behind the model'], ['3', 'person team']],
+    clip: ['gantry-pendulum', 'The cart swings the pendulum up and balances it, on a tilted rail and after every push'],
+    clips: [['gantry-state-feedback', 'Position and sway together, with state feedback and integral action'], ['gantry-lag-lead', 'The same job with a lag lead compensator'], ['gantry-position', 'Position control with PID, while the rail is tipped both ways'], ['gantry-sway', 'Sway control with PD, in slow motion']],
     stack: ['MATLAB', 'Simulink', 'Arduino Nano 33 BLE', 'State feedback', 'PID', 'System identification', 'AS5600 angle sensor', 'Hall encoder'],
     links: [],
   },
@@ -400,6 +402,7 @@ export const education = [
 
 export const events = [
   ['Sep 2026', 'IEEE WIE AUB x Amazon Industry Program 5.0', '2nd place with 3ayn', 'project-3ayn.html'],
+  ['Sep 2026', 'UA Raspberry Pi competition', 'Smart Lab, with Rayen Tabet', 'project-smart-lab.html'],
   ['Oct 2026', 'EECE 490 Unknown Dataset Hackathon', 'Unknown Dataset Solver', 'project-automl.html'],
   ['Apr 2026', 'Harvard HSIL Hackathon, 7th edition', 'ByteMed', 'project-bytemed.html'],
   ['Mar 2026', 'Build It Weekend 8.0', 'Hardware build', 'certs/build-it-weekend.jpg'],
@@ -500,10 +503,10 @@ export const courseLink = (code) => ({ EECE: ECE, MATH: PDF('mathematics'), STAT
 
 // Remaining terms as planned in December 2026. Titles marked as a category are still to confirm.
 export const plan = [
-  ['Spring 2027', 'Exchange at UAB Barcelona', [['EECE 693', 'Deep Learning', 'By petition'], ['EECE 692', 'Advanced Artificial Vision'], ['EECE 698', 'Autonomous Navigation'], ['EECE 461', 'Signal, Image and Video Processing'], ['PSYC 226', 'Intelligence and Cognitive Processes']]],
+  ['Spring 2027', 'Exchange at UAB Barcelona', [['EECE 693', 'Deep Learning', 'By petition'], ['EECE 692', 'Advanced Artificial Vision'], ['EECE 698', 'Autonomous Navigation'], ['EECE 421', 'Computer Architecture'], ['PSYC 226', 'Intelligence and Cognitive Processes']]],
   ['Summer 2027', 'AUB', [['INDE 410', 'Engineering Ethics'], ['ARAB 201', 'Arabic', 'If allowed this summer']]],
   ['Fall 2027', '21 credits', [['EECE 660', 'Control systems, graduate level'], ['EECE 661', 'Robotics'], ['EECE 430L', 'Web, Mobile, and Application Development Lab'], ['EECE 501', 'Final Year Project I'], ['', 'Hardware elective', 'To be chosen'], ['PHIL 200B', 'Philosophy'], ['CHEM 203', 'Chemistry Laboratory'], ['CMPS 262', 'Elective']]],
-  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 311', 'Electronic Circuits'], ['EECE 503N', 'Special topics']]],
+  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 461', 'Control and robotics track'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 311', 'Electronic Circuits'], ['EECE 503N', 'Special topics']]],
 ];
 
 export const coursesMeta = [['GPA through summer 2026', '4.0'], ['Courses taken', '46'], ['Dean’s Honor List, 2024 to 2025', '2 terms']];
@@ -573,7 +576,7 @@ export const details = {
     ['The problem', 'Autonomous driving stacks assume the drivers around them are rational and follow the rules. Beirut traffic does not work that way, so a car needs a way to recognise an aggressive driver and plan around them.'],
     ['The index', 'AI = 100 × (0.35 v² + 0.15 a + 0.40 g² + 0.10 l). Speed v is measured against 150 km/h, acceleration a against 5 m/s² and lane offset l against 1.5 m, each capped at 1. Closeness g² mixes the gap in metres with the gap in seconds. If a signal is missing, it is left out and the other weights are scaled up.'],
     ['How it got here', 'The first version, in spring 2026, used other weights and only the gap in metres. In the fall I went through 13 data sources and compared 72 combinations of shapes before settling on this one.'],
-    ['Results on unseen drivers', ['Formula alone, 60 seconds: 81.9 percent balanced accuracy.', 'Formula with a five minute memory and four extra cues, 60 seconds: 89.9 percent.', 'PPO agent that chooses when to answer, 23 seconds on average: 88.1 percent.', 'All on UAH-DriveSet, with the tested driver never seen in training.']],
+    ['Results on unseen drivers', ['Formula alone, 60 seconds: 81.9 percent balanced accuracy.', 'Formula with a five minute memory and four extra cues, 60 seconds: 89.9 percent. It also gives a reason, such as following closely or speeding.', 'PPO agent that chooses when to answer, 23 seconds on average: 88.1 percent. A simple limit on the score’s certainty does as well.', 'All on UAH-DriveSet, with the tested driver never seen in training.']],
     ['Validation', ['Every simulated vehicle is scored twice by two assessors that never share data: one reads the simulation’s ground truth, the other sees only noisy sensor readings.', 'Nine kinds of sensor error test how the score holds up when the sensors lie.', 'A shockwave factor measures how much braking a driver causes behind them.']],
     ['Simulation', 'Recorded NGSIM freeway traffic is replayed inside SUMO through TraCI. Each car is drawn as a body ellipse plus an influence ellipse that grows with its score.'],
     ['The work so far', 'VIPP 201A in spring 2026 and VIPP 301A in fall 2026, with a report for each. A paper is the next aim.'],
@@ -621,7 +624,7 @@ export const details = {
     ['Who decides', 'An LLM turns the free text into structured requirements. A deterministic rules engine assigns the desk and the safety status. The LLM never picks the desk.'],
     ['Hardware', ['Raspberry Pi 4.', 'DHT11 for temperature and humidity, HC-SR04 ultrasonic for presence.', 'A push button to start, a buzzer and an RGB light for status.']],
     ['Software', 'A Flask student portal and an admin dashboard on SQLite.'],
-    ['Status', 'First built in September 2026, and still in progress.'],
+    ['The event', 'Built with Rayen Tabet for the UA Raspberry Pi competition in September 2026.'],
   ],
   'leak-localizer': [
     ['The problem', 'The device targets water lost to leaks across the region. Leaks in buried plastic pipe are hard to locate, and the established correlators from companies like Echologics, Fluid Conservation Systems, Sewerin and Gutermann struggle with plastic.'],
@@ -675,7 +678,7 @@ export const details = {
     ['The problem', 'Moving a hanging load quickly makes it swing. The controller has to bring the cart to its target position and leave the load still when it arrives.'],
     ['The rig', ['An Arduino Nano 33 BLE runs the controller from Simulink, once every 10 ms.', 'A 12 V gearmotor with a 6.3 to 1 reduction drives the cart through an L298N driver. Its Hall encoder measures position.', 'An AS5600 magnetic sensor at the pivot measures the angle of the load.']],
     ['The model', 'Nine step runs on the rig gave the numbers for the model, and the controllers were designed on that model in MATLAB.'],
-    ['The controllers', ['Position: PID.', 'Sway: PD, with a dead band.', 'Position and sway together: state feedback with integral action.', 'Extra objective: swing the pendulum up and balance it upside down. It works on the rig.']],
+    ['The controllers', ['Position: PID.', 'Sway: PD, with a dead band.', 'Position and sway together, solved two ways: state feedback with integral action, and a lag lead compensator.', 'Extra objective: swing the pendulum up and balance it upside down. It works on the rig.']],
     ['What broke, and the fix', 'At the demonstration on 4 December 2026 the combined controller struggled on an incline, with added weight and when knocked. We then redesigned it to be more robust against all three, added a safety cutoff, and finished on 12 December.'],
     ['Team', 'A team of three, with the work shared equally.'],
   ],

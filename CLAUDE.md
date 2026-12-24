@@ -29,6 +29,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - No Arabic script anywhere, pictures and videos included. English sentences that mention Arabic are fine.
 - Keep the normal cursor.
 - GPA is shown as "through summer 2026" (the August 2026 transcript). The Dean's Honor List names only the terms with a certificate, fall 2024 and spring 2025. Change either only from an official record.
+- Filmed clips: `clip` (one, large, under the title) and `clips` (in the gallery) on a project, as `[name, caption]`, with `video/<name>.mp4` and a `.jpg` poster. No sound, no title or credit screens.
 - `hidden: true` on a project keeps it in `content.mjs` but off the site (Black Hole Simulation, until it has something to show). `smaller` lists small builds under the projects.
 - The 3ayn glasses and cane are designs, not built hardware. The gantry was made by three people with no leader.
 - Little text, short sentences, nothing that reads as generated. Facts only from Hadi or his master record. Never publish Section 17 of the master record or anything marked [confirm].
@@ -75,7 +76,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 
 ## Open items
 
-- Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 503N, PHIL 200B and CMPS 262, when EECE 421 will be taken, the gantry videos (inverted pendulum first), the Smart Lab event, team and result, direct LinkedIn article links, a sharper portrait.
+- Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 461, EECE 503N, PHIL 200B and CMPS 262, direct LinkedIn article links, a sharper portrait.
 - Decisions pending: phone number public or not; a real contact form through n8n; self hosted visitor stats; a web CV page; grades per course; home project order and cuts.
 - Keep the GPA and honor list wording on Home, About and Courses current each term.
 - Still missing from `site/`: `cv.pdf`, `portfolio.pdf`, and every file in `site/certs/` except `harvard-team-byte.pdf`. The build hides their links until the files are added.

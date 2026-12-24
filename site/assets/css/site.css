@@ -227,6 +227,9 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .depth-body li::before { content: ''; position: absolute; left: 0; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .p-stats .figures { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .p-shots { padding-top: var(--sec); }
+/* filmed clips: one large under the title, the rest in the gallery */
+.p-clip { padding-top: var(--sec); } .p-clip figcaption { margin-top: .9rem; font-size: var(--t3); color: var(--ink-3); }
+.p-clip video, .shot-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: var(--r-card); }
 /* the 3ayn hardware viewer: a white sheet in both modes, printed like the covers */
 .hw { padding-top: var(--sec); }
 .hw .sec-title { margin-bottom: 1.6rem; }
@@ -1099,7 +1102,7 @@ body[data-page="contact"] .page-head { padding-top: clamp(104px, 11vw, 150px); p
   .tile-drive .tile-copy { grid-template-columns: 1fr; padding: 0 var(--gut); } .tile-drive .actions { grid-column: 1; grid-row: auto; margin-top: .8rem; }
   .tile-drive { padding-left: 0; padding-right: 0; }
   .p-hero { padding-top: 68px; } .p-hero .heart { right: 12px; top: 12px; width: 44px; height: 44px; }
-  .shot { flex-basis: max(82vw, calc(var(--ar) * 330px)); } .shots.one { justify-content: flex-start; } .shot figcaption { max-width: calc(100vw - 2 * var(--gut)); }
+  .shot { flex-basis: max(82vw, calc(var(--ar) * 330px)); } .shot.film { flex-basis: 86vw; } .shots.one { justify-content: flex-start; } .shot figcaption { max-width: calc(100vw - 2 * var(--gut)); }
   .p-hero-copy, .p-try-head, .p-try > .wrap:last-child { padding-left: calc(var(--gut) - var(--gap)); padding-right: calc(var(--gut) - var(--gap)); }
   .drive { grid-template-columns: 1fr; padding: 0 var(--gut); justify-items: stretch; } .drive .seg { justify-self: start; }
   .tile-xl:not(.tile-behind):not(.tile-drive) .tile-media { margin: 0 calc(var(--gut) * -1) -28px; } .tile-xl.fill .tile-media { position: relative; width: auto; margin: 0 calc(var(--gut) * -1) -28px !important; }
