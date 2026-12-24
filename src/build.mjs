@@ -195,19 +195,11 @@ function foot({ scripts = [], three = false, traffic = false, page, file = '' })
   const s = ['assets/vendor/gsap.min.js', 'assets/vendor/ScrollTrigger.min.js', 'assets/vendor/lenis.min.js', 'assets/js/site.js', 'assets/js/ui.js', 'assets/js/fx.js', ...scripts];
   const at = page === 'project' ? 'projects.html' : page === 'courses' ? 'skills.html' : file;
   return `</main>
-<footer class="foot" data-tone="dark">
+<footer class="foot">
   <div class="foot-in wrap">
-    <div class="foot-cta">
-      <h2 class="cta-title">${page === 'contact' ? 'Beirut, Lebanon' : 'Open to summer 2027 internships and research.'}</h2>
-      ${page === 'contact' ? '' : `<p class="cta-sub">Based in Beirut. In Barcelona for spring 2027.</p>
-      <div class="actions">${btn('Get in touch', 'contact.html', 'solid')}${btn('Download CV', 'cv.pdf')}</div>`}
-    </div>
-    <nav class="foot-col" aria-label="Footer"><h2>Site</h2>${[['index.html', 'Home'], ...NAV].map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</nav>
-    <div class="foot-col"><h2>Contact</h2><a href="mailto:${C.site.email}">${C.site.email}</a><a href="mailto:${C.site.email2}">${C.site.email2}</a><a href="${C.site.phoneHref}">${C.site.phone}</a></div>
-    <div class="foot-col"><h2>Elsewhere</h2><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a>${[['CV', 'cv.pdf'], ['Portfolio PDF', 'portfolio.pdf']].filter(([, h]) => ready(h)).map(([l, h]) => `<a href="${h}" target="_blank" rel="noopener">${l}</a>`).join('')}</div>
-  </div>
-  <div class="foot-bottom wrap">
-    <p>&copy; 2026 ${C.site.name}. Electrical and Computer Engineering, American University of Beirut.</p>
+    <a class="foot-name" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><path d="${MARK.over}"/><path d="${MARK.under}"/></svg>${C.site.name}</a>
+    <nav class="foot-pages" aria-label="Footer">${NAV.map(([h, l]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+    <div class="foot-out"><a href="mailto:${C.site.email}">Email</a><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a>${ready('cv.pdf') ? '<a href="cv.pdf" target="_blank" rel="noopener">CV</a>' : ''}</div>
     <a class="foot-top" href="#top" data-jump>Back to top</a>
   </div>
 </footer>
@@ -484,13 +476,22 @@ function contactPage() {
   const copy = (e) => `<button class="btn sm" type="button" data-copy="${e}">Copy</button>`;
   return head({ title: 'Contact', page: 'contact', file: 'contact.html', three: true, og: 'contact', desc: 'Contact Hadi Shmaissani. Open to summer 2027 internships and research.' }) + `
 ${pageHead('Contact', 'Open to summer 2027 internships and research. I reply within a day.')}
-<section class="globe-tile" data-tone="dark">
-  <div class="globe-copy">
-    <h2 class="globe-title">In Beirut now, in Barcelona from spring 2027.</h2>
-    <p class="c-clock" data-clock>Local time in Beirut</p>
-    <p class="globe-legend"><span><i class="pin-a"></i>Beirut</span><span><i class="pin-b"></i>Barcelona</span></p>
+<section class="postcard" data-compose data-to="${C.site.email}" aria-label="Write to me">
+  <div class="pc-write">
+    <div class="filters" data-glide role="group" aria-label="Topic">${['Internship', 'Research', 'A project', 'Something else'].map((t, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-topic="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
+    <label class="sr" for="c-msg">Message</label><textarea class="pc-field pc-msg" id="c-msg" rows="6" placeholder="Hi Hadi," data-cmsg></textarea>
+    <label class="sr" for="c-name">Your name</label><input class="pc-field" id="c-name" type="text" placeholder="Your name" autocomplete="name" data-cname>
+    <div class="c-saved" data-saved hidden><p>Projects you saved go in the message</p><ul></ul></div>
+    <div class="actions"><button class="btn solid send" type="button" data-csend><span>Open in your email app</span></button><button class="btn hold" type="button" data-hold-clear hidden><span>Hold to clear</span></button><p class="send-note" role="status" data-send-note></p></div>
   </div>
-  <div class="scene globe-scene" data-scene="globe" data-mode="view"><img class="render" src="assets/img/render/globe.webp" alt="" width="1200" height="900" loading="lazy"><canvas aria-hidden="true"></canvas></div>
+  <div class="pc-side">
+    <div class="stamp-wrap"><div class="stamp"><div class="stamp-in">
+      <div class="scene globe-scene" data-scene="globe" data-mode="view"><img class="render" src="assets/img/render/globe.webp" alt="" width="1200" height="900"><canvas aria-hidden="true"></canvas></div>
+      <p><b>Beirut to Barcelona</b><span>2027</span></p>
+    </div></div></div>
+    <div class="postmark" data-postmark aria-hidden="true"><svg viewBox="0 0 320 180"><defs><path id="pm" d="M90 28a62 62 0 1 1-.1 0"/></defs><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="90" cy="90" r="78"/><circle cx="90" cy="90" r="48"/><path d="M176 58q18-12 36 0t36 0 36 0 32 0M178 80q18-12 36 0t36 0 36 0 30 0M178 102q18-12 36 0t36 0 36 0 30 0M176 124q18-12 36 0t36 0 36 0 32 0"/></g><text class="pm-t"><textPath href="#pm" startOffset="4%">BEIRUT, LEBANON</textPath></text><text class="pm-d" x="90" y="86" text-anchor="middle" data-pm-day></text><text class="pm-d" x="90" y="108" text-anchor="middle" data-pm-year></text></svg></div>
+    <address class="pc-to"><p>Hadi Shmaissani</p><p>Beirut, Lebanon</p><p data-clock>Local time in Beirut</p><p>Barcelona from spring 2027</p></address>
+  </div>
 </section>
 <section class="wrap contact">
   <dl class="c-list">
@@ -498,20 +499,8 @@ ${pageHead('Contact', 'Open to summer 2027 internships and research. I reply wit
     <div><dt>Phone</dt><dd><a href="${C.site.phoneHref}">${C.site.phone}</a></dd></div>
     <div><dt>LinkedIn</dt><dd><a href="${C.site.linkedin}" target="_blank" rel="noopener">Hadi Shmaissani</a></dd></div>
     <div><dt>GitHub</dt><dd><a href="${C.site.github}" target="_blank" rel="noopener">xHeedz</a></dd></div>
-    <div><dt>Open to</dt><dd><p>AI, hardware and systems internships in summer 2027, and research.</p></dd></div>
     ${ready('cv.pdf') || ready('portfolio.pdf') ? `<div><dt>Documents</dt><dd class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</dd></div>` : ''}
   </dl>
-</section>
-<section class="wrap compose" data-compose data-to="${C.site.email}"><div class="compose-head">
-  <h2 class="sec-title">Write to me</h2>
-  <p class="page-sub">Pick a topic, write a few lines, and it opens in your email app ready to send.</p></div>
-  <div class="compose-form">
-  <div class="filters" data-glide role="group" aria-label="Topic">${['Internship', 'Research', 'A project', 'Something else'].map((t, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-topic="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
-  <label class="sr" for="c-name">Your name</label><input class="field" id="c-name" type="text" placeholder="Your name" autocomplete="name" data-cname>
-  <label class="sr" for="c-msg">Message</label><textarea class="field" id="c-msg" rows="5" placeholder="Your message" data-cmsg></textarea>
-  <div class="c-saved" data-saved hidden><p>Projects you saved go in the message</p><ul></ul></div>
-  <div class="actions"><button class="btn solid send" type="button" data-csend><span>Open in your email app</span></button><button class="btn hold" type="button" data-hold-clear hidden><span>Hold to clear</span></button><p class="send-note" role="status" data-send-note></p></div>
-  <div class="postmark" data-postmark aria-hidden="true"><svg viewBox="0 0 320 180"><defs><path id="pm" d="M90 28a62 62 0 1 1-.1 0"/></defs><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="90" cy="90" r="78"/><circle cx="90" cy="90" r="48"/><path d="M176 58q18-12 36 0t36 0 36 0 32 0M178 80q18-12 36 0t36 0 36 0 30 0M178 102q18-12 36 0t36 0 36 0 30 0M176 124q18-12 36 0t36 0 36 0 32 0"/></g><text class="pm-t"><textPath href="#pm" startOffset="4%">BEIRUT, LEBANON</textPath></text><text class="pm-d" x="90" y="86" text-anchor="middle" data-pm-day></text><text class="pm-d" x="90" y="108" text-anchor="middle" data-pm-year></text></svg></div></div>
 </section>
 ` + foot({ page: 'contact', file: 'contact.html', three: true });
 }

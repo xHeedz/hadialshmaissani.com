@@ -29,7 +29,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - No Arabic script anywhere, pictures and videos included. English sentences that mention Arabic are fine.
 - Keep the normal cursor.
 - Little text, short sentences, nothing that reads as generated. Facts only from Hadi or his master record. Never publish Section 17 of the master record or anything marked [confirm].
-- Every page keeps the shared theme and its own signature: home laptop hero that opens on scroll, projects 3D ring, skills graph linking each skill to the projects that used it, courses curriculum map, About numbers, award tiles and certificate tabs, contact globe with the Beirut to Barcelona arc, a diagram on flagship project pages.
+- Every page keeps the shared theme and its own signature: home laptop hero that opens on scroll, projects 3D ring, skills graph linking each skill to the projects that used it, courses curriculum map, About numbers, award tiles and certificate tabs, contact postcard whose stamp is the globe with the Beirut to Barcelona arc, a diagram on flagship project pages.
 
 ## Design system
 
@@ -38,14 +38,14 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - Dark mode: `html.theme-dark`, stored in localStorage `theme`. Sections with `data-tone="dark"` are dark in both modes. Light tiles are tinted in dark mode.
 - Pictures: everything looks printed. Ink lines, halftone dots and one spot colour, on a strong flat colour or a grainy four colour gradient (`grad` in `looks`). No glossy 3D, glow, bloom or soft shading. The one exception is the home laptop: a realistic silver MacBook without a logo (`js/macbook.js`), lit like a product photo. Posters keep the same colours in light and dark mode, and their text is one ink. After changing a model or a colour, run `tools/render/render.py <slug>`.
 - Logo: an S that crosses over a second, orange line, on a 64 grid. Together they make an H. It is never drawn steep enough to look like an X. The paths are `MARK` in `assets/js/mark.js`; the build writes `favicon.svg` from it and puts it in the top bar and on Home, and `models.js` engraves it on the CPU chip. After changing it, run `tools/render/icon.py` and `tools/render/render.py chip`. Hadi turned down plain HS letters.
-- Footers: one plain dark footer on every page. Headline, button and links, then the copyright line. No picture and no large name (Hadi turned both down).
+- Footer: one small row on every page, on the page colour with a hairline above: logo and name, page links, then Email, LinkedIn, GitHub and Back to top. No headline, no button, no picture, no large name. Contact is the only page that invites people.
+- Contact: a postcard. The message form is on the left; the stamp (the live globe with the Beirut to Barcelona arc) and the address lines are on the right. Sending stamps a postmark. The list of ways to reach him follows, with the email as the one blue row.
 - Hadi turned down: scenery that has nothing to do with him, the ball of pixels on Skills, pictures that follow the mouse on Projects, glass effects that cut through a screenshot, his large name in the footer, colours or clips inside the letters of his name on Home, and dots on the home laptop.
 - Phone: the menu is a floating bar at the bottom (Home, Projects, About, Skills, Contact, and search, which opens the full menu). Hold a tab for shortcuts, swipe sideways between pages, swipe right to leave a project.
 - Driver scene (`traffic.js`): traffic simulated in metres and seconds. The number on screen is the index from the project page, 100(0.5 s² + 0.2 a + 0.8 p² + 0.4 d), computed from the white car every frame. The readout markup is `readout()` in the build. After changing the scene, run `tools/render/render.py driver-index`.
 - Type: tokens `--t1` to `--t8`. 16px body, each heading step is 1.5 times the last. Line heights `--lh-h`, `--lh-s`, `--lh-b`.
 - Layout: one left edge (`--edge`), lists as rows with a hairline, not cards. Award tiles are the exception.
 - Dark mode surfaces: page `#0b0b0d`, raised `#17171a`. Closer to the reader is lighter.
-- The footer is the closing block on every page: open to line and links side by side.
 - `ready()` in the build hides links to `cv.pdf`, `portfolio.pdf` and certificates until the file is in `site/`. Add the file and rebuild, and the link appears.
 - All text passes WCAG AA in light and dark (`tools/qa/contrast.py`).
 - Motion: GSAP, ScrollTrigger and Lenis. `html.motion` is set only when reduced motion is off, and every page must work and read well without it.

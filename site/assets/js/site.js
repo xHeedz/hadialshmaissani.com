@@ -220,7 +220,7 @@
   const clock = $('[data-clock]');
   if (clock) {
     const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Beirut', hour: 'numeric', minute: '2-digit', hour12: true });
-    const tick = () => { clock.textContent = `${f.format(new Date())} in Beirut right now`; };
+    const tick = () => { clock.textContent = `${f.format(new Date())} there now`; };
     tick(); setInterval(tick, 20000);
   }
 

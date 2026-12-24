@@ -181,7 +181,7 @@
       setTimeout(() => { send.classList.remove('sent', 'busy'); send.innerHTML = label; send.removeAttribute('aria-label'); send.style.setProperty('--done', 0); }, 3600);
     });
     // hold for a second to clear, let go to keep
-    let t = 0; const down = (e) => { if (e.type === 'keydown' && (e.repeat || !/^( |Enter)$/.test(e.key))) return; if (e.type === 'keydown') e.preventDefault(); clear.classList.add('down'); clearTimeout(t); t = setTimeout(() => { name.value = msg.value = ''; clear.classList.remove('down'); typed(); mark.classList.remove('on'); note.textContent = 'Cleared.'; name.focus(); }, 1000); }, off = () => { clearTimeout(t); clear.classList.remove('down'); };
+    let t = 0; const down = (e) => { if (e.type === 'keydown' && (e.repeat || !/^( |Enter)$/.test(e.key))) return; if (e.type === 'keydown') e.preventDefault(); clear.classList.add('down'); clearTimeout(t); t = setTimeout(() => { name.value = msg.value = ''; clear.classList.remove('down'); typed(); mark.classList.remove('on'); note.textContent = 'Cleared.'; msg.focus(); }, 1000); }, off = () => { clearTimeout(t); clear.classList.remove('down'); };
     clear.addEventListener('pointerdown', down); clear.addEventListener('keydown', down); ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach((n) => clear.addEventListener(n, off)); clear.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 

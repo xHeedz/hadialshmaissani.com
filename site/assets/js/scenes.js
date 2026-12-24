@@ -31,7 +31,7 @@ const builders = {
       if (!G) return;
       if (t0 === null) t0 = t;
       const far = camera.aspect < 1 ? clamp(1 / camera.aspect, 1, 1.9) : 1;
-      camera.position.set(0, 0, 10.5 * far); camera.lookAt(0, 0, 0);
+      camera.position.set(0, 0, 8.3 * far); camera.lookAt(0, 0, 0);
       holder.rotation.y = Math.sin(t * 0.22) * 0.2 + pointer.x * 0.35;
       holder.rotation.x = pointer.y * 0.18;
       const u = G.userData, idx = u.tube.geometry.index.count;
@@ -39,7 +39,6 @@ const builders = {
       u.tube.geometry.setDrawRange(0, Math.floor((idx * draw) / 6) * 6);
       u.comet.visible = draw >= 1;
       if (u.comet.visible) u.comet.position.copy(u.curve.getPointAt(((t - t0) * 0.3) % 1));
-      u.pins.forEach((pp, i) => { const k = (t * 0.7 + i * 0.5) % 1; pp.ring.scale.setScalar(1 + k * 1.8); pp.ring.material.opacity = 0.85 * (1 - k); });
     };
   },
 
@@ -85,7 +84,7 @@ const builders = {
         camera.lookAt(0, lerp(1.7, 0, e), lerp(0, 0, e));
       } else {
         g.rotation.y = lerp(-0.9, 0.5, p) + Math.sin(t * 0.4) * 0.06 + pointer.x * 0.2;
-        camera.position.set(0, 7.6 * far, 10.5 * far);
+        camera.position.set(0, 8.3 * far, 10.5 * far);
         camera.lookAt(0, -0.2, 0);
       }
     };
