@@ -417,7 +417,7 @@ export const about = {
     ['Engineering Tutoring Center', 'Operations and Logistics', 'Work study position.'],
     ['Bridging the Gap', 'Outreach volunteer', 'Control systems workshops for high schools with robotic car kits, with Prof. Naseem Daher.'],
     ['MSFEA Pipeline Initiative', 'Volunteer', 'Three days at the High School Engineering and Design Day, August 2026.'],
-    ['AUB Honor Society', 'Member', 'Since 2024.'],
+    ['AUB Honor Society', 'Member', 'Member since 2024.'],
   ],
   certificates: [
     ['1st place, AI4Purpose Hackathon', '2026', 'certs/ai4purpose-first-place.jpg'],
@@ -616,7 +616,7 @@ export const details = {
   'fpga-labs': [
     ['FPGA half', ['Built week by week on a Digilent Nexys A7: hex to seven segment, a three bit ripple carry adder, a clock divider and decoder, then a first FSM with its testbench.', 'The midterm was a six state FSM, synthesised and downloaded to the board.']],
     ['Bare metal half', ['RISC-V assembly on a SparkFun RED-V with no OS, no drivers and no interrupts.', 'A seven segment counter that polls the mtime register directly, with increment, decrement and reset buttons.', 'A bit banged LCD driver written nibble by nibble against the controller’s timing spec.', 'GPIO and timers across labs 6 to 10.']],
-    ['Partner', 'Jawad Kotaich.'],
+    ['Partner', 'I did these labs with Jawad Kotaich.'],
   ],
   'arm-riscv': [
     ['The question', 'Should IoT deployments in Lebanon be built on ARM or on RISC-V, where every dollar counts?'],

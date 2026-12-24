@@ -1,6 +1,7 @@
 // Procedural models used by the live scenes and by the offline render studio.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { MARK } from './mark.js';
 
 const M = {
   black: () => new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.42, metalness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.4 }),
@@ -31,7 +32,14 @@ function textTex(lines, { w = 1024, h = 1024, bg = null, color = '#c9ccd1', font
 export function shadowShadow(o) { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; }
 
 /* ------------------------------------------------ chip */
-export function chip({ label = ['HS', ['RV32I  DUAL ISSUE', 44, 500]], size = 4 } = {}) {
+function lidTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const g = c.getContext('2d'); g.fillStyle = '#101113';
+  // the two lines keep apart in one ink: the S is solid, the line under it is a lighter tone
+  g.translate(512 - 32 * 13, 512 - 32 * 13); g.scale(13, 13); g.fill(new Path2D(MARK.over)); g.fillStyle = '#85888e'; g.fill(new Path2D(MARK.under));
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return tex;
+}
+export function chip({ size = 4 } = {}) {
   const g = new THREE.Group();
   const s = size;
   g.add(at(rbox(s * 1.25, 0.14, s * 1.25, 0.06, new THREE.MeshPhysicalMaterial({ color: 0x17181a, roughness: 0.6, metalness: 0.3 })), 0, 0.07, 0));
@@ -47,7 +55,7 @@ export function chip({ label = ['HS', ['RV32I  DUAL ISSUE', 44, 500]], size = 4 
   // heat spreader with engraving
   const top = rbox(s * 0.78, 0.16, s * 0.78, 0.08, M.silver());
   g.add(at(top, 0, 0.22, 0));
-  const lab = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.66, s * 0.66), new THREE.MeshPhysicalMaterial({ map: textTex(label, { color: '#2b2d31', size: 150 }), transparent: true, roughness: 0.5, metalness: 0.6 }));
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.66, s * 0.66), new THREE.MeshPhysicalMaterial({ map: lidTex(), transparent: true, roughness: 0.5, metalness: 0.6 }));
   lab.rotation.x = -Math.PI / 2; lab.position.y = 0.302; g.add(lab);
   return shadowShadow(g);
 }

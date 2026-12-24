@@ -137,7 +137,7 @@
       $('[data-hero-copy]').classList.add('in');
       gs.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
         .to('[data-hero-copy]', { yPercent: -60, opacity: 0, ease: 'power1.in', duration: 0.17 }, 0.02)
-        .fromTo('[data-hero-after]', { y: 50, opacity: 0 }, { y: 0, opacity: 1, ease: 'power2.out', duration: 0.2 }, 0.76)
+        .fromTo('[data-hero-after]', { y: 50, clipPath: 'inset(0% 0% 100% 0%)' }, { y: 0, clipPath: 'inset(0% 0% -10% 0%)', ease: 'power2.out', duration: 0.2 }, 0.76)
         .to({}, { duration: 0.04 });
 
       // below the hero the page fades from black to its own colour instead of cutting
@@ -413,7 +413,7 @@
 
   const hover = matchMedia('(hover: hover)').matches;
   /* the main button leans toward the cursor */
-  if (motion && hover) $$('.foot .btn.solid, .hero .btn.solid').forEach((b) => {
+  if (motion && hover) $$('.btn.solid:not([data-csend])').forEach((b) => {
     b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); gs.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.18, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.3, ease: 'power2.out' }); });
     b.addEventListener('pointerleave', () => gs.to(b, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)' }));
   });

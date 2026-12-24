@@ -119,6 +119,7 @@
     const upd = () => { if (!prev) return; prev.disabled = shots.scrollLeft < 8; next.disabled = shots.scrollLeft > max() - 8; };
     prev && prev.addEventListener('click', () => shots.scrollBy({ left: -step(), behavior: 'smooth' })); next && next.addEventListener('click', () => shots.scrollBy({ left: step(), behavior: 'smooth' })); shots.addEventListener('scroll', upd, { passive: true }); upd();
     let g = null, dragged = false;
+    shots.addEventListener('dragstart', (e) => e.preventDefault()); // the browser's own picture drag would cut ours short
     shots.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button) return; g = { x: e.clientX, s: shots.scrollLeft, lx: e.clientX, lt: e.timeStamp, v: 0 }; dragged = false; });
     addEventListener('pointermove', (e) => { if (!g) return; const d = g.x - e.clientX; if (!dragged && Math.abs(d) < 5) return; dragged = true; shots.classList.add('grab'); g.v = (g.lx - e.clientX) / Math.max(1, e.timeStamp - g.lt); g.lx = e.clientX; g.lt = e.timeStamp; const want = g.s + d, m = max(), over = want < 0 ? want : want > m ? want - m : 0; shots.scrollLeft = want; shots.style.setProperty('--pull', `${-rubber(over, 150)}px`); });
     addEventListener('pointerup', () => { if (!g) return; const v = g.v; g = null; if (!dragged) return; const o = { p: parseFloat(shots.style.getPropertyValue('--pull')) || 0 }; const back = () => shots.style.setProperty('--pull', `${o.p}px`); if (gs && motion) gs.to(o, { p: 0, duration: .7, ease: 'elastic.out(1, .7)', onUpdate: back }); else { o.p = 0; back(); } const w = step(), i = Math.round((shots.scrollLeft + v * 260) / w); shots.scrollTo({ left: i * w, behavior: motion ? 'smooth' : 'auto' }); setTimeout(() => { shots.classList.remove('grab'); dragged = false; }, 420); });
@@ -170,6 +171,9 @@
       const list = saved(), subject = subjects[topic] + (n ? `, from ${n}` : ''), text = m + (list.length ? `\n\nProjects I saved: ${list.map((x) => x[1]).join(', ')}` : '') + (n ? `\n\n${n}` : '');
       // the button shows each step while it happens
       send.classList.add('busy'); const say = (t, d) => { $('span', send).textContent = t; send.style.setProperty('--done', d); };
+      // a small wind up before it goes
+      if (motion) send.animate([{ scale: '1' }, { scale: '.92 .96', offset: .55 }, { scale: '1.03 1', offset: .8 }, { scale: '1' }], { duration: 420, easing: 'ease-in-out' });
+      await wait(230);
       say('Adding your topic', .3); await wait(360); if (list.length) { say('Adding saved projects', .6); await wait(360); } say('Opening your email app', 1); await wait(420);
       location.href = `mailto:${comp.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
       send.classList.add('sent'); send.innerHTML = '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4.5 12.8l4.9 4.9L19.5 7"/></svg></span>'; send.setAttribute('aria-label', 'Opened');
@@ -180,6 +184,14 @@
     let t = 0; const down = (e) => { if (e.type === 'keydown' && (e.repeat || !/^( |Enter)$/.test(e.key))) return; if (e.type === 'keydown') e.preventDefault(); clear.classList.add('down'); clearTimeout(t); t = setTimeout(() => { name.value = msg.value = ''; clear.classList.remove('down'); typed(); mark.classList.remove('on'); note.textContent = 'Cleared.'; name.focus(); }, 1000); }, off = () => { clearTimeout(t); clear.classList.remove('down'); };
     clear.addEventListener('pointerdown', down); clear.addEventListener('keydown', down); ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach((n) => clear.addEventListener(n, off)); clear.addEventListener('contextmenu', (e) => e.preventDefault());
   }
+
+  /* back to top: the footer dips, then the page goes up */
+  $$('[data-jump]').forEach((a) => a.addEventListener('click', (e) => {
+    if (!motion || !HAS.top) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    a.closest('.foot').animate([{ transform: 'none' }, { transform: 'translateY(22px)', offset: .5 }, { transform: 'none' }], { duration: 440, easing: 'cubic-bezier(.4, 0, .4, 1)' });
+    setTimeout(HAS.top, 200);
+  }, true));
 
   /* phone: the curriculum map opens on this term */
   const map = $('[data-cmap]'), now = map && $('.cm-now', map);

@@ -73,7 +73,7 @@
       lab.textContent = `${rawSteps} steps, ${rawClock} o’clock`;
       $('[data-geo]').textContent = `distance ${dist.toFixed(2)} m, angle ${ang.toFixed(0)}°, ${rawSteps} steps`;
       const status = $('[data-status]');
-      if ($('[data-stale]').checked) { status.textContent = 'Frame is 2.0 s old. Staying quiet: a stale answer is worse than no answer.'; count(); return; }
+      if ($('[data-stale]').checked) { status.textContent = 'Frame is 2.0 s old. 3ayn says nothing, because a stale answer is worse than no answer.'; count(); return; }
       // hysteresis: only accept a new clock position once the angle is clearly past the boundary
       let clock = saidClock;
       if (saidClock === null) clock = rawClock;
@@ -472,7 +472,7 @@
       g.stroke();
       g.fillStyle = css('--ch1'); g.strokeStyle = css('--ch1'); g.lineWidth = 1;
       for (let k = 0; k < n; k++) { const t = k / fs, x = X(t), y = mid - A * sm[k]; g.beginPath(); g.moveTo(x, mid); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, 3.5, 0, Math.PI * 2); g.fill(); }
-      g.font = '11px JetBrains Mono, monospace'; g.fillStyle = css('--ink-3'); g.fillText('grey: real signal   dots: samples   colour: rebuilt from samples', 14, 20);
+      g.font = '11px JetBrains Mono, monospace'; g.fillStyle = css('--ink-3'); g.fillText('grey: original signal   dots: samples   colour: rebuilt from samples', 14, 20);
     };
     bindSliders(draw); window.addEventListener('resize', draw); window.addEventListener('themechange', draw);
     draw();
@@ -541,7 +541,7 @@
         return [bars([['ARM', arm], ['RISC-V', rv]], 2600000, (n) => '$' + fmt(n)) + `<p class="dm-mono" style="margin-top:1rem">Grey is verification, solid is licensing, mixed is royalties.</p>`, '5.8%', 'RISC-V’s cost as a share of ARM’s', 'From the TCO model: verification costs RISC-V more ($150,000 against $100,000), but there are no licence fees or royalties.']; },
       aes: () => { const L = ['1 KB', '10 KB', '50 KB'], a = [4.2, 38.5, 192.1], r = [1.1, 8.2, 41.3];
         return [`<div style="display:grid;gap:1.1rem;padding-top:1rem">${L.map((l, i) => `<div style="display:grid;grid-template-columns:4rem 1fr;gap:1rem;align-items:center"><span class="dm-mono">${l}</span><div style="display:grid;gap:4px"><div data-hb style="height:16px;width:${(a[i] / 192.1) * 100}%;background:var(--ink-3)"></div><div data-hb style="height:16px;width:${(r[i] / 192.1) * 100}%;background:var(--c)"></div><span class="dm-mono">ARM ${a[i]} ms · RISC-V ${r[i]} ms</span></div></div>`).join('')}</div>`, '4.7×', 'longer on ARM at 10 KB payloads', 'AES 256 under emulation: ARM on QEMU, RISC-V on Spike. Emulator timing, so the ratio matters more than the milliseconds.']; },
-      tcb: () => [bars([['ARM TrustZone', [['Lines', 2000000, 'var(--ink-3)']]], ['RISC-V', [['Lines', 5000, 'var(--c)']]]], 2000000, (n) => fmt(n) + ' lines') + `<p class="dm-mono" style="margin-top:1rem">The RISC-V bar is real: 5,000 is 0.25% of 2,000,000.</p>`, '400×', 'smaller trusted code base on RISC-V', 'A smaller base anyone can audit, but its security depends on the team getting it right. That trade off is why the report lands on a hybrid.'],
+      tcb: () => [bars([['ARM TrustZone', [['Lines', 2000000, 'var(--ink-3)']]], ['RISC-V', [['Lines', 5000, 'var(--c)']]]], 2000000, (n) => fmt(n) + ' lines') + `<p class="dm-mono" style="margin-top:1rem">The RISC-V bar is drawn to scale: 5,000 is 0.25% of 2,000,000.</p>`, '400×', 'smaller trusted code base on RISC-V', 'A smaller base anyone can audit, but its security depends on the team getting it right. That trade off is why the report lands on a hybrid.'],
     };
     const show = (m) => {
       const [html, big, lbl, st] = V[m](); $('[data-chart]').innerHTML = html; $('[data-big]').textContent = big; $('[data-lbl]').textContent = lbl; $('[data-status]').textContent = st;

@@ -64,7 +64,7 @@ const builders = {
     };
   },
 
-  /* ------------------------------------------ the chip: HS, a dual-issue RISC-V core */
+  /* ------------------------------------------ the chip, a dual issue RISC-V core with the logo on its lid */
   chip({ scene, camera }, mode, done) {
     const g = new THREE.Group();
     g.add(B.chip());
