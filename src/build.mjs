@@ -176,7 +176,7 @@ ${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/t
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav${isProject ? ' nav-static' : ''}" data-nav>
   <div class="nav-in wrap">
-    <a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><path d="${MARK.step}${MARK.nodes}"/></svg>Hadi Shmaissani</a>
+    <a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><path d="${MARK.over}"/><path d="${MARK.under}"/></svg>Hadi Shmaissani</a>
     <nav class="nav-links" aria-label="Main">${NAV.map(([h, l]) => `<a href="${h}"${file === h || (h === 'projects.html' && isProject) ? ' class="on" aria-current="page"' : ''}>${l}${h === 'contact.html' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}</nav>
     <span class="nav-title" data-nav-title aria-hidden="true">${esc(isProject ? '' : title || '')}</span>
     <div class="nav-tools">${searchBox('top')}${themeSwitch()}</div>
@@ -185,9 +185,9 @@ ${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/t
 <main id="main">`;
 }
 
-// the logo, on a 64 grid: a clock edge between two nodes, which together make an H
-const MARK = { step: 'M6 6h15.6v18.2H58V58H42.4V39.8H6z', nodes: 'M6 50.2a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0zM42.4 13.8a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0z' };
-const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.5" fill="#0b0b0d"/><g transform="matrix(.76 0 0 .76 7.68 7.68)"><path fill="#fff" d="${MARK.step}"/><path fill="#ff6a2b" d="${MARK.nodes}"/></g></svg>\n`;
+// the logo, on a 64 grid: an S that crosses over a second line, which together make an H
+const MARK = { over: 'M6 6L6.03 17.15L6.19 18.82L6.61 21.04L6.86 21.97L7.39 23.52L8.28 25.54L8.73 26.38L9.57 27.76L10.29 28.77L11.31 30.01L12.83 31.58L14.06 32.63L14.82 33.21L16.43 34.26L18.14 35.17L19.94 35.92L21.16 36.33L22.95 36.78L38.36 39.94L39.54 40.27L40.24 40.55L41.21 41.09L42.11 41.76L42.9 42.54L43.79 43.73L44.3 44.71L44.68 45.76L44.92 46.86L45 48.08L45 58L58 58L57.98 47.15L57.89 45.86L57.66 44.21L57.14 42.03L56.84 41.11L56.25 39.59L55.27 37.62L54.43 36.24L53.71 35.23L52.69 33.99L51.85 33.08L50.67 31.98L49.71 31.19L48.39 30.25L47.32 29.59L45.86 28.83L44.69 28.32L42.84 27.67L41.2 27.25L25.19 23.96L24.46 23.73L23.43 23.28L22.79 22.91L21.89 22.24L20.86 21.18L20.03 19.95L19.43 18.6L19.14 17.51L19.04 16.77L19 15.92L19 6Z', under: 'M44.99 16.39L44.86 17.51L44.45 18.95L43.97 19.95L43.14 21.18L42.11 22.24L40.9 23.1L39.54 23.73L38.46 24.04L42.81 24.97L44.59 25.51L46.02 26.05L47.94 26.96L49.55 27.91L51.27 29.11L52.55 30.17L53.31 29.29L54.27 28L54.94 26.95L55.72 25.54L56.25 24.41L56.84 22.89L57.46 20.75L57.81 18.82L57.98 16.85L58 6L45 6ZM11.45 33.83L10.29 35.23L9.57 36.24L8.73 37.62L8.28 38.46L7.75 39.59L7.16 41.11L6.54 43.25L6.19 45.18L6.02 47.15L6 58L19 58L19.01 47.61L19.14 46.49L19.43 45.4L19.85 44.37L20.42 43.41L21.1 42.54L21.89 41.76L22.79 41.09L23.76 40.55L24.46 40.27L25.54 39.96L21.19 39.03L19.41 38.49L18.04 37.97L16.38 37.2L15.12 36.51L13.27 35.29Z' };
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.5" fill="#0b0b0d"/><g transform="matrix(.76 0 0 .76 7.68 7.68)"><path fill="#fff" d="${MARK.over}"/><path fill="#ff6a2b" d="${MARK.under}"/></g></svg>\n`;
 
 const DOCK = [['index.html', 'Home', 'home'], ['projects.html', 'Projects', 'projects'], ['about.html', 'About', 'about'], ['skills.html', 'Skills', 'skills'], ['contact.html', 'Contact', 'contact']];
 const HOLD = { 'projects.html': Object.entries(C.categories).map(([k, l]) => [`projects.html#${k}`, l]), 'about.html': [['about.html#experience', 'Experience'], ['about.html#awards-and-honors', 'Awards'], ['about.html#certificates', 'Certificates']], 'skills.html': [['courses.html', 'Courses'], ['skills.html', 'Skills']], 'contact.html': [[`mailto:${C.site.email}`, 'Email me'], [C.site.phoneHref, 'Call'], [C.site.linkedin, 'LinkedIn']] };
@@ -251,7 +251,7 @@ function home() {
 
 <div class="hero-fade" aria-hidden="true"></div>
 <section class="intro wrap" data-intro>
-  <canvas class="mark" data-mark="${MARK.step}${MARK.nodes}" aria-hidden="true"></canvas>
+  <canvas class="mark" data-mark="${MARK.over}|${MARK.under}" aria-hidden="true"></canvas>
   <p class="statement" data-words>Third year at AUB, on the Dean’s Honor List every term. Research in autonomous driving and privacy. Two podium finishes in 2026.</p>
   <dl class="figures">
     <div><dt>GPA</dt><dd data-count>4.0</dd></div>
