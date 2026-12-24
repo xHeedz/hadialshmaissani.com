@@ -494,7 +494,7 @@ function contactPage() {
 ${pageHead('Contact', 'Open to summer 2027 internships and research. I reply within a day.')}
 <section class="globe-tile" data-tone="dark">
   <div class="globe-copy">
-    <h2 class="globe-title">Beirut now. Barcelona from spring 2027.</h2>
+    <h2 class="globe-title">In Beirut now, in Barcelona from spring 2027.</h2>
     <p class="c-clock" data-clock>Local time in Beirut</p>
     <p class="globe-legend"><span><i class="pin-a"></i>Beirut</span><span><i class="pin-b"></i>Barcelona</span></p>
   </div>

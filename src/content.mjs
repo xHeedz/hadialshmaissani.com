@@ -50,7 +50,7 @@ export const projects = [
     links: [['GitHub', 'https://github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher'], ['Spring report', 'https://github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher/blob/main/docs/reports/final_report_spring2026.pdf']],
     cover: 'img',
     gallery: [['driver-index-3', 'Index of recorded NGSIM drivers, scored against the traffic around them'], ['driver-index-2', 'Training check for the dynamic weight agent']],
-    demo: { key: 'index', title: 'The index, with the weights from the model', hint: 'AI = 100 · (0.5 speed² + 0.2 accel + 0.8 proximity² + 0.4 drift)' },
+    demo: { key: 'index', title: 'The index, with the weights from the model', hint: 'AI = 100 × (0.5 speed² + 0.2 accel + 0.8 proximity² + 0.4 drift)' },
   },
   {
     slug: 'fire-reporting', file: 'project-fire-reporting.html', title: 'WhatsApp Fire Reporting', cat: 'sys', year: '2026', sort: 2026.1, featured: 3,
@@ -493,7 +493,7 @@ export const tracks = [['Concentrations', 'Artificial Intelligence, Control and 
 export const terms = [
   ['Fall 2026', 'In progress', [
     ['EECE 460', 'Control Systems', 3, 'ece', 'Modelling LTI systems with transfer functions and state space, and designing closed-loop control.'],
-    ['EECE 460L', 'Control Systems Lab', 1, 'ece', 'Designing controllers for real systems and verifying them experimentally.'],
+    ['EECE 460L', 'Control Systems Lab', 1, 'ece', 'Designing controllers for physical systems and verifying them experimentally.'],
     ['EECE 490', 'Introduction to Machine Learning', 3, 'ece', 'Supervised and unsupervised learning, SVMs, HMMs, reinforcement learning and neural networks.'],
     ['INDE 301', 'Engineering Economy', 3, 'gen', 'Time value of money, rate of return, benefit-cost and comparing alternatives.'],
     ['MATH 210', 'Introduction to Analysis', 3, 'math', 'Completeness, sequences, compactness, continuity, differentiation and Riemann integration.'],
