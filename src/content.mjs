@@ -32,7 +32,7 @@ export const projects = [
     stack: ['Java 21', 'AWS Lambda', 'AWS SAM', 'API Gateway', 'Bedrock', 'Rekognition', 'Textract', 'Polly', 'DynamoDB', 'Cognito', 'Amplify', 'Python', 'YOLO'],
     links: [['Live app', 'https://main.d2t3tjeuucf48t.amplifyapp.com'], ['GitHub', 'https://github.com/xHeedz/3ayn.ai']],
     cover: 'img',
-    demo: { key: 'announcer', title: 'Distance, direction and when to speak', hint: 'Drag the chair. 3ayn only speaks when the answer changes.' },
+    demo: { key: 'announcer', title: 'Move the chair and hear what 3ayn says', hint: 'Drag the orange chair around the room.' },
     team: 'Team Amazbytes, five people, mentored by Kshama Sharma of AWS',
     hardware: [
       ['glasses', 'Glasses', 'A camera at the right hinge, and bone conduction by the ears so they stay open.'],
@@ -54,8 +54,8 @@ export const projects = [
     stack: ['Python', 'PyTorch', 'SUMO', 'TraCI', 'highway-env', 'PPO', 'scikit-learn'],
     links: [['GitHub', 'https://github.com/xHeedz/Research-AGV-Dr-Naseem-Daher/tree/fall-2026-december'], ['Spring report', 'https://github.com/xHeedz/VIPP-201-SPRING-2025-2026-Dr-Naseem-Daher/blob/main/docs/reports/final_report_spring2026.pdf']],
     cover: 'img',
-    gallery: [['driver-index-3', 'Index of recorded NGSIM drivers, scored against the traffic around them'], ['driver-index-2', 'Training check for the dynamic weight agent']],
-    demo: { key: 'index', title: 'The index, with the weights from the model', hint: 'AI = 100 × (0.35 speed² + 0.15 acceleration + 0.40 closeness² + 0.10 lane offset)' },
+    gallery: [['driver-scores', 'What the formula gives real drivers on the same road, compared with the cars around them. Most of them score between 5 and 20, so a high score stands out.']],
+    demo: { key: 'index', title: 'Drive the white car and watch its score', hint: 'Click any other car to read that driver.' },
   },
   {
     slug: 'fire-reporting', file: 'project-fire-reporting.html', title: 'WhatsApp Fire Reporting', cat: 'sys', year: '2026', sort: 2026.1, featured: 3,
@@ -71,8 +71,7 @@ export const projects = [
     stack: ['n8n', 'Twilio', 'Meta WhatsApp Cloud API', 'Java', 'Python', 'FastAPI', 'Docker', 'Gemini'],
     links: [['GitHub', 'https://github.com/xHeedz/HackathonAI4Purpose-2026'], ['Dispatch pipeline', 'https://github.com/rayentabet/emergency-dispatch'], ['Certificate', 'certs/ai4purpose-first-place.jpg']],
     cover: 'img',
-    gallery: [['fire-reporting-2', 'The n8n workflow behind the bot']],
-    demo: { key: 'severity', title: 'The severity model', hint: 'Same weights as SeverityCalculator.java.' },
+    demo: { key: 'severity', title: 'How serious is this emergency?', hint: 'Change the answers. The score uses the same weights as the real bot.' },
     team: 'Hackabytes, five people',
   },
   {
@@ -89,7 +88,7 @@ export const projects = [
     stack: ['Python', 'scikit-learn', 'NumPy', 'pandas'],
     links: [['GitHub', 'https://github.com/xHeedz/EECE-490-Hackathon']],
     cover: 'svg',
-    demo: { key: 'automl', title: 'Solver against a strong baseline', hint: 'Held-out scores on 29 tables.' },
+    demo: { key: 'automl', title: 'Our solver against a strong baseline', hint: '29 tables, scored on data it had not seen.' },
   },
   {
     slug: 'dual-issue-cpu', file: 'project-dual-issue-cpu.html', title: 'Dual-Issue RISC-V CPU', cat: 'hw', year: '2026', sort: 2026.45, featured: 6,
@@ -105,7 +104,7 @@ export const projects = [
     stack: ['Verilog', 'RISC-V', 'GTKWave', 'Icarus Verilog'],
     links: [],
     cover: 'svg',
-    demo: { key: 'cpu', title: 'The test program, cycle by cycle', hint: 'Compare single and dual issue.' },
+    demo: { key: 'cpu', title: 'One program, one lane or two', hint: 'Each row is an instruction. Each column is a clock cycle.' },
   },
   {
     slug: 'bytemed', file: 'project-bytemed.html', title: 'ByteMed', cat: 'ai', year: '2026', sort: 2026.3, featured: 4,
@@ -121,7 +120,7 @@ export const projects = [
     stats: [['4', 'connected apps'], ['5', 'person team']],
     stack: ['FastAPI', 'Pydantic', 'Gemini 2.5 Flash', 'Streamlit', 'n8n'],
     links: [['GitHub', 'https://github.com/xHeedz/harvard-hackathon-bytemed'], ['Certificate', 'certs/harvard-team-byte.pdf']],
-    gallery: [['bytemed-2', 'Patient intake chat and QR handoff'], ['bytemed-3', 'Intake and nurse views']],
+    gallery: [['bytemed-chat', 'The patient describes the problem in their own words, and the assistant asks what is missing.'], ['bytemed-code', 'When the intake is complete, the patient shows this code to the triage nurse.'], ['bytemed-web', 'The web version of the same intake chat.'], ['bytemed-pass', 'The patient’s page: a check in code, the suggested tests and a lab nearby.']],
     team: 'Team Byte, five people',
   },
   {
@@ -149,7 +148,7 @@ export const projects = [
     ],
     stack: ['Signal processing', 'Cross-correlation', 'Embedded design', 'On device ML'],
     links: [], cover: 'svg',
-    demo: { key: 'leak', title: 'Two sensors, one correlation peak', hint: 'Move the leak, change the pipe, add noise.' },
+    demo: { key: 'leak', title: 'Find the leak from the sound', hint: 'Move the leak, change the pipe or add noise.' },
   },
   {
     slug: 'fourier', file: 'project-fourier.html', title: 'Fourier Signal Design', cat: 'sig', year: '2026', sort: 2026.4,
@@ -165,9 +164,9 @@ export const projects = [
     stack: ['MATLAB', 'Signal processing', 'Numerical methods'],
     links: [['Report', 'fourier-report.pdf'], ['GitHub', 'https://github.com/xHeedz/EECE-340-Fourier-Signal-Design']],
     cover: 'img',
-    gallery: [['fourier-2', 'The full voice pipeline'], ['fourier-3', 'Reconstructions at safe and unsafe sample rates']],
+    gallery: [],
     audio: [['Original', 'fourier-original.wav'], ['Filtered', 'fourier-filtered.wav'], ['Rebuilt from 8 kHz', 'fourier-recon-8khz.wav'], ['Rebuilt from 5 kHz', 'fourier-aliased-5khz.wav']],
-    demo: { key: 'alias', title: 'Sampling and aliasing', hint: 'Drop the sample rate below twice the signal frequency.' },
+    demo: { key: 'alias', title: 'What happens with too few samples', hint: 'Lower the samples until the rebuilt wave goes wrong.' },
   },
   {
     slug: 'fpga-labs', file: 'project-fpga-labs.html', title: 'FPGA and Bare Metal RISC-V Labs', cat: 'hw', year: '2026', sort: 2026.35,
@@ -182,7 +181,7 @@ export const projects = [
     stack: ['Verilog', 'RISC-V assembly', 'Nexys A7', 'RED-V'],
     links: [['GitHub', 'https://github.com/xHeedz/EECE-321L-FPGA-RISCV-Labs']],
     cover: 'svg',
-    demo: { key: 'fpga', title: 'Two programs from the RED-V', hint: 'LCD.S and sevensegment.S, replayed.' },
+    demo: { key: 'fpga', title: 'Two programs from the lab board', hint: 'One writes on a screen. One counts.' },
   },
   {
     slug: 'arm-riscv', file: 'project-arm-riscv-report.html', title: 'ARM or RISC-V for IoT', cat: 'hw', year: '2026', sort: 2026.25,
@@ -197,8 +196,8 @@ export const projects = [
     stack: ['QEMU', 'Spike', 'Python', 'matplotlib'],
     links: [['GitHub', 'https://github.com/xHeedz/ENG-206-ARM-vs-RISCV-IoT']],
     cover: 'svg',
-    gallery: [['arm-riscv-2', 'Trusted computing base size, my chart'], ['arm-riscv-3', 'Attack mitigation rates, my chart']],
-    demo: { key: 'arm', title: 'The numbers', hint: 'From visuals.py, the script behind the report’s charts.' },
+    gallery: [['arm-attacks', 'How often each security design stopped four kinds of attack, from our report. ARM stops more in three of the four.']],
+    demo: { key: 'arm', title: 'ARM and RISC-V in numbers', hint: 'Pick what to compare.' },
     team: 'Four people, for Ms. May Mikati',
   },
   {
@@ -213,10 +212,10 @@ export const projects = [
     ],
     stack: ['Digital logic', '74-series chips', 'Breadboards'],
     links: [], cover: 'svg',
-    demo: { key: 'bus', title: 'A value crossing the bus', hint: 'Step through an instruction.' },
+    demo: { key: 'bus', title: 'Follow one number through the computer', hint: 'Go through the five steps.' },
   },
   {
-    slug: 'homelab', file: 'project-homelab.html', title: 'Homelab and Alfred', cat: 'sys', year: 'Until 2026', sort: 2026.65,
+    slug: 'homelab', file: 'project-homelab.html', title: 'Homelab and Alfred', cat: 'sys', year: 'until 2026', sort: 2026.65,
     result: 'Retired', context: 'Personal infrastructure', role: 'Solo',
     summary: 'My own cloud on a VPS and a laptop, plus an assistant that lived on it.',
     overview: 'Passwords, files, notes and photos on servers I ran myself, joined by a WireGuard tunnel between a VPS and a GPU laptop. Fully open source, with Alfred, my assistant bot, on top. I shut it down in December 2026.',
@@ -227,7 +226,7 @@ export const projects = [
     ],
     stack: ['Linux', 'Docker Compose', 'WireGuard', 'nginx', 'Caddy', 'deSEC', 'n8n', 'Ollama'],
     links: [], cover: 'svg',
-    demo: { key: 'route', title: 'Follow a request', hint: 'Pick a service.' },
+    demo: { key: 'route', title: 'What happened when I opened an app', hint: 'Pick an app and follow the request.' },
   },
   {
     slug: 'digital-safe', file: 'project-digital-safe.html', title: 'Digital Safe', cat: 'hw', year: '2025', sort: 2025.9,
@@ -243,7 +242,7 @@ export const projects = [
     stack: ['Verilog', 'SystemVerilog', 'FSM design'],
     links: [['GitHub', 'https://github.com/xHeedz/EECE-320-Digital-Safe']],
     cover: 'svg',
-    demo: { key: 'safe', title: 'Try the safe', hint: 'The code is the default in safe_fsm.v.' },
+    demo: { key: 'safe', title: 'Open the safe', hint: 'The code is 1 2 3 4.' },
   },
   {
     slug: 'soc-pipeline', file: 'project-soc-pipeline.html', title: 'AI-Driven SOC Pipeline', cat: 'sys', year: '2025', sort: 2025.8,
@@ -258,7 +257,6 @@ export const projects = [
     stack: ['n8n', 'JavaScript', 'Threat intelligence APIs', 'LLM agents'],
     links: [['GitHub', 'https://github.com/xHeedz/Hackathon-42-Beirut-x-Tecknologia-2025'], ['Brief', 'soc-brief.pdf']],
     cover: 'img',
-    gallery: [['soc-pipeline-2', 'Enrichment branch of the workflow']],
   },
   {
     slug: 'science-fair', file: 'project-science-fair.html', title: 'Science Fair Builds', cat: 'hw', year: '2016, 2018', sort: 2018,
@@ -329,24 +327,24 @@ export const projects = [
 // How each project is presented: tile colour (bg), an optional gradient (grad: top to bottom colours), text tone, live scene.
 export const looks = {
   '3ayn': { tagline: 'Describes the room out loud, in Arabic.', bg: '#ff6a2b', dark: 0, scene: 'glasses', behind: 1, accent: '#d9480f', accentD: '#ff8a4c' },
-  'driver-index': { tagline: 'How aggressive is the driver in the next lane?', bg: '#ffd02e', dark: 0, fill: 1, scene: 'traffic', accent: '#e03131', accentD: '#ff6b6b' },
-  'fire-reporting': { tagline: 'Report a fire with one WhatsApp message.', bg: '#bfe0ff', dark: 0, shotCaption: 'Dispatch dashboard', accent: '#d9480f', accentD: '#ff7a59' },
+  'driver-index': { tagline: 'How aggressive is the driver in the next lane?', bg: '#ffd02e', dark: 0, fill: 1, scene: 'traffic', shotCaption: 'Real traffic on a US freeway, replayed in the simulator. Every line is one car moving up the road over time. The red bands are traffic jams, rolling backwards.', accent: '#e03131', accentD: '#ff6b6b' },
+  'fire-reporting': { tagline: 'Report a fire with one WhatsApp message.', bg: '#bfe0ff', dark: 0, accent: '#d9480f', accentD: '#ff7a59' },
   'bytemed': { tagline: 'From a patient’s words to a clinician’s chart.', bg: '#7a0c2e', dark: 1, accent: '#a61e4d', accentD: '#ff5c8a' },
   'automl': { tagline: 'Turns any table into a tuned model in under 60 seconds.', bg: '#a98bf0', dark: 0, accent: '#6741d9', accentD: '#a78bfa' },
   'dual-issue-cpu': { tagline: 'Two instructions every cycle, in Verilog.', bg: '#000000', dark: 1, render: 'chip', scene: 'chip', xray: 1, accent: '#0066ff', accentD: '#4f9dff' },
-  'fourier': { tagline: 'Fourier from scratch, tested on my own voice.', bg: '#f7d37b', grad: ['#f7d37b', '#f0936a', '#cf386d', '#3d1c4f'], dark: 0, accent: '#c2255c', accentD: '#f783ac' },
-  'soc-pipeline': { tagline: 'Turns firewall logs into triaged incidents.', bg: '#19c3b2', dark: 0, fill: 1, shot: 'soc', video: 'soc', accent: '#0c8599', accentD: '#3bc9db' },
+  'fourier': { tagline: 'Fourier from scratch, tested on my own voice.', bg: '#f7d37b', grad: ['#f7d37b', '#f0936a', '#cf386d', '#3d1c4f'], dark: 0, shotCaption: 'The frequencies in my voice, rebuilt from samples. Green used 8,000 samples a second and is right. Red used 5,000, and everything above 2,500 Hz comes back wrong.', accent: '#c2255c', accentD: '#f783ac' },
+  'soc-pipeline': { tagline: 'Turns firewall logs into triaged incidents.', bg: '#19c3b2', dark: 0, accent: '#0c8599', accentD: '#3bc9db' },
   'smart-lab': { tagline: 'Check in, get a desk, stay safe.', bg: '#cff367', dark: 0, accent: '#2b8a3e', accentD: '#51cf66' },
-  'homelab': { tagline: 'My own cloud, built from scratch.', bg: '#8ceaef', grad: ['#8ceaef', '#5f9ce8', '#2e4ad1', '#0c1433'], dark: 0, accent: '#0066ff', accentD: '#4f9dff' },
+  'homelab': { tagline: 'My own cloud, built from scratch.', bg: '#8ceaef', grad: ['#8ceaef', '#5f9ce8', '#2e4ad1', '#0c1433'], dark: 0, accent: '#0066ff', accentD: '#4f9dff', side: 1 },
   'leak-localizer': { tagline: 'Find a buried leak by listening in two places.', bg: '#8ceaef', dark: 0, accent: '#1971c2', accentD: '#4dabf7' },
   'fpga-labs': { tagline: 'From logic gates to bare-metal RISC-V.', bg: '#ff9fb8', dark: 0, accent: '#c92a2a', accentD: '#ff8787' },
   'arm-riscv': { tagline: 'Which chip should IoT in Lebanon run on?', bg: '#1230c8', dark: 1, accent: '#3b5bdb', accentD: '#748ffc' },
   '8-bit': { tagline: 'A computer built one wire at a time.', bg: '#0a0a0c', dark: 1, accent: '#946800', accentD: '#ffd43b' },
   'digital-safe': { tagline: 'A keypad safe tested against every key press.', bg: '#d81f1a', dark: 1, accent: '#c92a2a', accentD: '#ff8787' },
   'science-fair': { tagline: 'A leak detector and a fire alarm, built at school.', bg: '#5fd39a', dark: 0, accent: '#3b5bdb', accentD: '#748ffc' },
-  'gantry': { tagline: 'Moves a hanging load fast without leaving it swinging.', bg: '#2a0710', grad: ['#1a050d', '#5a1018', '#b3301d', '#e8702a'], dark: 1, accent: '#1971c2', accentD: '#4dabf7' },
-  'edge-llm': { tagline: 'A language model that never leaves the building.', bg: '#cff367', grad: ['#cff367', '#ee9a78', '#dd3d9a', '#04321e'], dark: 0, accent: '#2b8a3e', accentD: '#51cf66' },
-  'club-websites': { tagline: 'Websites for the clubs I’m part of.', bg: '#e9e9ec', dark: 0, fill: 1, shot: 'blocks', at: '30% 0%', accent: '#0f8a82', accentD: '#3dd6cc' },
+  'gantry': { tagline: 'Moves a hanging load fast without leaving it swinging.', bg: '#2a0710', grad: ['#1a050d', '#5a1018', '#b3301d', '#e8702a'], dark: 1, accent: '#1971c2', accentD: '#4dabf7', side: 1 },
+  'edge-llm': { tagline: 'A language model that never leaves the building.', bg: '#cff367', grad: ['#cff367', '#ee9a78', '#dd3d9a', '#04321e'], dark: 0, accent: '#2b8a3e', accentD: '#51cf66', side: 1 },
+  'club-websites': { tagline: 'Websites for the clubs I’m part of.', bg: '#e9e9ec', dark: 0, accent: '#0f8a82', accentD: '#3dd6cc' },
   'black-hole': { tagline: 'Bending light around a black hole, from scratch.', bg: '#cbeafb', grad: ['#cbeafb', '#9f93e0', '#703dc6', '#16112b'], dark: 0, accent: '#e8590c', accentD: '#ffa94d' },
 };
 
@@ -457,7 +455,7 @@ export const about = {
 };
 
 export const skills = [
-  ['AI and machine learning', [['PyTorch', ['driver-index']], ['Reinforcement learning, DQN and PPO', ['driver-index']], ['Computer vision, YOLO and depth estimation', ['3ayn']], ['scikit-learn and SVMs', ['automl', 'edge-llm']], ['LLM APIs: Gemini, GPT, DeepSeek, Bedrock', ['3ayn', 'bytemed', 'soc-pipeline', 'smart-lab', 'fire-reporting']], ['Local models with Ollama', ['edge-llm', 'homelab']], ['Document search and retrieval, RAG', ['edge-llm']], ['Speech to text with Whisper', ['edge-llm']], ['Text recognition with EasyOCR', ['edge-llm']]]],
+  ['AI and ML', [['PyTorch', ['driver-index']], ['Reinforcement learning, DQN and PPO', ['driver-index']], ['Computer vision, YOLO and depth estimation', ['3ayn']], ['scikit-learn and SVMs', ['automl', 'edge-llm']], ['LLM APIs: Gemini, GPT, DeepSeek, Bedrock', ['3ayn', 'bytemed', 'soc-pipeline', 'smart-lab', 'fire-reporting']], ['Local models with Ollama', ['edge-llm', 'homelab']], ['Document search and retrieval, RAG', ['edge-llm']], ['Speech to text with Whisper', ['edge-llm']], ['Text recognition with EasyOCR', ['edge-llm']]]],
   ['Languages', [['Python', ['driver-index', 'automl', 'edge-llm', 'bytemed', 'smart-lab']], ['Java', ['3ayn', 'fire-reporting']], ['JavaScript', ['soc-pipeline', 'club-websites']], ['C and C++', [], 'EECE 330 labs, and teaching them'], ['Verilog and SystemVerilog', ['dual-issue-cpu', 'fpga-labs', 'digital-safe']], ['RISC-V assembly', ['fpga-labs']], ['MATLAB', ['fourier', 'gantry']], ['SQL', ['smart-lab']], ['VHDL and MIPS assembly', [], 'A single cycle MIPS core, EECE 321']]],
   ['Backend and automation', [['FastAPI', ['bytemed', 'fire-reporting']], ['Flask', ['smart-lab']], ['Pydantic', ['bytemed']], ['Streamlit', ['bytemed', 'edge-llm']], ['n8n', ['fire-reporting', 'soc-pipeline', 'homelab']], ['Twilio and Meta WhatsApp Cloud API', ['fire-reporting']], ['DynamoDB, SQLite, Postgres, MariaDB', ['3ayn', 'smart-lab', 'homelab']]]],
   ['Cloud and infrastructure', [['AWS: Lambda, SAM, Bedrock, Polly and more', ['3ayn']], ['Docker', ['homelab', 'fire-reporting']], ['Linux', ['homelab', 'smart-lab']], ['WireGuard, nginx, Caddy and DNS', ['homelab']], ['Netlify and WordPress', ['club-websites']]]],
@@ -504,8 +502,8 @@ export const courseLink = (code) => ({ EECE: ECE, MATH: PDF('mathematics'), STAT
 export const plan = [
   ['Spring 2027', 'Exchange at UAB Barcelona', [['EECE 693', 'Deep Learning', 'By petition'], ['EECE 692', 'Advanced Artificial Vision'], ['EECE 698', 'Autonomous Navigation'], ['EECE 461', 'Signal, Image and Video Processing'], ['PSYC 226', 'Intelligence and Cognitive Processes']]],
   ['Summer 2027', 'AUB', [['INDE 410', 'Engineering Ethics'], ['ARAB 201', 'Arabic', 'If allowed this summer']]],
-  ['Fall 2027', '21 credits', [['EECE 660', 'Control systems, graduate level'], ['EECE 661', 'Robotics'], ['EECE 430L', 'Web, Mobile, and Application Development Lab'], ['EECE 501', 'Final Year Project I'], ['', 'Hardware elective', 'To be chosen'], ['PHIL 200B', 'Philosophy'], ['CHEM 203', 'Chemistry Laboratory'], ['CMPS 262', 'Computer science elective']]],
-  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 311', 'Electronic Circuits'], ['EECE 503N', 'Special topics'], ['', 'Accelerator']]],
+  ['Fall 2027', '21 credits', [['EECE 660', 'Control systems, graduate level'], ['EECE 661', 'Robotics'], ['EECE 430L', 'Web, Mobile, and Application Development Lab'], ['EECE 501', 'Final Year Project I'], ['', 'Hardware elective', 'To be chosen'], ['PHIL 200B', 'Philosophy'], ['CHEM 203', 'Chemistry Laboratory'], ['CMPS 262', 'Elective']]],
+  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 311', 'Electronic Circuits'], ['EECE 503N', 'Special topics']]],
 ];
 
 export const coursesMeta = [['GPA through summer 2026', '4.0'], ['Courses taken', '46'], ['Dean’s Honor List, 2024 to 2025', '2 terms']];

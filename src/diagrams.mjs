@@ -51,34 +51,58 @@ const gantry = () => {
     wire(`M910 ${y + h / 2} V${y + h + 112} H768`, 'dg-fb', 5),
     wire(`M572 ${y + h + 112} H548`, 'dg-fb', 6),
     wire(`M352 ${y + h + 112} H150 V${y + h / 2 + 26}`, 'dg-fb', 7),
-    label(166, y + h / 2 + 52, 'minus', 'start'),
-    label(769, y - 18, 'swing to cancel'),
+    label(136, y + h / 2 + 62, 'minus', 'end'),
   ].join('');
   return svg(980, 340, body, 'Anti sway gantry feedback loop: target, controller, gearmotor, cart and load, with feedback from the Hall encoder and the angle sensor');
 };
 
 const cpu = () => {
-  const st = ['ID', 'EX', 'MEM', 'WB'], x0 = 478, sw = 100, sg = 24, ya = 60, yb = 210, sh = 72;
+  const st = ['Decode', 'Execute', 'Memory', 'Write'], x0 = 478, sw = 100, sg = 24, ya = 60, yb = 210, sh = 72;
   const lane = (y, tag, base) => st.map((s, k) => node(x0 + k * (sw + sg), y, sw, sh, s, [], k === 1 ? 'dg-ex' : '')).join('')
     + st.slice(0, 3).map((s, k) => wire(`M${x0 + k * (sw + sg) + sw + 3} ${y + sh / 2} H${x0 + (k + 1) * (sw + sg) - 5}`, '', base + k)).join('')
     + label(x0 + 2, y - 14, tag, 'start', 'dg-lane');
   const exA = x0 + sw + sg, mid = exA + sw / 2;
   const body = [
     node(16, 112, 150, 96, 'Fetch two', ['instructions']),
-    node(200, 92, 170, 136, 'Issue check', ['Six rules: hazards,', 'memory port, write', 'back, branch, load use'], 'dg-end'),
+    node(200, 92, 170, 136, 'Issue check', ['Six rules decide', 'if two can run', 'side by side'], 'dg-end'),
     wire('M168 160 H196', '', 0),
     wire(`M372 140 C430 140, 420 ${ya + sh / 2}, ${x0 - 5} ${ya + sh / 2}`, '', 1),
     wire(`M372 180 C430 180, 420 ${yb + sh / 2}, ${x0 - 5} ${yb + sh / 2}`, '', 2),
     lane(ya, 'Lane A', 3),
     lane(yb, 'Lane B', 6),
     `<path class="dg-w dg-fwd" d="M${mid} ${ya + sh + 4} V${yb - 8}" pathLength="1" style="--w:9" marker-end="url(#dg-a)"/>`,
-    label(mid + 14, (ya + sh + yb) / 2 + 6, 'new forwarding path', 'start', 'dg-fwd-l'),
-    label(285, 262, 'Not safe: issue one, hold one', 'middle'),
+    label(mid + 14, (ya + sh + yb) / 2 + 6, 'results shared at once', 'start', 'dg-fwd-l'),
+    label(285, 262, 'Not safe: run one, hold one', 'middle'),
   ].join('');
   return svg(980, 310, body, 'Dual issue pipeline: fetch two, issue check with six rules, two lanes through decode, execute, memory and write back, with a forwarding path between the execute stages');
 };
 
+// a row of steps from left to right, each with up to three short lines
+const row = (steps, title, extra = '') => {
+  const gap = 34, w = (964 - gap * (steps.length - 1)) / steps.length, h = 118, y = 24, x = (k) => 8 + k * (w + gap);
+  const body = steps.map(([t, l, cls], k) => node(x(k), y, w, h, t, l, cls || '')).join('') + steps.slice(1).map((_, k) => wire(`M${x(k) + w + 3} ${y + h / 2} H${x(k + 1) - 5}`, '', k)).join('');
+  return svg(980, extra ? 200 : 166, body + (extra ? label(490, 186, extra) : ''), title);
+};
+
+const edge = () => {
+  const body = [
+    node(8, 92, 170, 96, 'Question', ['in any of the', 'three languages']),
+    node(250, 20, 200, 96, 'Same words', ['TF-IDF search', 'over the passages']),
+    node(250, 164, 200, 96, 'Same meaning', ['E5 vector search', 'over the passages']),
+    node(522, 92, 190, 96, 'Best passages', ['the two scores,', 'averaged']),
+    node(784, 92, 188, 96, 'Answer', ['by Qwen2.5, with', 'its source named'], 'dg-end'),
+    wire('M180 126 C216 126, 210 68, 245 68', '', 0), wire('M180 154 C216 154, 210 212, 245 212', '', 0),
+    wire('M452 68 C492 68, 484 126, 517 126', '', 1), wire('M452 212 C492 212, 484 154, 517 154', '', 1),
+    wire('M714 140 H779', '', 2),
+  ].join('');
+  return svg(980, 284, body, 'How the edge LLM answers: the question is searched by words and by meaning, the best passages go to Qwen2.5, and the answer names its source');
+};
+
 export const diagrams = {
+  'edge-llm': ['How a question becomes an answer, all on one laptop', edge],
+  'soc-pipeline': ['What happens to a line in the firewall log', () => row([['Firewall log', ['every event,', 'line by line']], ['Filter', ['severity, anomaly', 'score and action']], ['Look up', ['AbuseIPDB,', 'VirusTotal, OTX', 'and GeoIP']], ['Three agents', ['GPT, Gemini', 'and DeepSeek']], ['Summary', ['one incident,', 'in plain words'], 'dg-end']], 'Pipeline: firewall log, filter, look up, three agents, incident summary')],
+  'fire-reporting': ['From a WhatsApp message to the right station', () => row([['Message', ['a witness writes', 'on WhatsApp']], ['Questions', ['the bot asks what', 'happened and where']], ['Place', ['turned into', 'coordinates']], ['Score', ['how serious it is,', 'from 0 to 100']], ['Dispatch', ['nearest hospital', 'or fire station'], 'dg-end']], 'Flow: message, questions, place, score, dispatch')],
+  'smart-lab': ['From the button to a desk', () => row([['Button', ['the student', 'starts a session']], ['Request', ['what they plan', 'to do, in words']], ['LLM', ['turns the words', 'into requirements']], ['Rules', ['pick the desk', 'and the status'], 'dg-end'], ['Sensors', ['watch the room', 'while they work']]], 'Smart lab flow: button, request, language model, rules, sensors')],
   bytemed: ['How a case moves through ByteMed', bytemed],
   gantry: ['The control loop', gantry],
   'dual-issue-cpu': ['Two lanes, one issue check', cpu],

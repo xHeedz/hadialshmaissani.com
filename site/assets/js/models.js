@@ -115,7 +115,7 @@ export function keypad() {
     const r = Math.floor(i / 3), c = i % 3;
     const key = rbox(0.85, 0.22, 0.72, 0.14, M.black());
     g.add(at(key, -1 + c * 1.0, 0.41, -0.55 + r * 0.86));
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: textTex([[k, 520, 500]], { color: '#f5f5f7', w: 512, h: 512 }), transparent: true }));
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: textTex([[k, 520, 500]], { color: '#ff453a', w: 512, h: 512 }), transparent: true }));
     lab.rotation.x = -Math.PI / 2; g.add(at(lab, -1 + c * 1.0, 0.525, -0.55 + r * 0.86));
   });
   const disp = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.8), new THREE.MeshBasicMaterial({ map: textTex([['1 2 3 4', 300, 600]], { color: '#ff453a', bg: '#1a0605', w: 1024, h: 320 }) }));
@@ -128,7 +128,7 @@ export function fpgaBoard() {
   const g = new THREE.Group();
   g.add(at(rbox(6.4, 0.12, 4.2, 0.12, M.pcb(0x7a1f2a)), 0, 0.06, 0));
   g.add(at(rbox(1.4, 0.16, 1.4, 0.04, M.black()), -0.4, 0.2, -0.4));
-  const segTex = textTex([['8.8.8.8.8.8.8.8.', 180, 700]], { color: '#ff3b30', bg: '#120404', w: 1024, h: 256 });
+  const segTex = textTex([['01234567', 190, 700]], { color: '#ff3b30', bg: '#120404', w: 1024, h: 256 });
   const disp = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: segTex }));
   disp.rotation.x = -Math.PI / 2; g.add(at(rbox(3.4, 0.2, 1.0, 0.04, M.black()), 1.2, 0.22, 1.3)); g.add(at(disp, 1.2, 0.33, 1.3));
   for (let i = 0; i < 16; i++) { g.add(at(box(0.16, 0.12, 0.3, M.black()), -2.9 + i * 0.36, 0.18, 1.85)); g.add(at(box(0.08, 0.14, 0.1, M.silver()), -2.9 + i * 0.36, 0.3, 1.82 - (i % 3 === 0 ? 0.08 : 0))); }

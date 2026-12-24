@@ -24,6 +24,7 @@ svg { width: 100%; height: 100%; }
 .grain .u { color: #fff; }
 #contact .media img { width: 172%; margin-left: -36%; }
 #fire-reporting .media img { align-self: end; }
+#homelab .t { max-width: 440px; }
 </style></head><body>
 <div class="card" id="c"><div class="txt"><div class="t" id="t"></div><div class="s" id="s"></div><div class="u">Hadi Shmaissani</div></div><div class="media" id="m"></div></div>
 <script>
@@ -37,11 +38,13 @@ window.go = async (d) => {
   if (d.imgs) { const w = document.createElement('div'); w.className = 'trio'; d.imgs.forEach((x) => { const b = document.createElement('div'), i = new Image(); b.style.background = x.bg; i.src = x.src; b.append(i); w.append(b); }); m.appendChild(w); }
   else if (d.img) { const i = new Image(); i.src = d.img; if (d.cover) i.className = 'cover'; if (d.photo) i.className = 'photo'; m.appendChild(i); }
   else if (d.graph) {
-    const L = [70, 150, 230, 310, 390, 470, 550], R = [110, 210, 310, 410, 510], links = [[0,0],[1,0],[2,1],[3,2],[4,1],[4,2],[4,3],[4,4],[5,3],[6,4],[2,4]];
+    const L = [70, 150, 230, 310, 390, 470, 550], R = [110, 210, 310, 410, 510], links = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 3], [5, 4], [6, 4]];
     let h = '<svg viewBox="0 0 640 630">';
     links.forEach(([a,b]) => { h += `<path d="M190 ${L[a]} C320 ${L[a]}, 330 ${R[b]}, 440 ${R[b]}" fill="none" stroke="${acc}" stroke-width="3" opacity=".55"/>`; });
-    L.forEach((y) => { h += `<rect x="40" y="${y-22}" width="150" height="44" rx="12" fill="#fff"/>`; });
-    R.forEach((y) => { h += `<rect x="440" y="${y-28}" width="160" height="56" rx="14" fill="#fff"/><rect x="450" y="${y-18}" width="48" height="36" rx="8" fill="${acc}" opacity=".18"/>`; });
+    const word = (x, y, w) => `<text x="${x}" y="${y + 7}" font-size="21" font-weight="600" text-anchor="middle" fill="#111113">${w}</text>`;
+    const from = ['Java', 'Verilog', 'MATLAB', 'Docker', 'n8n', 'PyTorch', 'Python'], to = ['3ayn', 'RISC-V CPU', 'Fourier', 'Homelab', 'Driver Index'];
+    L.forEach((y, i) => { h += `<rect x="40" y="${y-24}" width="150" height="48" rx="12" fill="#fff"/>${word(115, y, from[i])}`; });
+    R.forEach((y, i) => { h += `<rect x="440" y="${y-28}" width="170" height="56" rx="14" fill="#fff"/>${word(525, y, to[i])}`; });
     m.innerHTML = h + '</svg>';
   } else if (d.blocks) {
     const cols = [6,5,4,2,4,5,3,6,6,2,7,7], C = ['#7c3aed','#2563eb','#0f766e','#6e6e73'];

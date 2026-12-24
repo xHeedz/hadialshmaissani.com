@@ -11,10 +11,10 @@
   $$('[data-xray]').forEach((box) => {
     const pic = $('.xray-in', box); let r = 0, to = 0, x = .62, y = .44, tx = x, ty = y, raf = 0;
     const run = () => { r += (to - r) * .16; x += (tx - x) * .2; y += (ty - y) * .2; box.style.setProperty('--s', `${r.toFixed(1)}px`); box.style.setProperty('--x', `${(x * 100).toFixed(2)}%`); box.style.setProperty('--y', `${(y * 100).toFixed(2)}%`); raf = Math.abs(to - r) + Math.abs(tx - x) + Math.abs(ty - y) > .01 ? requestAnimationFrame(run) : 0; };
-    const go = () => { if (!motion) { r = to; x = tx; y = ty; } if (!raf) raf = requestAnimationFrame(run); }, size = () => pic.clientWidth * .17, at = (e) => { const q = pic.getBoundingClientRect(); tx = clamp((e.clientX - q.left) / q.width); ty = clamp((e.clientY - q.top) / q.height); };
+    const go = () => { if (!motion) { r = to; x = tx; y = ty; } if (!raf) raf = requestAnimationFrame(run); }, size = () => pic.clientWidth * .2, rest = () => pic.clientWidth * .5, at = (e) => { const q = pic.getBoundingClientRect(); tx = clamp((e.clientX - q.left) / q.width); ty = clamp((e.clientY - q.top) / q.height); };
     box.addEventListener('pointerenter', (e) => { at(e); if (r < 2) { x = tx; y = ty; } to = size(); go(); }); box.addEventListener('pointermove', (e) => { at(e); to = size(); go(); });
-    box.addEventListener('pointerleave', () => { to = size() * .55; tx = .56; ty = .46; go(); }); box.addEventListener('focus', () => { tx = .5; ty = .5; to = pic.clientWidth * .4; go(); }); box.addEventListener('blur', () => { to = size() * .55; go(); });
-    new IntersectionObserver((en) => { if (en[0].isIntersecting && !to) { to = size() * .55; tx = .56; ty = .46; go(); } }, { threshold: .4 }).observe(box);
+    box.addEventListener('pointerleave', () => { to = rest(); tx = .5; ty = .5; go(); }); box.addEventListener('focus', () => { tx = .5; ty = .5; to = rest(); go(); }); box.addEventListener('blur', () => { to = rest(); go(); });
+    new IntersectionObserver((en) => { if (en[0].isIntersecting && !to) { to = rest(); tx = .5; ty = .5; x = .5; y = .5; go(); } }, { threshold: .4 }).observe(box);
   });
   if (!motion) return;
 

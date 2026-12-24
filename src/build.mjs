@@ -11,7 +11,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(root, '../site');
 // cache key for css and js: changes only when those files change, so rebuilds without asset edits leave the HTML untouched
 const assetDir = path.join(out, 'assets');
-const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js'].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js'].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
 
 // visible text never shows a hyphen; names that need one are kept
 const KEEP = ['RISC-V', 'RED-V', 'NCA-GENL', 'NCA-AIIO', 'Cortex-M'];
@@ -32,10 +32,13 @@ const all = Object.values(P);
 const sorted = [...all].sort((a, b) => b.sort - a.sort);
 const featured = all.filter((p) => p.featured).sort((a, b) => a.featured - b.featured);
 const work = (n) => `assets/img/work/${n}.jpg`;
+// width over height of a jpg, read from its header, so a gallery picture gets a frame of its own shape
+const shape = (n) => { const b = fs.readFileSync(path.join(out, work(n))); let i = 2; while (b[i + 1] < 0xc0 || b[i + 1] > 0xc3) i += 2 + b.readUInt16BE(i + 2); return b.readUInt16BE(i + 7) / b.readUInt16BE(i + 5); };
 const renderSrc = (p) => `assets/img/render/${p.render || p.slug}.webp`;
-const gradient = (p, dir = '180deg') => p.grad ? `linear-gradient(${dir}, ${p.grad[0]} 8%, ${p.grad[1]} 38%, ${p.grad[2]} 66%, ${p.grad[3]})` : p.bg;
-const paint = (p, dir) => `--tile:${gradient(p, dir)};--flat:${p.bg}${p.pos ? `;--pos:${p.pos}` : ''}`;
-const tileClass = (p) => `${p.grad ? ' grain' : ''}${p.fill ? ' fill' : ''}`;
+// the first colour holds until the words end; `side` on a project turns the gradient sideways on wide heroes, so the words stay on it there too
+const gradient = (p, dir = '180deg') => p.grad ? `linear-gradient(${dir}, ${p.grad[0]} 32%, ${p.grad[1]} 56%, ${p.grad[2]} 78%, ${p.grad[3]})` : p.bg;
+const paint = (p) => `--tile:${gradient(p, 'var(--dir,180deg)')};--flat:${p.bg}`;
+const tileClass = (p) => `${p.grad ? ' grain' : ''}${p.fill ? ' fill' : ''}${/^#0[0-9a-f]0[0-9a-f]0[0-9a-f]$/.test(p.bg) ? ' tile-black' : ''}`;
 const thumb = (p, w, h) => `<img src="${renderSrc(p)}" alt="" loading="lazy" width="${w}" height="${h}" style="background:${gradient(p)}">`;
 const tone = (p) => (p.dark ? 'dark' : 'light');
 const titleHtml = (p) => esc(p.title);
@@ -61,7 +64,7 @@ const renderImg = (p, eager = false) => `<img class="render" src="${renderSrc(p)
 // a live three.js scene with the static render underneath as fallback
 const TEMPERS = ['Conservative', 'Normal', 'Aggressive'];
 const readout = () => `<div class="drive wrap">
-  <p class="drive-ai" aria-hidden="true"><span class="roll" data-ai>00</span><em data-ai-word></em></p>
+  <p class="drive-ai" aria-hidden="true"><span class="roll" data-ai>00</span><em>out of 100</em></p>
   <dl class="drive-terms" aria-hidden="true">${[['speed', 'Speed'], ['accel', 'Acceleration'], ['gap', 'Gap ahead'], ['drift', 'Lateral drift']].map(([k, l]) => `<div data-gauge="${k}"><dt>${l}</dt><dd><b></b><span><i></i></span></dd></div>`).join('')}</dl>
   <div class="seg" data-glide role="group" aria-label="How the white car drives">${TEMPERS.map((t, i) => `<button type="button" data-temper aria-pressed="${!i}"${i ? '' : ' class="on"'}>${t}</button>`).join('')}</div>
 </div>`;
@@ -286,8 +289,8 @@ ${block('Smaller builds', rows(C.smaller.map(([t, d, w]) => [w, t, d])))}
 /* ------------------------------------------------------------ project */
 // the chip from above; the lens shows the blocks of the core underneath
 const xray = () => {
-  const B = [[0, 0, 26, 30, 'Fetch', 'two instructions'], [28, 0, 30, 30, 'Decode A', ''], [60, 0, 40, 30, 'Execute A', 'ALU, branch'], [28, 32, 30, 26, 'Decode B', ''], [60, 32, 40, 26, 'Execute B', 'ALU'], [0, 32, 26, 26, 'Issue', 'six rules'], [0, 60, 44, 40, 'Registers', '32 x 32'], [46, 60, 28, 40, 'Memory', ''], [76, 60, 24, 40, 'Write back', '']];
-  return `<figure class="xray" data-xray tabindex="0"><img src="assets/img/render/chip-top.webp" alt="The chip package from above" width="1200" height="900" loading="lazy"><div class="xray-in" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">${`<g transform="translate(337 187) scale(5.26)">${B.map(([x, y, w, h, a, b]) => `<rect x="${x + .4}" y="${y + .4}" width="${w - .8}" height="${h - .8}"/>${Array.from({ length: Math.floor((h - 13) / 2.2) }, (_, i) => `<path d="M${x + 2.5} ${(y + 11.5 + i * 2.2).toFixed(1)}h${w - 5}" stroke-dasharray="${(1.5 + (i * 7 + x) % 5).toFixed(1)} ${(.8 + (i * 3 + y) % 2).toFixed(1)}"/>`).join('')}<text x="${x + 2.5}" y="${y + 5.4}">${a}</text>${b ? `<text class="s" x="${x + 2.5}" y="${y + 9}">${b}</text>` : ''}`).join('')}</g>`}</svg></div><figcaption>Move over the chip to see the blocks inside the core. A sketch, not a layout.</figcaption></figure>`;
+  const B = [[0, 0, 26, 30, 'Fetch', 'two instructions'], [28, 0, 30, 30, 'Decode A', ''], [60, 0, 40, 30, 'Execute A', 'ALU, branch'], [28, 32, 30, 26, 'Decode B', ''], [60, 32, 40, 26, 'Execute B', 'ALU'], [0, 32, 26, 26, 'Issue', 'six rules'], [0, 60, 40, 40, 'Registers', '32 x 32'], [42, 60, 26, 40, 'Memory', ''], [70, 60, 30, 40, 'Write back', '']];
+  return `<figure class="xray" data-xray tabindex="0"><img src="assets/img/render/chip-top.webp" alt="The chip package from above" width="1200" height="900" loading="lazy"><div class="xray-in" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">${`<g transform="translate(337 187) scale(5.26)"><rect class="bg" x="-1.5" y="-1.5" width="103" height="103" rx="2"/>${B.map(([x, y, w, h, a, b]) => `<rect x="${x + .4}" y="${y + .4}" width="${w - .8}" height="${h - .8}"/>${Array.from({ length: Math.floor((h - 13) / 2.2) }, (_, i) => `<path d="M${x + 2.5} ${(y + 11.5 + i * 2.2).toFixed(1)}h${w - 5}" stroke-dasharray="${(1.5 + (i * 7 + x) % 5).toFixed(1)} ${(.8 + (i * 3 + y) % 2).toFixed(1)}"/>`).join('')}<text x="${x + 2.5}" y="${y + 5.4}">${a}</text>${b ? `<text class="s" x="${x + 2.5}" y="${y + 9}">${b}</text>` : ''}`).join('')}</g>`}</svg></div><figcaption>The blocks inside the core, two lanes side by side. A sketch, not the real layout.</figcaption></figure>`;
 };
 // the 3ayn hardware, drawn live by viewer.js
 const viewer = (parts) => `<section class="hw wrap" id="hardware">
@@ -305,12 +308,12 @@ function project(p) {
   const next = sorted[(sorted.indexOf(p) + 1) % sorted.length];
   const drive = p.scene === 'traffic', live = !!p.scene && !drive;
   const shots = [];
-  if (p.video) shots.push(['video', p.video, 'Log analyzer, recorded from the demo']);
   if (p.cover === 'img' && ready(`assets/img/work/${p.slug}.jpg`)) shots.push(['img', p.slug, p.shotCaption || `${p.title}, from the project`]);
   (p.gallery || []).forEach(([n, c]) => shots.push(['img', n, c]));
+  if (p.video) shots.push(['video', p.video, p.videoCaption || p.title]);
   const local = [['#overview', 'Overview'], ...((C.details[p.slug] || []).length ? [['#depth', 'In depth']] : []), ...(p.hardware ? [['#hardware', 'Hardware']] : []), ...(shots.length ? [['#shots', 'Gallery']] : []), ...(p.demo ? [['#try', 'Try it']] : []), ['#specs', 'Specs']];
   const primary = p.links[0];
-  const specs = [['Year', esc(p.year)], ['Role', esc(p.role)], ...(p.team ? [['Team', esc(p.team)]] : []), ['Context', esc(p.context)], ['Outcome', esc(p.result)], ['Built with', `<span class="pills">${p.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`]];
+  const specs = [['Year', esc(p.year[0].toUpperCase() + p.year.slice(1))], ['Role', esc(p.role)], ...(p.team ? [['Team', esc(p.team)]] : []), ['Context', esc(p.context)], ['Outcome', esc(p.result)], ['Built with', `<span class="pills">${p.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`]];
   if (p.links.length) specs.push(['Links', p.links.map(([l, h]) => `<a href="${h}"${attrs(h)}>${esc(l)}</a>`).join('<br>')]);
 
   return head({ title: p.title, page: 'project', file: p.file, desc: `${p.title}. ${p.summary}`, three: live, accent: [readable(p.accent, '#f5f5f7'), p.accentD], og: p.slug }) + `
@@ -322,7 +325,7 @@ function project(p) {
   <span class="local-progress" data-progress aria-hidden="true"></span>
 </nav>
 <article class="project">
-  <header class="p-hero${tileClass(p)}${drive ? ' p-hero-drive' : ''}${p.behind ? ' p-hero-behind' : ''}${p.shot ? ` shot-${p.shot}` : ''}"${drive ? ' data-drive' : ''} data-tone="${tone(p)}" style="${paint(p)}">
+  <header class="p-hero${tileClass(p)}${drive ? ' p-hero-drive' : ''}${p.behind ? ' p-hero-behind' : ''}${p.side ? ' side' : ''}"${drive ? ' data-drive' : ''} data-tone="${tone(p)}" style="${paint(p)}">
     ${heart(p)}${p.behind ? `<span class="giant" aria-hidden="true">${titleHtml(p)}</span>` : ''}
     <div class="p-hero-copy wrap">
       <h1 class="p-title">${titleHtml(p)}</h1>
@@ -335,10 +338,7 @@ function project(p) {
 
   <section class="p-overview wrap" id="overview">
     <p class="lead">${esc(p.overview)}</p>
-    <div class="p-more">
-      <div class="p-close${p.grad ? ' grain' : ''}" style="${paint(p)}${p.at ? `;--at:${p.at}` : ''}" aria-hidden="true"><img src="${renderSrc(p)}" alt="" width="1200" height="900" loading="lazy"></div>
-      <ul class="highlights">${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-    </div>
+    <ul class="highlights">${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
   </section>
 
   ${(C.details[p.slug] || []).length ? `<section class="p-depth wrap" id="depth">
@@ -352,7 +352,7 @@ function project(p) {
   ${p.stats ? `<section class="p-stats wrap"><dl class="figures">${p.stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd data-count>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
 
   ${shots.length ? `<section class="p-shots" id="shots" aria-label="Gallery">
-    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot">${k === 'video' ? screen(n, c) : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
+    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot${k !== 'video' && shape(n) > 1.3 ? ' long' : ''}" style="--ar:${k === 'video' ? 9 : shape(n).toFixed(3)}">${k === 'video' ? screen(n, c) : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
     ${shots.length > 1 ? `<div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>` : ''}
   </section>` : ''}
 
@@ -369,8 +369,8 @@ function project(p) {
   </section>
 
   <nav class="p-next" aria-label="Next project">
-    <a class="tile tile-next${tileClass(next)}" href="${next.file}" data-tone="${tone(next)}" style="${paint(next, '100deg')}">
-      <div class="tile-copy"><span class="tile-title">${titleHtml(next)}</span><span class="tile-tag">${esc(next.tagline)}</span><span class="tile-meta">Next project</span></div>
+    <a class="tile tile-next${tileClass(next)}${next.side ? ' side' : ''}" href="${next.file}" data-tone="${tone(next)}" style="${paint(next)}">
+      <div class="tile-copy"><span class="tile-meta">Next project</span><span class="tile-title">${titleHtml(next)}</span><span class="tile-tag">${esc(next.tagline)}</span></div>
       <div class="tile-media">${renderImg(next)}</div>
     </a>
   </nav>
