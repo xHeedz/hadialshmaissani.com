@@ -10,7 +10,7 @@ from PIL import Image
 from playwright.async_api import async_playwright
 from serve import serve
 
-PORT = 8139
+PORT = int(os.environ.get('PORT', 8139))
 DEFAULT = ','.join(sorted(f for f in os.listdir(os.path.join(os.path.dirname(__file__), '../../site')) if f.endswith('.html') and f not in ('work.html', 'journey.html')))
 
 JS = r"""

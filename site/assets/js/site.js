@@ -136,7 +136,7 @@
     if (hero) {
       $('[data-hero-copy]').classList.add('in');
       gs.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-        .to('[data-hero-copy]', { yPercent: -60, opacity: 0, ease: 'power1.in', duration: 0.4 }, 0.05)
+        .to('[data-hero-copy]', { yPercent: -60, opacity: 0, ease: 'power1.in', duration: 0.17 }, 0.02)
         .fromTo('[data-hero-after]', { y: 50, opacity: 0 }, { y: 0, opacity: 1, ease: 'power2.out', duration: 0.2 }, 0.76)
         .to({}, { duration: 0.04 });
 
@@ -411,22 +411,7 @@
     setTimeout(() => { b.classList.remove('ok'); b.textContent = 'Copy'; }, 1600);
   }));
 
-  /* footer: letters near the cursor stretch, then spring back */
-  const name = $('[data-elastic]'), hover = matchMedia('(hover: hover)').matches;
-  if (name && motion) {
-    const ls = $$('i', name).map((n) => ({ n, s: 1, v: 0, to: 1 }));
-    let raf = 0;
-    window.HAS.jump = () => ls.forEach((l, i) => { l.to = .55; setTimeout(() => { l.v = .34; l.to = 1; go(); }, 190 + Math.abs(i - ls.length / 2) * 14); }) || go();
-    const run = () => {
-      let busy = false;
-      ls.forEach((l) => { l.v = (l.v + (l.to - l.s) * 0.14) * 0.76; l.s += l.v; if (Math.abs(l.to - l.s) + Math.abs(l.v) > 0.002) busy = true; l.n.style.transform = `scaleY(${l.s.toFixed(3)})`; });
-      raf = busy ? requestAnimationFrame(run) : 0;
-    };
-    const go = () => { if (!raf) raf = requestAnimationFrame(run); };
-    name.addEventListener('pointermove', (e) => { ls.forEach((l) => { const r = l.n.getBoundingClientRect(), d = (e.clientX - r.left - r.width / 2) / (name.clientWidth * 0.09); l.to = 1 + 0.55 * Math.exp(-d * d); }); go(); });
-    name.addEventListener('pointerleave', () => { ls.forEach((l) => (l.to = 1)); go(); });
-  }
-
+  const hover = matchMedia('(hover: hover)').matches;
   /* the main button leans toward the cursor */
   if (motion && hover) $$('.foot .btn.solid, .hero .btn.solid').forEach((b) => {
     b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); gs.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.18, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.3, ease: 'power2.out' }); });

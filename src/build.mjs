@@ -185,19 +185,14 @@ ${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/t
 <main id="main">`;
 }
 
-// the footer: the large name is cut from a different print pattern on each page. [pattern, tone]
-const PRINT = { home: ['sky', 'dark'], work: ['speed', 'dark'], about: ['golden', 'dark'], skills: ['night', 'dark'], courses: ['hatching', 'dark'], contact: ['highkey', 'light'], project: ['duotone', 'dark'], nf: ['oil', 'dark'] };
 const DOCK = [['index.html', 'Home', 'home'], ['projects.html', 'Projects', 'projects'], ['about.html', 'About', 'about'], ['skills.html', 'Skills', 'skills'], ['contact.html', 'Contact', 'contact']];
 const HOLD = { 'projects.html': Object.entries(C.categories).map(([k, l]) => [`projects.html#${k}`, l]), 'about.html': [['about.html#experience', 'Experience'], ['about.html#awards-and-honors', 'Awards'], ['about.html#certificates', 'Certificates']], 'skills.html': [['courses.html', 'Courses'], ['skills.html', 'Skills']], 'contact.html': [[`mailto:${C.site.email}`, 'Email me'], [C.site.phoneHref, 'Call'], [C.site.linkedin, 'LinkedIn']] };
 
-function foot({ scripts = [], three = false, traffic = false, page, file = '', colour = null }) {
+function foot({ scripts = [], three = false, traffic = false, page, file = '' }) {
   const s = ['assets/vendor/gsap.min.js', 'assets/vendor/ScrollTrigger.min.js', 'assets/vendor/lenis.min.js', 'assets/js/site.js', 'assets/js/ui.js', 'assets/js/fx.js', ...scripts];
-  const name = C.site.name.toUpperCase().split(' ').map((w) => `<span class="fw">${[...w].map((c) => `<i>${c}</i>`).join('')}</span>`).join(' ');
-  // project pages: the paper and the ink both come from the project's accent
-  const duo = colour && [blend(colour[0], '#050508', .74), blend(colour[1], '#ffffff', .35), colour[1]];
-  const [art, tone] = PRINT[page], at = page === 'project' ? 'projects.html' : page === 'courses' ? 'skills.html' : file;
+  const at = page === 'project' ? 'projects.html' : page === 'courses' ? 'skills.html' : file;
   return `</main>
-<footer class="foot foot-${art}" data-tone="${tone}" style="--print:url(../img/foot/${art}.webp)${duo ? `;--fb:${duo[0]};--n1:${duo[1]};--n2:${duo[2]}` : ''}">
+<footer class="foot" data-tone="dark">
   <div class="foot-in wrap">
     <div class="foot-cta">
       <h2 class="cta-title">${page === 'contact' ? 'Beirut, Lebanon' : 'Open to summer 2027 internships and research.'}</h2>
@@ -208,7 +203,6 @@ function foot({ scripts = [], three = false, traffic = false, page, file = '', c
     <div class="foot-col"><h2>Contact</h2><a href="mailto:${C.site.email}">${C.site.email}</a><a href="mailto:${C.site.email2}">${C.site.email2}</a><a href="${C.site.phoneHref}">${C.site.phone}</a></div>
     <div class="foot-col"><h2>Elsewhere</h2><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a>${[['CV', 'cv.pdf'], ['Portfolio PDF', 'portfolio.pdf']].filter(([, h]) => ready(h)).map(([l, h]) => `<a href="${h}" target="_blank" rel="noopener">${l}</a>`).join('')}</div>
   </div>
-  <p class="foot-name wrap" aria-hidden="true" data-elastic>${name}</p>
   <div class="foot-bottom wrap">
     <p>&copy; 2026 ${C.site.name}. Electrical and Computer Engineering, American University of Beirut.</p>
     <a class="foot-top" href="#top" data-jump>Back to top</a>
@@ -240,7 +234,7 @@ function home() {
 <section class="hero" data-tone="dark" data-hero>
   <div class="hero-pin">
     <div class="hero-copy" data-hero-copy>
-      <h1 class="hero-name" data-letters aria-label="Hadi Shmaissani">${((n) => 'HADI SHMAISSANI'.split(' ').map((w) => `<span class="hw" aria-hidden="true">${[...w].map((c) => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' '))(0)}</h1>
+      <h1 class="hero-name" aria-label="Hadi Shmaissani">${((n) => 'HADI SHMAISSANI'.split(' ').map((w) => `<span class="hw" aria-hidden="true">${[...w].map((c) => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' '))(0)}</h1>
       <p class="hero-role">Electrical and Computer Engineering at the American University of Beirut</p>
     </div>
     <div class="scene hero-scene" data-scene="laptop" data-mode="hero"><img class="render" src="assets/img/render/hero.webp" alt="" width="1200" height="900" loading="eager"><canvas aria-hidden="true"></canvas></div>
@@ -371,7 +365,7 @@ function project(p) {
     </a>
   </nav>
 </article>
-<aside class="drawer" id="drawer" data-drawer aria-label="All projects" hidden><div class="drawer-in"><div class="drawer-top"><h2>All projects</h2><button type="button" class="round" data-drawer-close aria-label="Close">${ICON.close}</button></div><ul>${sorted.map((x) => `<li><a href="${x.file}"${x === p ? ' aria-current="page"' : ''}>${thumb(x, 56, 42)}<span>${esc(x.title)}<small>${esc(x.result)}, ${esc(x.year)}</small></span></a></li>`).join('')}</ul></div></aside>` + foot({ scripts: p.demo ? ['assets/js/demos.js'] : [], three: live, traffic: drive, page: 'project', file: p.file, colour: [readable(p.accent, '#f5f5f7'), p.accentD] });
+<aside class="drawer" id="drawer" data-drawer aria-label="All projects" hidden><div class="drawer-in"><div class="drawer-top"><h2>All projects</h2><button type="button" class="round" data-drawer-close aria-label="Close">${ICON.close}</button></div><ul>${sorted.map((x) => `<li><a href="${x.file}"${x === p ? ' aria-current="page"' : ''}>${thumb(x, 56, 42)}<span>${esc(x.title)}<small>${esc(x.result)}, ${esc(x.year)}</small></span></a></li>`).join('')}</ul></div></aside>` + foot({ scripts: p.demo ? ['assets/js/demos.js'] : [], three: live, traffic: drive, page: 'project', file: p.file });
 }
 
 /* ------------------------------------------------------------ about */

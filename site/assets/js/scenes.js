@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stage } from './stage.js';
 import * as B from './models.js';
+import { macbook, studio } from './macbook.js';
 import { printer } from './print.js';
 
 const motion = document.documentElement.classList.contains('motion');
@@ -43,10 +44,10 @@ const builders = {
   },
 
   /* ------------------------------------------ the hero laptop turns once around while it opens with the scroll */
-  laptop({ scene, camera }, mode, done) {
-    const L = B.laptopPro();
-    const scr = B.portfolioScreen();
-    L.screen.map = scr.texture; L.screen.needsUpdate = true; L.group.traverse((m) => { if (m.material === L.screen) m.userData.raw = 1; else if (m.isMesh && m.material.isMeshStandardMaterial) { m.material.metalness = .1; m.material.roughness = .85; m.material.envMapIntensity = .5; } });
+  laptop({ scene, camera, renderer, key }, mode, done) {
+    const L = macbook(), scr = B.portfolioScreen();
+    studio(renderer, scene); scene.children.filter((o) => o.isDirectionalLight && o !== key).forEach((o) => scene.remove(o)); key.intensity = 0.9; key.position.set(-3, 10, 4);
+    L.screen.map = scr.texture; L.screen.needsUpdate = true;
     scene.add(L.group);
     done();
     return (t, p) => {
@@ -63,7 +64,7 @@ const builders = {
     };
   },
 
-  /* ------------------------------------------ the chip: HAS, a dual-issue RISC-V core */
+  /* ------------------------------------------ the chip: HS, a dual-issue RISC-V core */
   chip({ scene, camera }, mode, done) {
     const g = new THREE.Group();
     g.add(B.chip());
@@ -114,7 +115,6 @@ const builders = {
 
 // everything but the globe is drawn as print: ink lines, dots, one spot colour
 const PRINT = {
-  laptop: { ink: '#ffffff', invert: true, gain: .66, gamma: 1.5, cell: 5, line: 1.1 },
   chip: { ink: '#ffffff', invert: true, spot: '#5a9fff', gain: .8, gamma: 1.6, cell: 5, line: 1.1 },
   glasses: { ink: '#111113', gain: 2.6, gamma: .8, cell: 5, line: 1.2 },
 };
@@ -124,7 +124,7 @@ function mount(el) {
   const canvas = el.querySelector('canvas');
   if (!builders[kind] || !canvas) return;
   let st;
-  try { st = stage(canvas, { shadow: kind !== 'globe', floor: kind === 'chip', dpr: 1.75, shadowSize: 1024, env: kind === 'chip' || kind === 'laptop' ? 0.7 : 0.55 }); }
+  try { st = stage(canvas, { shadow: kind !== 'globe', floor: kind === 'chip', dpr: kind === 'laptop' ? 2 : 1.75, shadowSize: kind === 'laptop' ? 2048 : 1024, env: kind === 'chip' ? 0.7 : 0.55 }); }
   catch (e) { return; }
   const press = PRINT[kind] && printer(st.renderer, PRINT[kind]);
   const item = { el, mode, st, draw: press ? press.render : (a, b) => st.renderer.render(a, b), visible: false, ready: false, shown: false };

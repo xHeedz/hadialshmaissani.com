@@ -32,7 +32,7 @@ STILLS = dict([
     still('club-still', 'clubSites', paper=W, rot=(0, .12, 0), frm=(0, .12, 1), fit=.92),
     still('black-hole', 'blackHole', ink=W, invert=True, rot=(0, 0, 0), frm=(0, .2, 1), fit=0, zoom=.72),
     still('globe', 'globe', rot=(0, 0, 0), frm=(0, 0, 1), fit=0, zoom=.92, plain=True, floor=False),
-    still('hero', 'laptopPro', ink=W, invert=True, rot=(0, 0, 0), frm=(0, .16, 1), fit=.9, gain=.8, floor=False),
+    still('hero', 'macbook', rot=(0, 0, 0), frm=(0, .16, 1), fit=.9, plain=True, floor=False),
 ])
 COMPOSED = {'bytemed': None, 'chip-top': None, 'driver-index': None, 'fire-reporting': 'fire-phone', 'soc-pipeline': None, 'chip': 'chip-still', 'club-websites': 'club-still', 'gantry': 'gantry-still'}
 

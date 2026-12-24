@@ -8,9 +8,9 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - `src/build.mjs`: the templates. `node src/build.mjs` rewrites every HTML page in `site/`, plus `sitemap.xml` and `robots.txt`.
 - `src/diagrams.mjs`: inline SVG diagrams on the ByteMed, gantry and CPU project pages.
 - `site/`: the web root exactly as deployed. Generated HTML is committed, so always run the build after editing `src/` and commit `src/` and `site/` together.
-- `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, home hero, ring, filters), `js/ui.js` (search, phone bar, swipes, project drawer, gallery, hearts, message form), `js/fx.js` (chip lens, letters video, monogram), `js/demos.js` ("Try it" demos), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `js/print.js` (draws a three.js scene as ink lines and halftone dots), `js/traffic.js` (the driver index road, a flat 2D drawing seen from above), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/foot/` (the eight print patterns for the name in the footer), `img/work/` (screenshots), `img/og/` (link preview images), `data/land-dots.json` (contact globe), `data/search.json` (search index, written by the build), `models/` (3ayn glasses), `video/`, `fonts/`.
+- `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, home hero, ring, filters), `js/ui.js` (search, phone bar, swipes, project drawer, gallery, hearts, message form), `js/fx.js` (chip lens, monogram), `js/demos.js` ("Try it" demos), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `js/macbook.js` (the home laptop), `js/print.js` (draws a three.js scene as ink lines and halftone dots), `js/traffic.js` (the driver index road, a flat 2D drawing seen from above), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/work/` (screenshots), `img/og/` (link preview images), `data/land-dots.json` (contact globe), `data/search.json` (search index, written by the build), `models/` (3ayn glasses), `video/`, `fonts/`.
 - `tools/og/`: regenerates the 1200x630 link preview images.
-- `tools/render/`: draws the covers (`render.py`, from the same models as the site), the footer patterns (`names.py`), the site icon (`icon.py`) and the video inside the letters of the name (`letters.py`).
+- `tools/render/`: draws the covers (`render.py`, from the same models as the site) and the site icon (`icon.py`).
 - `tools/qa/`: screenshot and contrast checks.
 - `.github/workflows/pages.yml`: builds and publishes to GitHub Pages on every push to `main`.
 
@@ -36,19 +36,19 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - Font: Instrument Sans variable, self hosted.
 - Accents. Default blue `#0062e6` (light) and `#5a9fff` (dark). About orange `#c2410c` / `#ff8a4c`, Skills green `#15803d` / `#34c759`, Courses violet `#7c3aed` / `#a78bfa`. Each project sets `accent` and `accentD` in `looks`; `readable()` in the build darkens the light accent until it passes AA. Solid buttons use `--accent-l`.
 - Dark mode: `html.theme-dark`, stored in localStorage `theme`. Sections with `data-tone="dark"` are dark in both modes. Light tiles are tinted in dark mode.
-- Pictures: everything looks printed. Ink lines, halftone dots and one spot colour, on a strong flat colour or a grainy four colour gradient (`grad` in `looks`). No glossy 3D, glow, bloom or soft shading. Posters keep the same colours in light and dark mode, and their text is one ink. After changing a model or a colour, run `tools/render/render.py <slug>`.
-- Footers: no illustration. The large name is cut from a different print pattern on each page (masks drawn by `tools/render/names.py`, colours in `site.css`): Home sky colours by the hour in Beirut, Projects speed lines, About golden hour, Skills star trails, Courses engraving, Contact blue dots on white, project pages dots in the project's accent, 404 brush strokes.
-- Hadi turned down: scenery that has nothing to do with him (a fisherman, the Raouche rocks), the ball of pixels on Skills, pictures that follow the mouse on Projects, and glass effects that cut through a screenshot. Decoration must come from his own work or name.
+- Pictures: everything looks printed. Ink lines, halftone dots and one spot colour, on a strong flat colour or a grainy four colour gradient (`grad` in `looks`). No glossy 3D, glow, bloom or soft shading. The one exception is the home laptop: a realistic silver MacBook without a logo (`js/macbook.js`), lit like a product photo. Posters keep the same colours in light and dark mode, and their text is one ink. After changing a model or a colour, run `tools/render/render.py <slug>`.
+- Footers: one plain dark footer on every page. Headline, button and links, then the copyright line. No picture and no large name (Hadi turned both down).
+- Hadi turned down: scenery that has nothing to do with him, the ball of pixels on Skills, pictures that follow the mouse on Projects, glass effects that cut through a screenshot, his large name in the footer, colours or clips inside the letters of his name on Home, and dots on the home laptop.
 - Phone: the menu is a floating bar at the bottom (Home, Projects, About, Skills, Contact, and search, which opens the full menu). Hold a tab for shortcuts, swipe sideways between pages, swipe right to leave a project.
 - Driver scene (`traffic.js`): traffic simulated in metres and seconds. The number on screen is the index from the project page, 100(0.5 s² + 0.2 a + 0.8 p² + 0.4 d), computed from the white car every frame. The readout markup is `readout()` in the build. After changing the scene, run `tools/render/render.py driver-index`.
 - Type: tokens `--t1` to `--t8`. 16px body, each heading step is 1.5 times the last. Line heights `--lh-h`, `--lh-s`, `--lh-b`.
 - Layout: one left edge (`--edge`), lists as rows with a hairline, not cards. Award tiles are the exception.
 - Dark mode surfaces: page `#0b0b0d`, raised `#17171a`. Closer to the reader is lighter.
-- The footer is the closing block on every page: open to line and links side by side, then the large name.
+- The footer is the closing block on every page: open to line and links side by side.
 - `ready()` in the build hides links to `cv.pdf`, `portfolio.pdf` and certificates until the file is in `site/`. Add the file and rebuild, and the link appears.
 - All text passes WCAG AA in light and dark (`tools/qa/contrast.py`).
 - Motion: GSAP, ScrollTrigger and Lenis. `html.motion` is set only when reduced motion is off, and every page must work and read well without it.
-- 3D: three.js through an import map. Builders in `scenes.js`: `laptop`, `chip`, `glasses`, `globe`. The first three are printed by `print.js`. Every `[data-scene]` has a static image fallback in `img/render/`.
+- 3D: three.js through an import map. Builders in `scenes.js`: `laptop`, `chip`, `glasses`, `globe`. `chip` and `glasses` are printed by `print.js`. Every `[data-scene]` has a static image fallback in `img/render/`.
 - CSS and JS links carry `?v=` with a hash of the asset files, so publishing refreshes them. `models.js` and `stage.js` are imported by `scenes.js` without a version.
 - When a page or project title changes, regenerate its preview with `tools/og`.
 

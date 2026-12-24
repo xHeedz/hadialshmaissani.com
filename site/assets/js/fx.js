@@ -1,4 +1,4 @@
-/* Set pieces: clips inside the letters of the name, the monogram and the chip lens. */
+/* Set pieces: the monogram and the chip lens. */
 (() => {
   'use strict';
   const HAS = window.HAS || {}, motion = !!HAS.motion, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -17,20 +17,6 @@
     new IntersectionObserver((en) => { if (en[0].isIntersecting && !to) { to = size() * .55; tx = .56; ty = .46; go(); } }, { threshold: .4 }).observe(box);
   });
   if (!motion) return;
-
-  /* home: every letter of the name is a window onto a different project */
-  const name = $('[data-letters]');
-  if (name) {
-    const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.innerHTML = '<source src="assets/video/letters.mp4" type="video/mp4"><source src="assets/video/letters.webm" type="video/webm">';
-    const cv = document.createElement('canvas'), ls = $$('i', name); let g, W, H, D, boxes = []; name.append(cv);
-    const size = () => { [g, W, H, D] = fit(cv); const b = name.getBoundingClientRect(); boxes = ls.map((l) => { const p = l.parentElement.getBoundingClientRect(); return [l.offsetLeft, p.top - b.top, l.offsetWidth, p.height]; }); if (ls[0].offsetParent !== name) boxes = ls.map((l, i) => { const r = l.getBoundingClientRect(); return [r.left - b.left, boxes[i][1], r.width, boxes[i][3]]; }); };
-    const draw = () => {
-      if (!v.videoWidth) return; const cw = v.videoWidth / 6, ch = v.videoHeight / 3; g.setTransform(D, 0, 0, D, 0, 0);
-      boxes.forEach(([x, y, w, h], i) => { const k = Math.min(cw / w, ch / h), sw = w * k, sh = h * k; g.drawImage(v, (i % 6) * cw + (cw - sw) / 2, Math.floor(i / 6) * ch + (ch - sh) / 2, sw, sh, x - .5, y + 1, w + 1, h - 2); });
-    };
-    const start = () => { size(); draw(); name.classList.add('on'); loop(name, draw); new ResizeObserver(() => { size(); draw(); }).observe(name); new IntersectionObserver((en) => (en[0].isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(name); };
-    v.addEventListener('canplay', () => setTimeout(start, 500), { once: true }); v.load();
-  }
 
   /* home: the monogram, made of loose pieces that part around the cursor */
   const mark = $('[data-mark]');

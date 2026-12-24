@@ -156,45 +156,10 @@ export function pipe() {
   return shadowShadow(g);
 }
 
-/* ------------------------------------------------ the hero laptop: lid on a hinge, screen material exposed */
-export function laptopPro() {
-  const g = new THREE.Group();
-  const alu = new THREE.MeshPhysicalMaterial({ color: 0xc4c7cc, metalness: 1, roughness: 0.3 });
-  const dark = new THREE.MeshPhysicalMaterial({ color: 0x0d0d0f, roughness: 0.55, metalness: 0.2 });
-  const W = 6, D = 4.1;
-  g.add(at(rbox(W, 0.18, D, 0.08, alu, 6), 0, 0.09, 0));
-  g.add(at(rbox(5.3, 0.012, 2.0, 0.05, dark), 0, 0.177, -0.62));
-  const kw = 0.355, cols = 14, rows = 5;
-  const keyGeo = new RoundedBoxGeometry(0.31, 0.03, 0.31, 2, 0.05);
-  const keyMat = new THREE.MeshPhysicalMaterial({ color: 0x151517, roughness: 0.62, metalness: 0.1 });
-  const keys = new THREE.InstancedMesh(keyGeo, keyMat, cols * rows);
-  const m4 = new THREE.Matrix4(); let n = 0;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    if (r === rows - 1 && c >= 4 && c <= 9) continue;
-    m4.makeTranslation(-((cols - 1) / 2) * kw + c * kw, 0.19, -1.4 + r * kw); keys.setMatrixAt(n++, m4);
-  }
-  keys.count = n; g.add(keys);
-  g.add(at(rbox(6 * kw - 0.04, 0.03, 0.31, 0.05, keyMat), -((cols - 1) / 2) * kw + 6.5 * kw, 0.19, -1.4 + (rows - 1) * kw));
-  g.add(at(rbox(2.5, 0.006, 1.5, 0.08, new THREE.MeshPhysicalMaterial({ color: 0xb6b9be, metalness: 1, roughness: 0.18 })), 0, 0.182, 1.12));
-  const hinge = cyl(0.075, W - 1.4, dark); hinge.rotation.z = Math.PI / 2; g.add(at(hinge, 0, 0.21, -D / 2 + 0.07));
-
-  const lid = new THREE.Group();
-  lid.position.set(0, 0.23, -D / 2 + 0.06);
-  const LH = 3.95;
-  lid.add(at(rbox(W, LH, 0.1, 0.08, alu, 6), 0, LH / 2, 0));
-  lid.add(at(rbox(W - 0.12, LH - 0.12, 0.012, 0.06, new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.12, clearcoat: 1 })), 0, LH / 2, 0.051));
-  const screen = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
-  lid.add(at(new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.5), screen), 0, LH / 2 + 0.07, 0.059));
-  const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshPhysicalMaterial({ map: textTex(['HS'], { w: 512, h: 512, color: '#9a9da2', size: 260 }), transparent: true, metalness: 1, roughness: 0.25 }));
-  logo.rotation.set(0, Math.PI, Math.PI); lid.add(at(logo, 0, LH / 2, -0.051));
-  g.add(lid);
-  shadowShadow(g);
-  return { group: g, lid, screen };
-}
-
+/* ------------------------------------------------ the page on the screen of the home laptop (macbook.js) */
 // the screen shows a small version of the site: name and three project tiles
 export function portfolioScreen(base = '') {
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 1280;
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1330;
   const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const F = '"Instrument Sans", -apple-system, "Helvetica Neue", Arial, sans-serif';
@@ -202,8 +167,8 @@ export function portfolioScreen(base = '') {
   const imgs = {};
   const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   const draw = () => {
-    g.fillStyle = '#f5f5f7'; g.fillRect(0, 0, 2048, 1280);
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 2048, 70);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, 2048, 1330); rr(0, 0, 2048, 1330, 30); g.save(); g.clip();
+    g.fillStyle = '#f5f5f7'; g.fillRect(0, 0, 2048, 1330); g.translate(0, 50);
     g.textBaseline = 'middle';
     g.fillStyle = '#1d1d1f'; g.font = `600 28px ${F}`; g.textAlign = 'left'; g.fillText('Hadi Shmaissani', 64, 35);
     g.fillStyle = '#6e6e73'; g.font = `500 26px ${F}`; g.textAlign = 'right'; g.fillText('Projects      About      Skills      Courses      Contact', 1984, 35);
@@ -219,6 +184,7 @@ export function portfolioScreen(base = '') {
       if (imgs[im]) g.drawImage(imgs[im], x + 10, y0 + th - 440, tw - 20, (tw - 20) * 0.75);
       g.restore();
     });
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; rr(899, -30, 250, 74, 16); g.fill(); g.restore(); // the notch
     tex.needsUpdate = true;
   };
   draw();
@@ -458,5 +424,5 @@ export function mcuBoard() {
   return shadowShadow(g);
 }
 
-export const builders = { globe, gantry, edgeBox, blackHole, clubSites, laptopPro, spectrum, chip, piBoard, breadboard, keypad, fpgaBoard, serverStack, pipe, phone, laptop, clusters, signal, graph, mcuBoard };
+export const builders = { globe, gantry, edgeBox, blackHole, clubSites, spectrum, chip, piBoard, breadboard, keypad, fpgaBoard, serverStack, pipe, phone, laptop, clusters, signal, graph, mcuBoard };
 export { textTex, M };
