@@ -505,7 +505,7 @@ export const plan = [
   ['Spring 2027', 'Exchange at UAB Barcelona', [['EECE 693', 'Deep Learning', 'By petition'], ['EECE 692', 'Advanced Artificial Vision'], ['EECE 698', 'Autonomous Navigation'], ['EECE 421', 'Computer Architecture'], ['PSYC 226', 'Intelligence and Cognitive Processes']]],
   ['Summer 2027', 'AUB', [['INDE 410', 'Engineering Ethics'], ['ARAB 201', 'Arabic', 'If allowed this summer']]],
   ['Fall 2027', '21 credits', [['EECE 660', 'Control systems, graduate level'], ['EECE 661', 'Robotics'], ['EECE 430L', 'Web, Mobile, and Application Development Lab'], ['EECE 501', 'Final Year Project I'], ['', 'Hardware elective', 'To be chosen'], ['PHIL 200B', 'Philosophy'], ['CHEM 203', 'Chemistry Laboratory'], ['CMPS 262', 'Elective']]],
-  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 461', 'Control and robotics track'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 311', 'Electronic Circuits'], ['EECE 503N', 'Special topics']]],
+  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 461', 'Control and robotics track'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 503N', 'Special topics']]],
 ];
 
 export const coursesMeta = [['GPA through summer 2026', '4.0'], ['Courses taken', '46'], ['Dean’s Honor List, 2024 to 2025', '2 terms']];
