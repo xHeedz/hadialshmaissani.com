@@ -177,7 +177,7 @@
       say('Adding your topic', .3); await wait(360); if (list.length) { say('Adding saved projects', .6); await wait(360); } say('Opening your email app', 1); await wait(420);
       location.href = `mailto:${comp.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
       send.classList.add('sent'); send.innerHTML = '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4.5 12.8l4.9 4.9L19.5 7"/></svg></span>'; send.setAttribute('aria-label', 'Opened');
-      const d = new Date(); $('[data-pm-day]', mark).textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase(); $('[data-pm-year]', mark).textContent = d.getFullYear(); mark.classList.add('on'); note.textContent = 'It is ready in your email app. Press send there.';
+      const d = new Date(); $('[data-pm-day]', mark).textContent = d.toLocaleDateString('en-GB', { timeZone: 'Asia/Beirut', day: 'numeric', month: 'short' }).toUpperCase(); $('[data-pm-year]', mark).textContent = d.toLocaleDateString('en-GB', { timeZone: 'Asia/Beirut', year: 'numeric' }); mark.classList.add('on'); note.textContent = 'It is ready in your email app. Press send there.';
       setTimeout(() => { send.classList.remove('sent', 'busy'); send.innerHTML = label; send.removeAttribute('aria-label'); send.style.setProperty('--done', 0); }, 3600);
     });
     // hold for a second to clear, let go to keep
