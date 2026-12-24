@@ -1,4 +1,4 @@
-/* Set pieces: the monogram and the chip lens. */
+/* Set pieces: the logo and the chip lens. */
 (() => {
   'use strict';
   const HAS = window.HAS || {}, motion = !!HAS.motion, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -18,17 +18,17 @@
   });
   if (!motion) return;
 
-  /* home: the monogram, made of loose pieces that part around the cursor */
+  /* home: the logo, made of loose pieces that part around the cursor */
   const mark = $('[data-mark]');
   if (mark && mark.offsetWidth) {
-    let [g, W, H, D] = fit(mark); const o = document.createElement('canvas'), S = 7; o.width = W; o.height = H; const c = o.getContext('2d', { willReadFrequently: true }); c.font = `700 ${H * 1.18}px "Instrument Sans"`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const P = [], build = () => { c.clearRect(0, 0, W, H); c.fillText('HS', W / 2, H * .54); const im = c.getImageData(0, 0, W, H).data; P.length = 0; for (let y = S / 2; y < H; y += S) for (let x = S / 2; x < W; x += S) if (im[((y | 0) * W + (x | 0)) * 4 + 3] > 128) P.push({ hx: x, hy: y, x: W * Math.random(), y: H * (Math.random() * 2 - .5), vx: 0, vy: 0, k: Math.random() }); };
+    let [g, W, H, D] = fit(mark); const o = document.createElement('canvas'), S = 7; o.width = W; o.height = H; const c = o.getContext('2d', { willReadFrequently: true }); const logo = new Path2D(mark.dataset.mark);
+    const P = [], build = () => { const k = Math.min(W, H) / 54; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.setTransform(k, 0, 0, k, W / 2 - 32 * k, H / 2 - 32 * k); c.fill(logo); const im = c.getImageData(0, 0, W, H).data; P.length = 0; for (let y = S / 2; y < H; y += S) for (let x = S / 2; x < W; x += S) if (im[((y | 0) * W + (x | 0)) * 4 + 3] > 128) P.push({ hx: x, hy: y, x: W * Math.random(), y: H * (Math.random() * 2 - .5), vx: 0, vy: 0, k: Math.random() }); };
     const COL = ['#ff6a2b', '#ffd02e']; let mx = -999, my = -999, seen = false;
-    (document.fonts ? document.fonts.load('700 100px "Instrument Sans"') : Promise.resolve()).then(() => { build(); loop(mark, () => {
+    build(); loop(mark, () => {
       const ink = getComputedStyle(mark).color; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
       for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy), R = 78; if (d < R) { const f = (1 - d / R) * 3.4; p.vx += (dx / (d || 1)) * f; p.vy += (dy / (d || 1)) * f; } p.vx = (p.vx + (p.hx - p.x) * .045) * .84; p.vy = (p.vy + (p.hy - p.y) * .045) * .84; p.x += p.vx; p.y += p.vy; const off = Math.hypot(p.x - p.hx, p.y - p.hy); g.fillStyle = off > 3 ? COL[p.k > .5 ? 1 : 0] : ink; const z = S * .74; g.fillRect(p.x - z / 2, p.y - z / 2, z, z); }
-    }); });
+    });
     addEventListener('pointermove', (e) => { const r = mark.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }, { passive: true });
-    new ResizeObserver(() => { const [, w] = [0, mark.clientWidth]; if (!w || w === W) return; [g, W, H, D] = fit(mark); o.width = W; o.height = H; c.font = `700 ${H * 1.18}px "Instrument Sans"`; c.textAlign = 'center'; c.textBaseline = 'middle'; build(); }).observe(mark);
+    new ResizeObserver(() => { const [, w] = [0, mark.clientWidth]; if (!w || w === W) return; [g, W, H, D] = fit(mark); o.width = W; o.height = H; build(); }).observe(mark);
   }
 })();

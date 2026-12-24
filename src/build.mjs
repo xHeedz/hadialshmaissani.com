@@ -164,8 +164,8 @@ function head({ title, desc = C.site.description, page, file, three = false, acc
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${C.site.url}/assets/img/og/${og || 'home'}.jpg">
 <meta name="author" content="${C.site.name}">${page === 'nf' ? '\n<meta name="robots" content="noindex">' : ''}
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">${page === 'home' || page === 'about' ? `
+<link rel="icon" href="assets/img/favicon.svg?v=${V}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=${V}">${page === 'home' || page === 'about' ? `
 <script type="application/ld+json">${JSON.stringify(LD)}</script>` : ''}
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css?v=${V}">
@@ -176,7 +176,7 @@ ${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/t
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav${isProject ? ' nav-static' : ''}" data-nav>
   <div class="nav-in wrap">
-    <a class="logo" href="index.html">Hadi Shmaissani</a>
+    <a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><path d="${MARK.step}${MARK.nodes}"/></svg>Hadi Shmaissani</a>
     <nav class="nav-links" aria-label="Main">${NAV.map(([h, l]) => `<a href="${h}"${file === h || (h === 'projects.html' && isProject) ? ' class="on" aria-current="page"' : ''}>${l}${h === 'contact.html' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}</nav>
     <span class="nav-title" data-nav-title aria-hidden="true">${esc(isProject ? '' : title || '')}</span>
     <div class="nav-tools">${searchBox('top')}${themeSwitch()}</div>
@@ -184,6 +184,10 @@ ${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/t
 </header>
 <main id="main">`;
 }
+
+// the logo, on a 64 grid: a clock edge between two nodes, which together make an H
+const MARK = { step: 'M6 6h15.6v18.2H58V58H42.4V39.8H6z', nodes: 'M6 50.2a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0zM42.4 13.8a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0z' };
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.5" fill="#0b0b0d"/><g transform="matrix(.76 0 0 .76 7.68 7.68)"><path fill="#fff" d="${MARK.step}"/><path fill="#ff6a2b" d="${MARK.nodes}"/></g></svg>\n`;
 
 const DOCK = [['index.html', 'Home', 'home'], ['projects.html', 'Projects', 'projects'], ['about.html', 'About', 'about'], ['skills.html', 'Skills', 'skills'], ['contact.html', 'Contact', 'contact']];
 const HOLD = { 'projects.html': Object.entries(C.categories).map(([k, l]) => [`projects.html#${k}`, l]), 'about.html': [['about.html#experience', 'Experience'], ['about.html#awards-and-honors', 'Awards'], ['about.html#certificates', 'Certificates']], 'skills.html': [['courses.html', 'Courses'], ['skills.html', 'Skills']], 'contact.html': [[`mailto:${C.site.email}`, 'Email me'], [C.site.phoneHref, 'Call'], [C.site.linkedin, 'LinkedIn']] };
@@ -247,7 +251,7 @@ function home() {
 
 <div class="hero-fade" aria-hidden="true"></div>
 <section class="intro wrap" data-intro>
-  <canvas class="mark" data-mark aria-hidden="true"></canvas>
+  <canvas class="mark" data-mark="${MARK.step}${MARK.nodes}" aria-hidden="true"></canvas>
   <p class="statement" data-words>Third year at AUB, on the Dean’s Honor List every term. Research in autonomous driving and privacy. Two podium finishes in 2026.</p>
   <dl class="figures">
     <div><dt>GPA</dt><dd data-count>4.0</dd></div>
@@ -529,6 +533,7 @@ const find = [...sorted.map((p) => ({ t: nod(p.title), s: nod(p.tagline), h: p.f
   ...C.skills.flatMap(([g, l]) => l.map(([sk, u]) => ({ t: nod(sk), s: nod(g), h: 'skills.html', k: 'Skill', q: u.map((x) => nod(P[x].title)).join(' ').toLowerCase() }))),
   ...C.terms.flatMap(([, , l]) => l.map(([code, t]) => ({ t: nod(t), s: code, h: 'courses.html', k: 'Course', q: '' }))),
   ...[['index.html', 'Home'], ...NAV].map(([h, l]) => ({ t: l, s: '', h, k: 'Page', q: '' }))];
+fs.writeFileSync(path.join(out, 'assets/img/favicon.svg'), FAVICON);
 fs.writeFileSync(path.join(out, 'assets/data/search.json'), JSON.stringify(find));
 const indexed = ['index.html', 'projects.html', 'about.html', 'skills.html', 'courses.html', 'contact.html', ...all.map((p) => p.file)];
 fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((f) => `  <url><loc>${C.site.url}/${f === 'index.html' ? '' : f}</loc><priority>${f === 'index.html' ? '1.0' : f.startsWith('project-') ? '0.7' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`);

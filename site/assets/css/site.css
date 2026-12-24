@@ -107,7 +107,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .nav.hide { transform: translateY(-100%); }
 .nav-static { position: absolute; }
 .nav-in { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-.logo { font-size: var(--t3); font-weight: 600; letter-spacing: -0.01em; }
+.logo { display: inline-flex; align-items: center; gap: .55em; font-size: var(--t3); font-weight: 600; letter-spacing: -0.01em; }
+.logo svg { width: 1.2em; height: 1.2em; flex: none; fill: currentColor; }
 .nav-links { display: flex; gap: 1.6rem; font-size: var(--t2); margin-left: auto; }
 .nav-links a { opacity: .78; transition: opacity .2s; }
 .nav-links a:hover, .nav-links a.on { opacity: 1; }
@@ -784,7 +785,7 @@ html:not(.js) .drive { display: none; }
 .motion .hero-copy.in .hero-name i { transform: none; }
 .intro { position: relative; }
 .mark { display: none; }
-.motion .mark { display: block; position: absolute; right: var(--edge); top: var(--sec); width: min(25vw, 360px); height: min(17vw, 244px); }
+.motion .mark { display: block; position: absolute; right: var(--edge); top: var(--sec); width: min(17vw, 244px); height: min(17vw, 244px); }
 
 /* the chip seen through */
 .xray { position: relative; margin-top: 2rem; border-radius: var(--r-tile); background: #000; overflow: hidden; --x: 62%; --y: 44%; --s: 0px; }
