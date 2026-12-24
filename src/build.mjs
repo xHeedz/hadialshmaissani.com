@@ -176,7 +176,7 @@ function foot({ scripts = [], three = false, page = '' } = {}) {
     <div class="foot-col"><h2>Elsewhere</h2><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a><a href="cv.pdf" target="_blank" rel="noopener">CV</a><a href="portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
   </div>
   <div class="foot-bottom wrap">
-    <p>&copy; 2026 ${C.site.name}. Hosted on <a href="project-homelab.html">my own server</a>.</p>
+    <p>&copy; 2026 ${C.site.name}.</p>
     <a class="foot-top" href="#top">Back to top</a>
   </div>
 </footer>

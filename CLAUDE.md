@@ -44,7 +44,7 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 
 - The site is hosted on GitHub Pages. `.github/workflows/pages.yml` builds and publishes `site/` on every push to `main`, and fails if a page contains a dash. Publishing means merging to `main`, and only when Hadi says to.
 - Custom domain `hadialshmaissani.com` is set in the repository's Settings › Pages. DNS is at deSEC (registrar Porkbun); the apex has GitHub's four A and four AAAA records and `www` is a CNAME to `xheedz.github.io`. Email for the domain runs through Proton, so never touch the MX, SPF, DKIM or DMARC records.
-- Files the site links to that are not generated (certificates in `site/certs/`, `cv.pdf`, `portfolio.pdf`, `fourier-report.pdf`, `soc-brief.pdf`, `fourier-*.wav`) must be committed under `site/`. Until Hadi supplies them, those links are broken.
+- Files the site links to that are not generated live under `site/`: certificates in `site/certs/`, `cv.pdf`, `portfolio.pdf`, `fourier-report.pdf` (converted from the report in the EECE 340 repository), `soc-brief.pdf`, `fourier-*.wav`.
 - `work.html` forwards to `projects.html` and `journey.html` to `about.html`. Keep them.
 
 ## Checks before publishing
@@ -58,3 +58,5 @@ Personal site of Hadi Al Shmaissani, an Electrical and Computer Engineering stud
 - Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 461, EECE 503P, EECE 503N, PHIL 200B and CMPS 262, direct LinkedIn article links, a sharper portrait.
 - Decisions pending: phone number public or not; a real contact form through n8n; self hosted visitor stats; a web CV page; grades per course; home project order and cuts; an Arabic version.
 - Keep the GPA and honor list wording on Home, About and Courses current each term.
+- The VPS behind the Homelab project was deleted in December 2026, so that page describes services that are offline. Hadi decides: past tense, remove the project, or update it after a rebuild.
+- Still missing from `site/`: `cv.pdf`, `portfolio.pdf`, and every file in `site/certs/` except `harvard-team-byte.pdf`. Links to them are broken until Hadi sends them.

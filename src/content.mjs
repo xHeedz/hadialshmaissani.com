@@ -214,7 +214,7 @@ export const projects = [
     slug: 'homelab', file: 'project-homelab.html', title: 'Homelab and Alfred', cat: 'sys', year: 'Ongoing', sort: 2026.65,
     result: 'Running', context: 'Personal infrastructure', role: 'Solo',
     summary: 'My own cloud on a VPS and a laptop, plus an assistant that lives on it.',
-    overview: 'Passwords, files, notes and photos on servers I run myself, joined by a WireGuard tunnel between a VPS and a GPU laptop. Fully open source. This site runs on it too, along with Alfred, my assistant bot.',
+    overview: 'Passwords, files, notes and photos on servers I run myself, joined by a WireGuard tunnel between a VPS and a GPU laptop. Fully open source, with Alfred, my assistant bot, on top.',
     points: [
       'Vaultwarden, Nextcloud, Joplin and Immich in Docker on the VPS; Ollama and Open WebUI on the laptop GPU.',
       'nginx at the edge with ssl_preread routing, Caddy as reverse proxy with certificates through deSEC DNS.',
@@ -329,7 +329,7 @@ export const looks = {
   'fourier': { tagline: 'Fourier from scratch, tested on my own voice.', bg: '#fde9ee', dark: 0 , accent: '#c2255c', accentD: '#f783ac' },
   'soc-pipeline': { tagline: 'Firewall logs in. Triaged incidents out.', bg: '#0b1018', dark: 1, video: 'soc', heroVideo: 1 , accent: '#0c8599', accentD: '#3bc9db' },
   'smart-lab': { tagline: 'Check in, get a desk, stay safe.', bg: '#e6f2e2', dark: 0 , accent: '#2b8a3e', accentD: '#51cf66' },
-  'homelab': { tagline: 'My own cloud. This site runs on it.', bg: '#1c1c1e', dark: 1 , accent: '#0066ff', accentD: '#4f9dff' },
+  'homelab': { tagline: 'My own cloud, built from scratch.', bg: '#1c1c1e', dark: 1 , accent: '#0066ff', accentD: '#4f9dff' },
   'leak-localizer': { tagline: 'Find a buried leak by listening in two places.', bg: '#e3f0fa', dark: 0 , accent: '#1971c2', accentD: '#4dabf7' },
   'fpga-labs': { tagline: 'From logic gates to bare-metal RISC-V.', bg: '#fbe9e6', dark: 0 , accent: '#c92a2a', accentD: '#ff8787' },
   'arm-riscv': { tagline: 'Which chip should IoT in Lebanon run on?', bg: '#0e1828', dark: 1 , accent: '#3b5bdb', accentD: '#748ffc' },
