@@ -1067,6 +1067,7 @@ body[data-page="contact"] .foot { margin-top: 0; } body[data-page="contact"] .fo
   .dock-bar { position: relative; display: flex; height: 60px; padding: 5px; transition: height .5s var(--ease); }
   .dock-i { position: relative; z-index: 1; flex: 1 1 0; display: grid; place-content: center; justify-items: center; gap: 1px; border-radius: 25px; color: #c9c9cf; font-size: 11px; font-weight: 500; line-height: 1.25; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   .dock-i svg { width: 24px; height: 24px; overflow: visible; } .dock-i span { height: 14px; transition: height .4s var(--ease), opacity .25s; }
+  @media (max-width: 374px) { .dock-i { font-size: 10px; letter-spacing: -.02em; } }
   .dock-i.on { color: #0b0b0d; } .dock-i.on span { font-weight: 600; }
   .dock-pill { position: absolute; left: 0; top: 5px; bottom: 5px; width: 60px; border-radius: 25px; background: #f5f5f7; opacity: 0; }
   .dock-i .saved-n { position: absolute; left: 54%; top: 1px; margin: 0; color: #fff; background: #e5261f; }
@@ -1082,7 +1083,7 @@ body[data-page="contact"] .foot { margin-top: 0; } body[data-page="contact"] .fo
   .hold-pop a { min-height: 44px; display: flex; align-items: center; padding: 0 1rem; border-radius: 14px; font-size: 16px; font-weight: 500; } .hold-pop a:active { background: rgba(255, 255, 255, .14); }
   @keyframes popIn { from { scale: .5; opacity: 0; } }
   .dock-i:active svg { scale: .86; } .dock-i svg { transition: scale .35s var(--spring); }
-  .dock-i.hit .i-roof { animation: iUp .5s var(--spring); } .dock-i.hit .i-door { animation: iUp .5s .06s var(--spring); } .dock-i.hit .i-a, .dock-i.hit .i-head { animation: iPop .45s var(--spring); } .dock-i.hit .i-b { animation: iPop .45s .06s var(--spring); } .dock-i.hit .i-c { animation: iPop .45s .12s var(--spring); } .dock-i.hit .i-d { animation: iPop .45s .18s var(--spring); } .dock-i.hit .i-flap { animation: iFlap .55s var(--ease); }
+  .dock-i.hit .i-roof { animation: iUp .5s var(--spring); } .dock-i.hit .i-door { animation: iUp .5s .06s var(--spring); } .dock-i.hit .i-a, .dock-i.hit .i-head { animation: iPop .45s var(--spring); } .dock-i.hit .i-b { animation: iPop .45s .06s var(--spring); } .dock-i.hit .i-c { animation: iPop .45s .12s var(--spring); } .dock-i.hit .i-d { animation: iPop .45s .18s var(--spring); } .dock-i.hit .i-page { animation: iPop .45s var(--spring); } .dock-i.hit .i-flap { animation: iFlap .55s var(--ease); }
   .dock-i [class^="i-"] { transform-box: fill-box; transform-origin: 50% 50%; }
   @keyframes iUp { 40% { transform: translateY(-4px); } } @keyframes iPop { 45% { transform: scale(.55); } } @keyframes iFlap { 50% { transform: scaleY(-1) translateY(6px); } }
   .find, .nav .switch { display: none; }
