@@ -201,12 +201,12 @@ function head({ title, desc = C.site.description, page, file, three = false, acc
 
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.5" fill="#0b0b0d"/><g transform="matrix(.76 0 0 .76 7.68 7.68)"><path fill="#fff" d="${MARK.over}"/><path fill="#ff6a2b" d="${MARK.under}"/></g></svg>\n`;
 
-const DOCK = [['index.html', 'Home', 'home'], ['projects.html', 'Projects', 'projects'], ['about.html', 'About', 'about'], ['skills.html', 'Skills', 'skills'], ['contact.html', 'Contact', 'contact']];
-const HOLD = { 'projects.html': Object.entries(C.categories).map(([k, l]) => [`projects.html#${k}`, l]), 'about.html': [['about.html#experience', 'Experience'], ['about.html#awards-and-honors', 'Awards'], ['about.html#certificates', 'Certificates']], 'skills.html': [['courses.html', 'Courses'], ['skills.html', 'Skills']], 'contact.html': [[`mailto:${C.site.email}`, 'Email me'], [C.site.phoneHref, 'Call'], [C.site.linkedin, 'LinkedIn']] };
+const DOCK = [['index.html', 'Home', 'home'], ['projects.html', 'Projects', 'projects'], ['about.html', 'About', 'about'], ['skills.html', 'Skills', 'skills'], ['courses.html', 'Courses', 'courses'], ['contact.html', 'Contact', 'contact']];
+const HOLD = { 'projects.html': Object.entries(C.categories).map(([k, l]) => [`projects.html#${k}`, l]), 'about.html': [['about.html#experience', 'Experience'], ['about.html#awards-and-honors', 'Awards'], ['about.html#certificates', 'Certificates']], 'contact.html': [[`mailto:${C.site.email}`, 'Email me'], [C.site.phoneHref, 'Call'], [C.site.linkedin, 'LinkedIn']] };
 
 function foot({ scripts = [], three = false, traffic = false, hardware = false, covers = false, page, file = '' }) {
   const s = ['assets/vendor/gsap.min.js', 'assets/vendor/ScrollTrigger.min.js', 'assets/vendor/lenis.min.js', 'assets/js/site.js', 'assets/js/ui.js', 'assets/js/fx.js', ...scripts];
-  const at = page === 'project' ? 'projects.html' : page === 'courses' ? 'skills.html' : file;
+  const at = page === 'project' ? 'projects.html' : file;
   return `</main>
 <footer class="foot">
   <div class="foot-in wrap">
