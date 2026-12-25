@@ -14,6 +14,8 @@ const out = path.resolve(root, '../site');
 // cache key for css and js: changes only when those files change, so rebuilds without asset edits leave the HTML untouched
 const assetDir = path.join(out, 'assets');
 const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js', 'js/macbook.js', 'js/mark.js', 'css/demos.css', ...fs.readdirSync(path.join(assetDir, 'js/demos')).map((f) => `js/demos/${f}`)].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+// modules imported by other modules get the version too, or a visitor could run a new scene with an old model
+const IMPORTS = JSON.stringify({ imports: { three: './assets/vendor/three/three.module.js', 'three/addons/': './assets/vendor/three/addons/', ...Object.fromEntries(['stage', 'models', 'macbook', 'print', 'mark', 'traffic-demo'].map((m) => [`./assets/js/${m}.js`, `./assets/js/${m}.js?v=${V}`])) } });
 
 // visible text never shows a hyphen; names that need one are kept
 const KEEP = ['RISC-V', 'RED-V', 'NCA-GENL', 'NCA-AIIO', 'Cortex-M'];
@@ -177,7 +179,8 @@ function head({ title, desc = C.site.description, page, file, three = false, acc
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css?v=${V}">${isProject ? `\n<link rel="stylesheet" href="assets/css/demos.css?v=${V}">` : ''}
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
-${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>\n` : ''}<script>${page === 'nf' ? '' : `if(location.hostname==='${new URL(C.site.url).hostname}'&&/\\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(index)?\\.html$/,'')+location.search+location.hash);`}(function(d){d.classList.add('js');addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
+<script type="importmap">${IMPORTS}</script>
+<script>${page === 'nf' ? '' : `if(location.hostname==='${new URL(C.site.url).hostname}'&&/\\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(index)?\\.html$/,'')+location.search+location.hash);`}(function(d){d.classList.add('js');addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="${page}" id="top"${accent ? ` style="--accent:${accent[0]};--accent-l:${accent[0]};--accent-d:${accent[1]}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
