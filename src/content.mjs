@@ -381,7 +381,7 @@ export const experience = [
   ['Teaching Assistant and Coding Coach', 'EECE 330, AUB, with Dr. Ibrahim Issa', 'Fall 2026', 'Weekly sessions and grading, from dynamic arrays, linked lists and trees to heaps, hash tables, graphs and shortest paths. Wrote the C++ setup guide, the session summaries and the review quizzes.'],
   ['Teaching Assistant', 'FEAA 200, AUB', 'Fall 2025', 'Supported the faculty wide first year Introduction to Engineering and Architecture course.'],
   ['Operations Manager and Technical Expert', 'Nabd El Madina NGO', '2024 to 2026', 'Ran daily operations for a free community clinic and fitness centre in Beirut: staffing, schedules, supplies, volunteer training and events.'],
-  ['STEM Tutor', 'Studify', '2024 to 2026', 'Mathematics, physics and introductory programming.'],
+  ['STEM Tutor and Education Coordinator', 'Studify', '2024 to 2026', 'Mathematics, physics and introductory programming.'],
 ];
 
 export const honors = [
@@ -435,14 +435,14 @@ export const about = {
     ['Languages', 'Arabic (native), English (fluent), French (DELF B1), Spanish (beginner)'],
   ],
   orgs: [
-    ['Engineering Student Society', 'Web Development Officer', 'Built the ESS website, its members only card page and a blueprint style home redesign.'],
-    ['IEEE AUB', 'Outreach Officer', 'One of five outreach officers. I contact companies, founders and alumni for talks and workshops.'],
-    ['ACM AUB', 'AI Committee', 'Committee work and outreach to possible partners.'],
-    ['IEEE WIE AUB', 'Member at Large', 'Volunteered at a high school engineering summer camp.'],
+    ['Engineering Student Society', 'Web Development Officer, sub cabinet', 'Since 2026. Built the ESS website, its members only card page and a blueprint style home redesign.'],
+    ['IEEE AUB', 'Outreach Officer, sub cabinet', 'Since fall 2026. One of five outreach officers. I contact companies, founders and alumni for talks and workshops.'],
+    ['ACM AUB', 'AI Committee, sub cabinet', 'Since fall 2026. Committee work and outreach to possible partners.'],
+    ['IEEE WIE AUB', 'Member at Large, sub cabinet', 'Since fall 2026. Volunteered at AI4HER, a day about AI for high school girls.'],
     ['Engineering Tutoring Center', 'Operations and Logistics', 'Work study position. I help organise review sessions, contact tutors and professors, and keep track of tutors’ hours.'],
     ['Bridging the Gap', 'Outreach volunteer', 'Control systems workshops for Grades 10 to 12, with Prof. Naseem Daher. I built and tested the circuit and robotic car kits.'],
     ['AI Mission, MSFEA', 'Web', 'Built the AI Weekend website.'],
-    ['MSFEA Pipeline Initiative', 'Volunteer', 'Three days at the High School Engineering and Design Day, August 2026.'],
+    ['MSFEA Pipeline Initiative', 'Volunteer', 'Three days at the High School Engineering and Design Day, a summer camp run with IEEE WIE, August 2026.'],
     ['AUB Honor Society', 'Member', 'Member since 2024.'],
   ],
   certificates: [
@@ -482,7 +482,6 @@ export const journey = [
     ['Spring', 'Finished VIPP 201A: report and presentation', 'project-driver-index.html'],
     ['Apr', 'ByteMed at the Harvard HSIL Hackathon', 'project-bytemed.html'],
     ['Mar', 'Build It Weekend 8.0'],
-    ['Early', 'Elected ESS Web Development Officer'],
     ['Feb', '1st place, AI4Purpose Student Track', 'project-fire-reporting.html'],
     ['Jan', 'Joined Prof. Daher’s research group'],
   ]],
