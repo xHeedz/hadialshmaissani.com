@@ -24,77 +24,6 @@
 
   const demos = {};
 
-  /* ============================================================ 3ayn: distance, direction and when to speak */
-  demos.announcer = () => {
-    mount(`<div class="dm">
-      <div class="dm-stage" style="touch-action:none"><svg viewBox="0 0 520 420" data-st></svg></div>
-      <div class="dm-side">
-        <div class="dm-out"><span class="dm-label">Last thing 3ayn said</span><p class="dm-say" data-say >Nothing yet.</p></div>
-        <div class="dm-mono" data-geo></div>
-        <div class="dm-row"><label class="dm-check"><input type="checkbox" data-stale> The picture arrives 2 seconds late</label></div>
-        <div class="dm-row"><label class="dm-check"><input type="checkbox" data-voice> Speak aloud</label></div>
-        <div class="dm-mono" data-count></div>
-        <p class="dm-status" data-status>The wearer faces 12 o’clock.</p>
-      </div></div>`);
-    const st = $('[data-st]'), cx = 260, cy = 212, PX_PER_M = 28, STEP = 0.7;
-    
-    st.innerHTML = `<rect x="14" y="14" width="492" height="392" rx="10" fill="#fff" stroke="#1d1d1f" stroke-width="7"/><path d="M190 406h92" stroke="#fff" stroke-width="12"/><path d="M190 406a92 92 0 0 1 92-80v80" fill="none" stroke="#b9b9c0" stroke-width="2.500"/>
-      <rect x="20" y="20" width="84" height="150" rx="12" fill="#e9e4f7"/><rect x="29" y="29" width="66" height="34" rx="10" fill="#fff" stroke="#c9bfe8" stroke-width="2"/><text x="62" y="112" text-anchor="middle" font-size="16" fill="#5b4b8a">Bed</text>
-      <rect x="410" y="318" width="90" height="82" rx="12" fill="#f1e2cf"/><text x="455" y="364" text-anchor="middle" font-size="16" fill="#7a5524">Table</text>
-      <path d="M${cx} ${cy}L${cx - 116} 22H${cx + 116}Z" fill="#ff6a2b" opacity=".13"/>${[2, 4, 6].map((n) => `<circle cx="${cx}" cy="${cy}" r="${n * STEP * PX_PER_M}" fill="none" stroke="#a5a5ad" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/><text x="${cx}" y="${cy + n * STEP * PX_PER_M - 5}" text-anchor="middle" font-size="15" font-weight="500" fill="#5c5c61" stroke="#fff" stroke-width="5" paint-order="stroke">${n} steps</text>`).join('')}`;
-    for (let hr = 1; hr <= 12; hr++) { const a = (hr / 12) * Math.PI * 2, t = svgEl('text', { x: cx + Math.sin(a) * 168, y: cy - Math.cos(a) * 168 + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600, fill: '#1d1d1f', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }, st); t.textContent = hr; }
-    const ray = svgEl('line', { x1: cx, y1: cy, stroke: '#d9480f', 'stroke-width': 4, 'stroke-dasharray': '1 10', 'stroke-linecap': 'round' }, st);
-    const you = svgEl('g', {}, st); you.innerHTML = `<ellipse cx="${cx}" cy="${cy + 5}" rx="31" ry="14" fill="#2b3040"/><circle cx="${cx}" cy="${cy}" r="14" fill="#5a3a26"/><path d="M${cx - 15} ${cy - 9}h30M${cx - 14} ${cy - 9}v10M${cx + 14} ${cy - 9}v10" stroke="#ff6a2b" stroke-width="5" stroke-linecap="round" fill="none"/>`;
-    const chair = svgEl('g', { style: 'cursor:grab' }, st); chair.innerHTML = '<circle r="34" fill="transparent"/><rect x="-19" y="-17" width="38" height="36" rx="8" fill="#ff9d6e" stroke="#1d1d1f" stroke-width="3"/><rect x="-21" y="-25" width="42" height="12" rx="6" fill="#d9480f" stroke="#1d1d1f" stroke-width="3"/>';
-    const lab = svgEl('text', { 'font-size': 18, 'font-weight': 600, fill: '#1d1d1f', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke' }, st);
-    let ox = cx + 80, oy = cy - 90, drag = false;
-    const toLocal = (e) => { const p = st.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(st.getScreenCTM().inverse()); };
-    st.addEventListener('pointerdown', (e) => { drag = true; st.setPointerCapture(e.pointerId); const p = toLocal(e); ox = p.x; oy = p.y; frameIn(); });
-    st.addEventListener('pointermove', (e) => { if (!drag) return; const p = toLocal(e); ox = Math.max(46, Math.min(476, p.x)); oy = Math.max(48, Math.min(376, p.y)); frameIn(); });
-    st.addEventListener('pointerup', () => (drag = false));
-
-    // announcer state, as in steps/announcer.py: hysteresis on both quantities, a rate limit, a staleness guard
-    let saidClock = null, saidSteps = null, lastSpoke = 0, frames = 0, spoken = 0;
-    const HYST_DEG = 7, HYST_M = 0.2, MIN_GAP = 1400;
-    const frameIn = () => {
-      frames++;
-      const dx = (ox - cx) / PX_PER_M, dy = (cy - oy) / PX_PER_M;
-      const dist = Math.hypot(dx, dy);
-      let ang = (Math.atan2(dx, dy) * 180) / Math.PI; if (ang < 0) ang += 360;
-      chair.setAttribute('transform', `translate(${ox} ${oy})`);
-      ray.setAttribute('x2', ox); ray.setAttribute('y2', oy);
-      const left = ox > 330; lab.setAttribute('text-anchor', left ? 'end' : 'start'); lab.setAttribute('x', ox + (left ? -30 : 30)); lab.setAttribute('y', oy + 6);
-      const rawClock = ((Math.round(ang / 30) + 11) % 12) + 1;
-      const rawSteps = Math.max(1, Math.round(dist / STEP));
-      lab.textContent = `${rawSteps} steps, ${rawClock} o’clock`;
-      $('[data-geo]').textContent = `The chair is ${dist.toFixed(1)} m away.`;
-      const status = $('[data-status]');
-      if ($('[data-stale]').checked) { status.textContent = 'The picture is 2 seconds old. 3ayn says nothing, because a late answer is worse than no answer.'; count(); return; }
-      // hysteresis: only accept a new clock position once the angle is clearly past the boundary
-      let clock = saidClock;
-      if (saidClock === null) clock = rawClock;
-      else {
-        const centre = (saidClock % 12) * 30; let diff = Math.abs(ang - centre); diff = Math.min(diff, 360 - diff);
-        if (diff > 15 + HYST_DEG) clock = rawClock;
-      }
-      let steps = saidSteps;
-      if (saidSteps === null || Math.abs(dist - saidSteps * STEP) > STEP / 2 + HYST_M) steps = rawSteps;
-      const changed = clock !== saidClock || steps !== saidSteps;
-      const now = performance.now();
-      if (!changed) { status.textContent = 'The answer is still the same, so it stays silent.'; count(); return; }
-      if (now - lastSpoke < MIN_GAP) { status.textContent = 'The answer changed, but it spoke a moment ago. It waits.'; count(); setTimeout(() => { if (!drag) frameIn(); }, MIN_GAP - (now - lastSpoke) + 30); return; }
-      saidClock = clock; saidSteps = steps; lastSpoke = now; spoken++;
-      const en = `Chair, ${steps} step${steps === 1 ? '' : 's'}, ${clock} o’clock.`;
-      $('[data-say]').textContent = en;
-      status.textContent = 'It spoke, because the answer changed.';
-      if ($('[data-voice]').checked && 'speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(en)); }
-      count();
-    };
-    const count = () => ($('[data-count]').textContent = `Looked ${frames} time${frames === 1 ? '' : 's'}, spoke ${spoken} time${spoken === 1 ? '' : 's'}.`);
-    $('[data-stale]').addEventListener('change', frameIn);
-    frameIn();
-  };
-
   /* ============================================================ MEDAIGENCY severity (src/SeverityCalculator.java) */
   demos.severity = () => {
     const EV = {
@@ -191,55 +120,6 @@
     };
     $('[data-fam]').addEventListener('click', (e) => { const b = e.target.closest('.dm-btn'); if (!b) return; $$('[data-fam] .dm-btn').forEach((x) => x.classList.toggle('is-on', x === b)); draw(b.dataset.f); });
     draw('cls');
-  };
-
-  /* ============================================================ ByteMed: four handoffs */
-  demos.bytemed = () => {
-    const S = [
-      ['Patient intake', 'Streamlit chat with Gemini', `<div class="bm-chat">
-        <p class="bm-b bot">Hi, I’m here to get you seen faster. What brought you in today?</p>
-        <p class="bm-b me">My chest feels tight and I get out of breath on the stairs. Since yesterday.</p>
-        <p class="bm-b bot">Thank you. Any fever, or a history of heart or lung problems?</p>
-        <p class="bm-b me">Slight fever last night. I have asthma.</p></div>`],
-      ['Structured record', 'FastAPI turns the chat into a patient record', `<pre class="p-code" style="margin:0">{
-  "chief_complaint": "chest tightness, dyspnoea on exertion",
-  "onset": "1 day",
-  "symptoms": ["chest tightness", "shortness of breath", "fever"],
-  "history": ["asthma"],
-  "recommended_labs": ["CBC", "CRP", "chest X ray"],
-  "session": "qr-7f3a"
-}</pre>`],
-      ['Nurse portal', 'Scanning the QR code opens the summary', `<div style="display:grid;grid-template-columns:120px 1fr;gap:1.2rem;align-items:start">
-        <div data-qr style="aspect-ratio:1;display:grid;grid-template-columns:repeat(11,1fr);gap:2px;padding:8px;border:1px solid var(--line-3)"></div>
-        <div style="display:grid;gap:.5rem"><strong style="font-size:1.1rem">Adult, asthma history</strong><span style="color:var(--ink-2)">Chest tightness and exertional breathlessness for one day, low grade fever.</span><span class="dm-mono">Suggested labs: CBC, CRP, chest X ray</span></div></div>`],
-      ['Results portal', 'Lab values read against the symptoms', `<table class="pipe" style="font-size:15px"><thead><tr><th style="text-align:left;padding-left:.7rem">Test</th><th>Value</th><th>Range</th><th>Flag</th></tr></thead><tbody>
-        <tr><th>WBC</th><td>13.8</td><td>4.0 to 11.0</td><td style="color:var(--c)">high</td></tr>
-        <tr><th>CRP</th><td>42</td><td>under 5</td><td style="color:var(--c)">high</td></tr>
-        <tr><th>Hemoglobin</th><td>14.1</td><td>13.5 to 17.5</td><td>normal</td></tr></tbody></table>
-        <p class="dm-mono" style="margin-top:.8rem">Raised markers fit the reported fever. Suggested follow up: pulmonology.</p>`],
-    ];
-    mount(`<div class="dm">
-      <div class="dm-stage" style="padding:1.6rem"><div data-view></div></div>
-      <div class="dm-side">
-        <ol data-steps style="display:grid;gap:.4rem">${S.map(([t, s], i) => `<li><button class="dm-btn${i ? '' : ' is-on'}" data-i="${i}" style="width:100%;text-align:left;height:auto;padding:.6rem .8rem"><span class="dm-mono">${i + 1}</span> ${t}<br><span style="font-weight:400;color:var(--ink-3)">${s}</span></button></li>`).join('')}</ol>
-        <div class="dm-row"><button class="dm-btn" data-prev>Back</button><button class="dm-btn" data-next>Next handoff</button></div>
-        <p class="dm-status">Illustrative session written for this demo. No real patient data.</p>
-      </div></div>
-      <style>.bm-chat{display:grid;gap:.6rem}.bm-b{max-width:80%;padding:.6rem .85rem;border-radius:10px;font-size:16px;line-height:1.45}.bm-b.bot{background:var(--bg-3);color:var(--ink)}.bm-b.me{justify-self:end;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink)}</style>`);
-    let i = 0;
-    const show = (n) => {
-      i = Math.max(0, Math.min(S.length - 1, n));
-      const v = $('[data-view]'); v.innerHTML = `<p class="dm-label" style="margin-bottom:1rem">${S[i][1]}</p>${S[i][2]}`;
-      $$('[data-steps] .dm-btn').forEach((b, k) => b.classList.toggle('is-on', k === i));
-      const qr = $('[data-qr]');
-      if (qr) { let s = 31; for (let k = 0; k < 121; k++) { s = (s * 16807) % 2147483647; const r = Math.floor(k / 11), c = k % 11; const fixed = (r < 3 && c < 3) || (r < 3 && c > 7) || (r > 7 && c < 3); const e = document.createElement('i'); e.style.background = fixed || s % 3 === 0 ? 'var(--ink)' : 'transparent'; qr.appendChild(e); } }
-      if (motion && window.gsap) gsap.from(v.children, { opacity: 0, y: 10, duration: 0.5, stagger: 0.06, ease: 'power3.out' });
-      $('[data-prev]').disabled = i === 0; $('[data-next]').disabled = i === S.length - 1;
-    };
-    $('[data-steps]').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); b && show(+b.dataset.i); });
-    $('[data-prev]').addEventListener('click', () => show(i - 1));
-    $('[data-next]').addEventListener('click', () => show(i + 1));
-    show(0);
   };
 
   /* ============================================================ Leak localizer: real cross correlation */
@@ -408,49 +288,6 @@
     draw();
   };
 
-  /* ============================================================ FPGA / RED-V */
-  demos.fpga = () => {
-    mount(`<div class="dm">
-      <div class="dm-stage fp-stage">
-        <figure class="fp"><figcaption>LCD screen</figcaption><canvas data-lcd width="1164" height="300" role="img" aria-label="The LCD writes HADI and JAWAD, one letter at a time"></canvas></figure>
-        <div class="fp-row"><figure class="fp"><figcaption>Seven segment digit</figcaption><div class="fp-seg"><svg viewBox="0 0 70 120" width="70" data-seg></svg></div></figure><figure class="fp"><figcaption>The same number in 4 bits</figcaption><div data-bits class="fp-bits"></div></figure></div>
-      </div>
-      <div class="dm-side">
-        <div class="dm-row"><button class="dm-btn" data-replay>Write on the screen again</button></div>
-        <div class="dm-row" data-mode><button class="dm-btn is-on" data-m="basic">Count by itself</button><button class="dm-btn" data-m="incdec">Up and down</button><button class="dm-btn" data-m="reset">With a reset</button></div>
-        <div class="dm-row"><button class="dm-btn" data-inc disabled>Up</button><button class="dm-btn" data-dec disabled>Down</button><button class="dm-btn" data-rst disabled>Reset</button></div>
-        <p class="dm-status" data-status></p>
-      </div></div>`);
-    const segs = { a: 'M12 6h46l-6 6H18z', b: 'M60 8v46l-6-4V14z', c: 'M60 66v46l-6-6V70z', d: 'M12 114h46l-6-6H18z', e: 'M10 66v46l6-6V70z', f: 'M10 8v46l6-4V14z', g: 'M14 60l6-5h30l6 5-6 5H20z' };
-    const HEX = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg', 'abcefg', 'cdefg', 'adef', 'bcdeg', 'adefg', 'aefg'];
-    const sv = $('[data-seg]'); const P = {}; Object.entries(segs).forEach(([k, d]) => (P[k] = svgEl('path', { d }, sv)));
-    const bits = $('[data-bits]'); for (let i = 3; i >= 0; i--) { const b = document.createElement('span'); b.dataset.b = i;  bits.appendChild(b); }
-    let v = 0, mode = 'basic', tmr = null;
-    const show = () => { const on = HEX[v & 15]; Object.entries(P).forEach(([k, p]) => p.setAttribute('fill', on.includes(k) ? '#ff3b30' : '#3a1512')); $$('[data-b]', bits).forEach((b) => { const lit = (v >> +b.dataset.b) & 1; b.textContent = lit; b.classList.toggle('on', !!lit); }); };
-    const msg = { basic: 'The program reads the chip’s clock again and again, and adds one every 32,768 ticks. No interrupts and no operating system.', incdec: 'The same loop, but a button now chooses if the count goes up or down.', reset: 'Adds a reset input that zeroes the count.' };
-    const setMode = (m) => {
-      mode = m; v = 0; show(); clearInterval(tmr);
-      $('[data-inc]').disabled = m === 'basic'; $('[data-dec]').disabled = m === 'basic'; $('[data-rst]').disabled = m !== 'reset';
-      $('[data-status]').textContent = msg[m];
-      if (m === 'basic') tmr = setInterval(() => { v = (v + 1) & 15; show(); }, 650);
-    };
-    $('[data-mode]').addEventListener('click', (e) => { const b = e.target.closest('.dm-btn'); if (!b) return; $$('[data-mode] .dm-btn').forEach((x) => x.classList.toggle('is-on', x === b)); setMode(b.dataset.m); });
-    $('[data-inc]').addEventListener('click', () => { v = (v + 1) & 15; show(); });
-    $('[data-dec]').addEventListener('click', () => { v = (v + 15) & 15; show(); });
-    $('[data-rst]').addEventListener('click', () => { v = 0; show(); });
-    // a character LCD: five by seven dots for every letter
-    const GLYPH = { H: '10001100011000111111100011000110001', A: '01110100011000111111100011000110001', D: '11110100011000110001100011000111110', I: '01110001000010000100001000010001110', J: '00111000100001000010000101001001100', W: '10001100011000110101101011010101010' };
-    const lcd = (rows) => { const g = $('[data-lcd]').getContext('2d'); g.fillStyle = '#b9d62f'; g.fillRect(0, 0, 1164, 300); for (let r = 0; r < 2; r++) for (let c = 0; c < 16; c++) for (let k = 0; k < 35; k++) { const on = GLYPH[(rows[r] || '')[c]]?.[k] === '1'; g.fillStyle = on ? '#1c2a05' : 'rgba(60,80,10,.09)'; g.fillRect(36 + c * 69 + (k % 5) * 12, 30 + r * 126 + Math.floor(k / 5) * 16, 10, 14); } };
-    let lt = [];
-    const typeLcd = () => {
-      lt.forEach(clearTimeout); lt = [];
-      const W1 = 'HADI', W2 = 'JAWAD', show2 = (a, b) => lcd([W1.slice(0, a), W2.slice(0, b)]); if (!motion) { show2(4, 5); return; } show2(0, 0);
-      for (let i = 1; i <= 4; i++) lt.push(setTimeout(() => show2(i, 0), i * 300)); for (let i = 1; i <= 5; i++) lt.push(setTimeout(() => show2(4, i), 1700 + i * 300));
-    };
-    $('[data-replay]').addEventListener('click', typeLcd);
-    setMode('basic'); typeLcd();
-  };
-
   /* ============================================================ ARM vs RISC-V (visuals/visuals.py) */
   demos.arm = () => {
     mount(`<div class="dm">
@@ -583,7 +420,7 @@
         <div class="dm-out" style="gap:.7rem"><span class="dm-label">What if someone presses 3 and 7 together?</span>
         <div class="dm-row" data-pol><button class="dm-btn is-on" data-p="0">Take the lower</button><button class="dm-btn" data-p="1">Take the higher</button><button class="dm-btn" data-p="2">Ignore both</button></div>
         <p class="dm-mono" data-enc></p></div>
-        <p class="dm-status">Every key alone and every pair of keys was tested, 78 cases in total.</p>
+        <p class="dm-status">The test presses every key alone, every pair, and a few more at once: 90 checks.</p>
       </div></div>`);
     const boxes = $$('[data-disp] span'), sf = $('[data-sf]'), lcd = $('[data-disp]'); let ent = [], locked = true, wait;
     const clear = () => { clearTimeout(wait); ent = []; lcd.className = 'sf-lcd'; boxes.forEach((b) => { b.textContent = ''; }); };
@@ -604,11 +441,13 @@
     enc(0);
   };
 
-  if (demos[key]) {
+  // the bigger demos live in demos/<key>.js, which only their own page loads
+  window.DEMO = { root, demos, motion, $, $$, css, mount, fill, slider, bindSliders, svgEl, tween, settle };
+  addEventListener('DOMContentLoaded', () => {
+    if (!demos[key]) return;
     const start = () => { try { demos[key](); } catch (e) { root.innerHTML = '<p class="demo-noscript">This demo could not start in this browser.</p>'; console.error(e); } };
-    if ('IntersectionObserver' in window) {
-      const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ob.disconnect(); start(); } }, { rootMargin: '200px' });
-      ob.observe(root);
-    } else start();
-  }
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ob.disconnect(); start(); } }, { rootMargin: '200px' });
+    ob.observe(root);
+  });
 })();

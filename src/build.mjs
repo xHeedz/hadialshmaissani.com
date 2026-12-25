@@ -13,7 +13,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(root, '../site');
 // cache key for css and js: changes only when those files change, so rebuilds without asset edits leave the HTML untouched
 const assetDir = path.join(out, 'assets');
-const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js'].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js', 'js/macbook.js', 'js/mark.js', 'css/demos.css', ...fs.readdirSync(path.join(assetDir, 'js/demos')).map((f) => `js/demos/${f}`)].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
 
 // visible text never shows a hyphen; names that need one are kept
 const KEEP = ['RISC-V', 'RED-V', 'NCA-GENL', 'NCA-AIIO', 'Cortex-M'];
@@ -175,7 +175,7 @@ function head({ title, desc = C.site.description, page, file, three = false, acc
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=${V}">${page === 'home' || page === 'about' ? `
 <script type="application/ld+json">${JSON.stringify(LD)}</script>` : ''}
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=${V}">
+<link rel="stylesheet" href="assets/css/site.css?v=${V}">${isProject ? `\n<link rel="stylesheet" href="assets/css/demos.css?v=${V}">` : ''}
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
 ${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>\n` : ''}<script>${page === 'nf' ? '' : `if(location.hostname==='${new URL(C.site.url).hostname}'&&/\\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(index)?\\.html$/,'')+location.search+location.hash);`}(function(d){d.classList.add('js');addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
 </head>
@@ -397,7 +397,7 @@ function project(p) {
     </a>
   </nav>
 </article>
-<aside class="drawer" id="drawer" data-drawer aria-label="All projects" hidden><div class="drawer-in"><div class="drawer-top"><h2>All projects</h2><button type="button" class="round" data-drawer-close aria-label="Close">${ICON.close}</button></div><ul>${sorted.map((x) => `<li><a href="${x.file}"${x === p ? ' aria-current="page"' : ''}>${thumb(x, 56, 42)}<span>${esc(x.title)}<small>${esc(x.result)}, ${esc(x.year)}</small></span></a></li>`).join('')}</ul></div></aside>` + foot({ scripts: p.demo ? ['assets/js/demos.js'] : [], three: live, traffic: drive, hardware: !!p.hardware, page: 'project', file: p.file });
+<aside class="drawer" id="drawer" data-drawer aria-label="All projects" hidden><div class="drawer-in"><div class="drawer-top"><h2>All projects</h2><button type="button" class="round" data-drawer-close aria-label="Close">${ICON.close}</button></div><ul>${sorted.map((x) => `<li><a href="${x.file}"${x === p ? ' aria-current="page"' : ''}>${thumb(x, 56, 42)}<span>${esc(x.title)}<small>${esc(x.result)}, ${esc(x.year)}</small></span></a></li>`).join('')}</ul></div></aside>` + foot({ scripts: p.demo ? ['assets/js/demos.js', `assets/js/demos/${p.demo.key}.js`].filter((f) => fs.existsSync(path.join(out, f))) : [], three: live, traffic: drive, hardware: !!p.hardware, page: 'project', file: p.file });
 }
 
 /* ------------------------------------------------------------ about */
@@ -531,16 +531,16 @@ function contactPage() {
   const [user, host] = C.site.email.split('@');
   const letters = (t) => [...t].map((c) => `<i>${c}</i>`).join('');
   const ways = [['linkedin', 'LinkedIn', C.site.name, C.site.linkedin], ['github', 'GitHub', C.site.github.split('/').pop(), C.site.github], ['phone', 'Phone', C.site.phone, C.site.phoneHref], ['gmail', 'Gmail', C.site.email2, `mailto:${C.site.email2}`]];
-  return head({ title: 'Contact', page: 'contact', file: 'contact.html', og: 'contact', desc: 'Contact Hadi Shmaissani. Open to summer 2027 internships and research.' }) + `
+  return head({ title: 'Contact', page: 'contact', file: 'contact.html', three: true, og: 'contact', desc: 'Contact Hadi Shmaissani. Open to summer 2027 internships and research.' }) + `
 <section class="reach wrap">
   <header class="reach-top"><h1>Contact</h1><p>Open to summer 2027 internships and research. I reply within a day.</p></header>
   <div class="reach-mail"><a class="mail" href="mailto:${C.site.email}" aria-label="${C.site.email}" data-mail><span aria-hidden="true">${letters(user)}<i class="at">@</i></span><span aria-hidden="true">${letters(host)}</span></a>
     <button class="btn solid" type="button" data-copy="${C.site.email}">Copy</button></div>
   <ul class="reach-list">${ways.map(([k, l, t, h]) => `<li><a href="${h}"${h.startsWith('https') ? ' target="_blank" rel="noopener"' : ''}>${WAY[k]}<span>${l}</span><strong>${esc(t)}</strong></a></li>`).join('')}</ul>
   ${ready('cv.pdf') || ready('portfolio.pdf') ? `<div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</div>` : ''}
-  <p class="reach-where"><span>Beirut, Lebanon</span><span data-clock>Local time in Beirut</span><span>Barcelona from spring 2027</span></p>
 </section>
-` + foot({ page: 'contact', file: 'contact.html' });
+<div class="earth" data-scene="globe" role="img" aria-label="A globe with a line from Beirut, where I am now, to Barcelona, where I study from spring 2027"><canvas aria-hidden="true"></canvas><p class="pin" data-pin><span class="pin-in"><b>Beirut</b><small data-clock>now</small></span></p><p class="pin left" data-pin><span class="pin-in"><b>Barcelona</b><small>from spring 2027</small></span></p></div>
+` + foot({ page: 'contact', file: 'contact.html', three: true });
 }
 
 function notFound() {

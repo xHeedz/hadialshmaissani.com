@@ -374,30 +374,31 @@ export function clubSites() {
 }
 
 /* ------------------------------------------------ dotted globe with Beirut, Barcelona and the arc between them */
+// land as round dots that lie flat on the ball, so they thin out towards the edge
+const dotMaterial = () => new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
 export function globe(dots, { r = 2 } = {}) {
   const g = new THREE.Group();
   const v = (lat, lon, rad = r) => { const a = (lat * Math.PI) / 180, b = (lon * Math.PI) / 180; return new THREE.Vector3(rad * Math.cos(a) * Math.sin(b), rad * Math.sin(a), rad * Math.cos(a) * Math.cos(b)); };
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.992, 72, 54), new THREE.MeshBasicMaterial({ color: 0x1238ff, toneMapped: false })));
-  const pos = new Float32Array((dots.length / 2) * 3);
-  for (let i = 0; i < dots.length; i += 2) { const p = v(dots[i], dots[i + 1], r * 1.003); pos.set([p.x, p.y, p.z], (i / 2) * 3); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.04, sizeAttenuation: true, toneMapped: false })));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.996, 160, 120), new THREE.MeshBasicMaterial({ color: 0x0062e6, toneMapped: false })));
+  const land = new THREE.InstancedMesh(new THREE.CircleGeometry(r * 0.0052, 10), dotMaterial(), dots.length / 2), o = new THREE.Object3D();
+  for (let i = 0; i < dots.length; i += 2) { const p = v(dots[i], dots[i + 1], r * 1.001); o.position.copy(p); o.lookAt(p.multiplyScalar(2)); o.updateMatrix(); land.setMatrixAt(i / 2, o.matrix); }
+  g.add(land);
   const pin = (lat, lon, color) => {
     const p = v(lat, lon, r * 1.012);
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 24, 16), new THREE.MeshBasicMaterial({ color, toneMapped: false })); dot.position.copy(p);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.1, 48), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }));
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(r * 0.014, 24, 16), new THREE.MeshBasicMaterial({ color, toneMapped: false })); dot.position.copy(p);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.02, r * 0.026, 64), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }));
     ring.position.copy(p); ring.lookAt(p.clone().multiplyScalar(2));
     g.add(dot, ring); return { dot, ring };
   };
   const pins = [pin(33.89, 35.5, 0xff9f0a), pin(41.39, 2.17, 0xcff367)];
   const a = v(33.89, 35.5, 1).normalize(), b = v(41.39, 2.17, 1).normalize();
-  const pts = []; for (let i = 0; i <= 64; i++) { const t = i / 64; pts.push(a.clone().lerp(b, t).normalize().multiplyScalar(r * (1.012 + 0.24 * Math.sin(Math.PI * t)))); }
+  const pts = []; for (let i = 0; i <= 64; i++) { const t = i / 64; pts.push(a.clone().lerp(b, t).normalize().multiplyScalar(r * (1.012 + 0.2 * Math.sin(Math.PI * t)))); }
   const curve = new THREE.CatmullRomCurve3(pts);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.02, 8), new THREE.MeshBasicMaterial({ color: 0xffd02e, toneMapped: false }));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, r * 0.0055, 12), new THREE.MeshBasicMaterial({ color: 0xffd02e, toneMapped: false }));
   g.add(tube);
-  const comet = new THREE.Mesh(new THREE.SphereGeometry(0.038, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); g.add(comet);
+  const comet = new THREE.Mesh(new THREE.SphereGeometry(r * 0.012, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); g.add(comet);
   const holder = new THREE.Group(); holder.add(g);
-  g.rotation.order = 'XYZ'; g.rotation.set((38 * Math.PI) / 180, (-19 * Math.PI) / 180, 0);
+  g.rotation.order = 'XYZ'; g.rotation.set((-15 * Math.PI) / 180, (-19 * Math.PI) / 180, 0);
   holder.userData = { pins, tube, curve, comet, inner: g };
   return holder;
 }

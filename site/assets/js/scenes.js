@@ -22,23 +22,24 @@ function progress(el, mode) {
 }
 
 const builders = {
-  /* ------------------------------------------ contact: Beirut now, Barcelona next */
-  globe({ scene, camera }, mode, done, el) {
-    const holder = new THREE.Group(); scene.add(holder);
+  /* ------------------------------------------ contact: the top of the globe is the horizon of the page. Beirut now, Barcelona next */
+  globe(st, mode, done, el) {
+    const cam = st.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40), holder = new THREE.Group(), p = new THREE.Vector3(); st.scene.add(holder);
+    const tags = [...el.querySelectorAll('[data-pin]')];
     let G = null, t0 = null;
-    fetch(el.dataset.dots || 'assets/data/land-dots.json').then((r) => r.json()).then((d) => { G = B.globe(d); holder.add(G); done(); }).catch(() => done(false));
+    fetch(el.dataset.dots || 'assets/data/land-dots.json').then((r) => r.json()).then((d) => { G = B.globe(d, { r: 1 }); holder.add(G); done(); }).catch(() => done(false));
     return (t) => {
       if (!G) return;
       if (t0 === null) t0 = t;
-      const far = camera.aspect < 1 ? clamp(1 / camera.aspect, 1, 1.9) : 1;
-      camera.position.set(0, 0, 8.3 * far); camera.lookAt(0, 0, 0);
-      holder.rotation.y = Math.sin(t * 0.22) * 0.2 + pointer.x * 0.35;
-      holder.rotation.x = pointer.y * 0.18;
-      const u = G.userData, idx = u.tube.geometry.index.count;
-      const draw = smooth(clamp((t - t0 - 0.4) / 1.8));
+      const w = el.clientWidth, h = el.clientHeight, R = Math.max(w * 0.5, Math.min(620, w * 1.15)), air = Math.min(56, h * 0.13);
+      // one unit is the radius; the canvas shows only the cap of the ball
+      cam.left = -w / 2 / R; cam.right = w / 2 / R; cam.top = 1 + air / R; cam.bottom = cam.top - h / R; cam.position.set(0, 0, 10); cam.updateProjectionMatrix();
+      holder.rotation.y = (motion ? Math.sin(t * 0.22) * (w < 760 ? 0.03 : 0.09) + pointer.x * 0.16 : 0); holder.updateMatrixWorld(true);
+      const u = G.userData, idx = u.tube.geometry.index.count, draw = motion ? smooth(clamp((t - t0 - 0.4) / 1.8)) : 1;
       u.tube.geometry.setDrawRange(0, Math.floor((idx * draw) / 6) * 6);
-      u.comet.visible = draw >= 1;
+      u.comet.visible = motion && draw >= 1;
       if (u.comet.visible) u.comet.position.copy(u.curve.getPointAt(((t - t0) * 0.3) % 1));
+      tags.forEach((g, k) => { u.pins[k].dot.getWorldPosition(p).project(cam); g.style.transform = `translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * h}px)`; });
     };
   },
 
@@ -154,7 +155,7 @@ function mount(el) {
   const canvas = el.querySelector('canvas');
   if (!builders[kind] || !canvas) return;
   let st;
-  try { st = stage(canvas, { room: kind !== 'laptop', shadow: kind !== 'globe' && kind !== 'laptop', floor: kind === 'chip', dpr: kind === 'laptop' ? 2 : 1.75, pixels: kind === 'laptop' ? 4.2e6 : Infinity, shadowSize: 1024, env: kind === 'chip' ? 0.7 : 0.55 }); }
+  try { st = stage(canvas, { room: kind !== 'laptop' && kind !== 'globe', shadow: kind !== 'globe' && kind !== 'laptop', floor: kind === 'chip', dpr: kind === 'laptop' ? 2 : 1.75, pixels: kind === 'laptop' ? 4.2e6 : Infinity, shadowSize: 1024, env: kind === 'chip' ? 0.7 : 0.55 }); }
   catch (e) { return; }
   const press = PRINT[kind] && printer(st.renderer, PRINT[kind]);
   const item = { el, mode, st, kind, slow: 0, seen: 0, draw: press ? press.render : (a, b) => st.renderer.render(a, b), visible: false, ready: false, shown: false };
@@ -170,6 +171,8 @@ function mount(el) {
   live.push(item);
 }
 
+// without motion the globe is drawn once and stays still
+if (!motion) document.querySelectorAll('[data-scene="globe"]').forEach((el) => { mount(el); const it = live[live.length - 1]; if (!it) return; const once = () => { if (!it.ready) { setTimeout(once, 80); return; } it.st.size(); it.tick(0, 0); it.draw(it.st.scene, it.st.camera); el.classList.add('live'); }; once(); addEventListener('resize', once); });
 if (motion) {
   const phone = matchMedia('(max-width: 860px)').matches, idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 60);
   // a scene is built when it is close. On a phone the page opens first, with the still picture in place
