@@ -2,9 +2,11 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export function stage(canvas, { shadow = true, floor = true, env = 0.55, exposure = 1.05, preserve = false, dpr = 2, shadowSize = 2048 } = {}) {
+export function stage(canvas, { shadow = true, floor = true, env = 0.55, exposure = 1.05, preserve = false, dpr = 2, pixels = Infinity, shadowSize = 2048 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: preserve, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dpr));
+  // the sharpness: the screen's own, up to `dpr`, and never more than `pixels` in total
+  let share = 1;
+  const ratio = (w, h) => Math.max(Math.min(1, window.devicePixelRatio || 1), Math.min(window.devicePixelRatio || 1, dpr, Math.sqrt(pixels / Math.max(1, w * h))) * share);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = exposure;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -36,8 +38,9 @@ export function stage(canvas, { shadow = true, floor = true, env = 0.55, exposur
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
   const size = () => {
     const w = canvas.clientWidth || canvas.width, h = canvas.clientHeight || canvas.height;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(ratio(w, h)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   };
   size();
-  return { THREE, renderer, scene, camera, key, size };
+  const coarser = (by) => { const was = renderer.getPixelRatio(); share *= by; size(); return renderer.getPixelRatio() < was; };
+  return { THREE, renderer, scene, camera, key, size, coarser };
 }

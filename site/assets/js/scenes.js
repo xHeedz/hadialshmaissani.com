@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stage } from './stage.js';
 import * as B from './models.js';
-import { macbook, studio } from './macbook.js';
+import { macbook, studio, shade } from './macbook.js';
 import { printer } from './print.js';
 
 const motion = document.documentElement.classList.contains('motion');
@@ -43,23 +43,54 @@ const builders = {
   },
 
   /* ------------------------------------------ the hero laptop turns once around while it opens with the scroll */
-  laptop({ scene, camera, renderer, key }, mode, done) {
-    const L = macbook(), scr = B.portfolioScreen();
-    studio(renderer, scene); scene.children.filter((o) => o.isDirectionalLight && o !== key).forEach((o) => scene.remove(o)); key.intensity = 0.9; key.position.set(-3, 10, 4);
+  laptop({ scene, camera, renderer }, mode, done, el) {
+    const L = macbook(), scr = B.portfolioScreen(), under = shade();
+    studio(renderer, scene);
     L.screen.map = scr.texture; L.screen.needsUpdate = true;
-    scene.add(L.group);
+    L.group.add(under); scene.add(L.group);
     done();
-    return (t, p) => {
-      const far = camera.aspect < 1.15 ? clamp(1.15 / camera.aspect, 1, 2.2) : 1;
-      const open = smooth(clamp(p / 0.55));
-      const on = smooth(clamp((p - 0.18) / 0.32));
-      const lift = smooth(clamp((p - 0.5) / 0.3));
-      L.lid.rotation.x = lerp(Math.PI / 2, -0.3, open);
-      L.screen.color.setScalar(on);
-      L.group.rotation.y = lerp(-0.6 - Math.PI * 2, 0, open) + Math.sin(t * 0.4) * 0.07 * (1 - open) + pointer.x * 0.2;
-      L.group.rotation.x = pointer.y * 0.06;
+    const role = el.parentElement.querySelector('.hero-role'), copy = role && role.parentElement;
+    const after = el.parentElement.querySelector('[data-hero-after]');
+    const START = -0.6, box = (ys, zs) => [-3.15, 3.15].flatMap((x) => ys.flatMap((y) => zs.map((z) => new THREE.Vector3(x, y, z))));
+    const CLOSED = box([-0.03, 0.3], [-2.24, 2.24]), OPEN = CLOSED.concat(box([4.48], [-3.52]));
+    const pose = (open, lift, far) => {
       camera.position.set(0, (lerp(10.2, 4.0, open) + lift * 0.3) * far, (lerp(12.8, 13.4, open) + lift * 2.8) * far);
       camera.lookAt(0, lerp(1.9, 1.95, open) - lift * 1.3, 0);
+    };
+    // the size and place that keep the laptop between two heights on the page, so it never touches the words there, whatever the window size
+    const q = new THREE.Vector3();
+    const between = (top, bottom, corners, turn, w, h) => {
+      camera.zoom = 1; camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+      let x = 0, lo = 9, hi = -9;
+      for (const a of turn) corners.forEach((c) => { q.copy(c).applyAxisAngle(camera.up, a).project(camera); x = Math.max(x, Math.abs(q.x)); lo = Math.min(lo, q.y); hi = Math.max(hi, q.y); });
+      const zoom = Math.min(1.1, (bottom - top) / (((hi - lo) * h) / 2), 0.94 / x);
+      return { zoom, down: (top + bottom) / 2 - (h / 2 - (zoom * (lo + hi) * h) / 4) };
+    };
+    let fitKey = '', first = null, last = null, sp = null, was = 0, drawn = '';
+    return (t, p) => {
+      // the scroll is followed with a short glide, so an uneven scroll does not show as a jerk
+      const dt = Math.min(0.1, t - was); was = t; sp = sp === null ? p : sp + (p - sp) * (1 - Math.exp(-dt * 14)); if (Math.abs(p - sp) < 0.0004) sp = p;
+      const w = el.clientWidth, h = el.clientHeight, dark = document.documentElement.classList.contains('theme-dark');
+      const far = camera.aspect < 1.15 ? clamp(1.15 / camera.aspect, 1, 2.2) : 1;
+      const key = `${w} ${h} ${role ? role.offsetTop + role.offsetHeight : 0} ${after ? after.offsetTop : 0}`; if (key !== fitKey) {
+        fitKey = key;
+        pose(0, 0, far); first = between((role ? copy.offsetTop + role.offsetTop + role.offsetHeight : h * 0.4) + Math.max(22, h * 0.035), h - Math.max(24, h * 0.045), CLOSED, [-0.18, -0.09, 0, 0.09, 0.18].map((a) => START + a), w, h);
+        pose(1, 1, far); last = between(Math.max(20, h * 0.035), (after ? after.offsetTop : h * 0.7) - Math.max(16, h * 0.025), OPEN, [-0.1, 0, 0.1], w, h);
+        if (last.zoom >= 1) last.zoom = 1;
+      }
+      const open = smooth(clamp(sp / 0.55)), rest = 1 - smooth(clamp((sp - 0.04) / 0.36));
+      const on = smooth(clamp((sp - 0.18) / 0.32));
+      const lift = smooth(clamp((sp - 0.5) / 0.3));
+      const yaw = lerp(START - Math.PI * 2, 0, open) + Math.sin(t * 0.4) * 0.07 * (1 - open) + pointer.x * 0.2;
+      // nothing moved since the last picture: keep it
+      const now = [yaw.toFixed(4), pointer.y.toFixed(3), sp.toFixed(4), key, dark, scr.texture.version].join(); if (now === drawn) return false; drawn = now;
+      L.lid.rotation.x = lerp(Math.PI / 2, -0.3, open);
+      L.screen.color.setScalar(on);
+      L.group.rotation.y = yaw; L.group.rotation.x = pointer.y * 0.06;
+      under.material.opacity = dark ? 0 : 0.34;
+      pose(open, lift, far);
+      camera.zoom = 1 + (first.zoom - 1) * rest + (last.zoom - 1) * lift; camera.setViewOffset(w, h, 0, -first.down * rest - last.down * lift, w, h);
+      return true;
     };
   },
 
@@ -123,13 +154,13 @@ function mount(el) {
   const canvas = el.querySelector('canvas');
   if (!builders[kind] || !canvas) return;
   let st;
-  try { st = stage(canvas, { shadow: kind !== 'globe', floor: kind === 'chip', dpr: kind === 'laptop' ? 2 : 1.75, shadowSize: kind === 'laptop' ? 2048 : 1024, env: kind === 'chip' ? 0.7 : 0.55 }); }
+  try { st = stage(canvas, { shadow: kind !== 'globe' && kind !== 'laptop', floor: kind === 'chip', dpr: kind === 'laptop' ? 2 : 1.75, pixels: kind === 'laptop' ? 4.2e6 : Infinity, shadowSize: 1024, env: kind === 'chip' ? 0.7 : 0.55 }); }
   catch (e) { return; }
   const press = PRINT[kind] && printer(st.renderer, PRINT[kind]);
-  const item = { el, mode, st, draw: press ? press.render : (a, b) => st.renderer.render(a, b), visible: false, ready: false, shown: false };
+  const item = { el, mode, st, kind, slow: 0, seen: 0, draw: press ? press.render : (a, b) => st.renderer.render(a, b), visible: false, ready: false, shown: false };
   const done = (ok = true) => { item.ready = ok !== false; };
   item.tick = builders[kind](st, mode, done, el);
-  new ResizeObserver(() => st.size()).observe(canvas);
+  new ResizeObserver(() => { st.size(); item.wiped = true; }).observe(canvas);
   new IntersectionObserver((en) => { item.visible = en[0].isIntersecting; }, { rootMargin: '120px' }).observe(el);
   live.push(item);
 }
@@ -137,13 +168,17 @@ function mount(el) {
 if (motion) {
   document.querySelectorAll('[data-scene]').forEach(mount);
   const t0 = performance.now();
+  let before = t0;
   const frame = (now) => {
-    const t = (now - t0) / 1000;
+    const t = (now - t0) / 1000, step = now - before; before = now;
     pointer.x += (pointer.tx - pointer.x) * 0.06; pointer.y += (pointer.ty - pointer.y) * 0.06;
     for (const it of live) {
       if (!it.visible || !it.ready) continue;
-      it.tick(t, progress(it.el, it.mode));
+      if (it.tick(t, progress(it.el, it.mode)) === false && !it.wiped) continue;
+      it.wiped = false;
       it.draw(it.st.scene, it.st.camera);
+      // a computer that cannot keep up gets fewer pixels instead of fewer frames
+      if (it.kind === 'laptop' && step < 200 && ++it.seen > 20) { it.slow = it.slow * 0.95 + step * 0.05; if (it.seen > 60 && it.slow > 24 && it.st.coarser(0.78)) { it.wiped = true; it.seen = 0; it.slow = 0; } }
       if (!it.shown) { it.shown = true; it.el.classList.add('live'); }
     }
     requestAnimationFrame(frame);

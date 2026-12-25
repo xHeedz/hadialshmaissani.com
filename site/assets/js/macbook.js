@@ -1,4 +1,4 @@
-// The laptop on the home page: a silver MacBook Pro without a logo, lit like a product photo.
+// The laptop on the home page: a silver MacBook Pro without a logo, lit by one soft even light.
 // Units: 1 is 5 cm. The lid turns on `lid.rotation.x`: PI / 2 is closed, about -0.3 is open.
 import * as THREE from 'three';
 
@@ -71,7 +71,7 @@ function keyboard() {
     });
   });
   const ink = new THREE.Mesh(new THREE.PlaneGeometry(kw, kh), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.86 }));
-  ink.rotation.x = -Math.PI / 2; ink.userData.flat = 1; g.add(at(ink, 0, 0.0305, 0));
+  ink.rotation.x = -Math.PI / 2; g.add(at(ink, 0, 0.0305, 0));
   return g;
 }
 
@@ -86,7 +86,7 @@ export function macbook() {
 
   // speaker holes on both sides of the keyboard
   const holes = canvas(128, 1280, (c) => { c.fillStyle = '#0a0a0c'; for (let y = 8; y < 1280; y += 16) for (let x = 8; x < 128; x += 16) { c.beginPath(); c.arc(x, y, 4.4, 0, 7); c.fill(); } });
-  [-1, 1].forEach((s) => { const p = lay(new THREE.PlaneGeometry(0.2, 2.2), new THREE.MeshBasicMaterial({ map: holes, transparent: true, opacity: 0.75, depthWrite: false })); p.userData.flat = 1; g.add(at(p, s * 2.92, BASE + 0.0015, -0.72)); });
+  [-1, 1].forEach((s) => { const p = lay(new THREE.PlaneGeometry(0.2, 2.2), new THREE.MeshBasicMaterial({ map: holes, transparent: true, opacity: 0.75, depthWrite: false })); g.add(at(p, s * 2.92, BASE + 0.0015, -0.72)); });
 
   // trackpad: a hairline gap, then glass in the same silver
   g.add(at(lay(plate(2.68, 1.62, 0.09, 0.004, 0.001, 1, 8), new THREE.MeshStandardMaterial({ color: 0x55575b, roughness: 0.7 })), 0, BASE, 1.3));
@@ -102,20 +102,35 @@ export function macbook() {
   const lid = new THREE.Group(); lid.position.set(0, BASE + LID / 2 + 0.006, -D / 2 + 0.012);
   const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, W - 1.1, 24), black); hinge.rotation.z = Math.PI / 2; g.add(at(hinge, 0, BASE + 0.03, -D / 2 + 0.07));
   lid.add(at(new THREE.Mesh(plate(W, D, R, LID, 0.03, 5, 18), alu), 0, D / 2, 0));
-  lid.add(at(new THREE.Mesh(plate(W - 0.05, D - 0.05, R - 0.025, 0.008, 0.003, 2, 18), new THREE.MeshPhysicalMaterial({ color: 0x030304, roughness: 0.12, metalness: 0, specularIntensity: 0.6, envMapIntensity: 0.4 })), 0, D / 2, LID / 2));
+  lid.add(at(new THREE.Mesh(plate(W - 0.05, D - 0.05, R - 0.025, 0.008, 0.003, 2, 18), new THREE.MeshPhysicalMaterial({ color: 0x030304, roughness: 0.12, metalness: 0, specularIntensity: 0.6, envMapIntensity: 0.14 })), 0, D / 2, LID / 2));
   // the picture is added on top of the glass, so a dark screen still reflects the room
   const screen = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-  const show = new THREE.Mesh(new THREE.PlaneGeometry(6.04, 3.92), screen); show.userData.flat = 1; lid.add(at(show, 0, D / 2 + 0.13, LID / 2 + 0.0055));
+  const show = new THREE.Mesh(new THREE.PlaneGeometry(6.04, 3.92), screen); lid.add(at(show, 0, D / 2 + 0.13, LID / 2 + 0.0055));
   g.add(lid);
 
-  g.traverse((m) => { if (m.isMesh && !m.userData.flat) { m.castShadow = true; m.receiveShadow = true; } });
   return { group: g, lid, screen };
 }
 
-// what the metal reflects: a black studio with one large light above, a strip on each side, and weak ones low down for the edges
+// what the metal reflects: one big soft sky, brighter above than below and a touch brighter towards the camera.
+// It has no lamps and no edges, so nothing slides over the lid while the laptop turns: the metal only gets slowly lighter or darker.
 export function studio(renderer, scene) {
-  const room = new THREE.Scene(), panel = (w, h, v, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v * 1.02), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
-  room.background = new THREE.Color(0.035, 0.036, 0.04);
-  panel(12, 8, 3.4, 0, 10, -3); panel(3, 12, 5, -12, 4, 2); panel(3, 12, 3.2, 12, 3, -2); panel(14, 3, 0.9, 0, 9, 11); panel(16, 3, 2.2, 0, 4, -13); panel(16, 5, 1.5, 0, -5, 12); panel(5, 4, 1.2, 13, -5, 3); panel(5, 4, 1.2, -13, -5, 3);
-  const gen = new THREE.PMREMGenerator(renderer); scene.environment = gen.fromScene(room, 0.035, 0.1, 60).texture; scene.environmentIntensity = 1; gen.dispose();
+  const geo = new THREE.SphereGeometry(20, 48, 32), p = geo.attributes.position, c = new Float32Array(p.count * 3), v = new THREE.Vector3();
+  const LEVELS = [[-1, 0.14], [-0.4, 0.24], [0.05, 0.42], [0.8, 0.95], [1, 1.02]];
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    const k = Math.max(1, LEVELS.findIndex(([h]) => v.y <= h + 1e-6)), [h0, a] = LEVELS[k - 1], [h1, b] = LEVELS[k], t = Math.max(0, Math.min(1, (v.y - h0) / (h1 - h0)));
+    const e = (a + (b - a) * t * t * (3 - 2 * t)) * (1 + 0.12 * v.z);
+    c[i * 3] = e; c[i * 3 + 1] = e; c[i * 3 + 2] = e * 1.02;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const room = new THREE.Scene(); room.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const gen = new THREE.PMREMGenerator(renderer); scene.environment = gen.fromScene(room, 0.04, 0.1, 60).texture; scene.environmentIntensity = 1; gen.dispose();
+  scene.children.filter((o) => o.isDirectionalLight).forEach((o) => scene.remove(o));
+}
+
+// the shadow it stands on, drawn once: a soft dark patch, only seen on a light page
+export function shade() {
+  const tex = canvas(512, 384, (c, w, h) => { c.filter = 'blur(26px)'; c.fillStyle = '#000'; c.beginPath(); c.roundRect(70, 66, w - 140, h - 132, 24); c.fill(); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(W * 512 / 372, D * 384 / 252), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
+  m.rotation.x = -Math.PI / 2; m.position.y = -0.03; m.renderOrder = -1; return m;
 }

@@ -229,10 +229,10 @@ const pageHead = (title, sub = '', extra = '', cls = '') => `<header class="page
 function home() {
   const grid = featured.slice(4);
   return head({ page: 'home', file: 'index.html', three: true }) + `
-<section class="hero" data-tone="dark" data-hero>
+<section class="hero" data-hero>
   <div class="hero-pin">
     <div class="hero-copy" data-hero-copy>
-      <h1 class="hero-name" aria-label="Hadi Shmaissani">${((n) => 'HADI SHMAISSANI'.split(' ').map((w) => `<span class="hw" aria-hidden="true">${[...w].map((c) => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' '))(0)}</h1>
+      <h1 class="hero-name" aria-label="Hadi Shmaissani">${((n) => 'HADI SHMAISSANI'.split(' ').map((w) => `<span class="hn" aria-hidden="true">${[...w].map((c) => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' '))(0)}</h1>
       <p class="hero-role">Electrical and Computer Engineering at the American University of Beirut</p>
     </div>
     <div class="scene hero-scene" data-scene="laptop" data-mode="hero"><img class="render" src="assets/img/render/hero.webp" alt="" width="1200" height="900" loading="eager"><canvas aria-hidden="true"></canvas></div>

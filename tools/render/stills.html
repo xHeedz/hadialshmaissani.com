@@ -23,7 +23,7 @@ window.still = async (j) => {
   st.renderer.setPixelRatio(dpr); st.renderer.setSize(W, H, false); st.camera.aspect = W / H;
   let o;
   if (j.m === 'glasses') { o = await load('../../site/assets/models/3ayn-glasses.glb'); B.shadowShadow(o); }
-  else if (j.m === 'macbook') { const L = macbook(); studio(st.renderer, st.scene); st.scene.children.filter((q) => q.isDirectionalLight && q !== st.key).forEach((q) => st.scene.remove(q)); st.key.intensity = .9; st.key.position.set(-3, 10, 4); const s = B.portfolioScreen('../../site/'); await new Promise((r) => setTimeout(r, 900)); L.screen.map = s.texture; L.screen.color.setScalar(j.off ? 0 : 1); L.screen.needsUpdate = true; L.lid.rotation.x = j.lid ?? -.3; o = L.group; }
+  else if (j.m === 'macbook') { const L = macbook(); studio(st.renderer, st.scene); const s = B.portfolioScreen('../../site/'); await new Promise((r) => setTimeout(r, 900)); L.screen.map = s.texture; L.screen.color.setScalar(j.off ? 0 : 1); L.screen.needsUpdate = true; L.lid.rotation.x = j.lid ?? -.3; o = L.group; }
   else if (j.m === 'globe') o = B.globe(await (await fetch('../../site/assets/data/land-dots.json')).json());
   else if (j.m === 'phone') { o = B.builders.phone(chat()); o.children[1].userData.raw = 1; }
   else o = B.builders[j.m](...(j.args || []));
