@@ -387,7 +387,7 @@ export const honors = [
   ['2026', '2nd place, Amazon Industry Program 5.0', 'IEEE WIE AUB', 'project-3ayn.html'],
   ['2026', '1st place, AI4Purpose Student Track', 'EU-funded MEDAIGENCY', 'certs/ai4purpose-first-place.jpg'],
   ['2026', 'Erasmus+ KA171 mobility grant', 'UAB Barcelona, spring 2027'],
-  ['2026', 'Kassem and Ajami Scholarship', 'Donor scholarship, AUB'],
+  ['2026', 'Kassem and Zeina Ajami Scholar', 'Donor scholarship, AUB'],
   ['2024 to now', 'Dean’s Honor List, every term', 'MSFEA, AUB', 'certs/dhl-fall-2024.pdf'],
   ['2024', '30% merit scholarship', 'AUB, early admission'],
   ['2018', 'National Science Fair, winner', 'Arduino fire detection', 'project-science-fair.html'],
