@@ -185,7 +185,7 @@ export const projects = [
     stack: ['Verilog', 'RISC-V assembly', 'Nexys A7', 'RED-V'],
     links: [['GitHub', 'https://github.com/xHeedz/EECE-321L-FPGA-RISCV-Labs']],
     cover: 'svg',
-    gallery: [['render-fpga', 'A render of the kind of board used in the first half: sixteen switches, sixteen lights and eight digits.']],
+    gallery: [['render-fpga', 'Up close: the chip the Verilog is downloaded to, the eight digits and the switches. A render, not a photo.']],
     demo: { key: 'fpga', title: 'Three programs from the labs', hint: 'A traffic light, a screen and a counter.' },
   },
   {
@@ -216,7 +216,7 @@ export const projects = [
     ],
     stack: ['Digital logic', '74-series chips', 'Breadboards'],
     links: [], cover: 'svg',
-    gallery: [['render-computer', 'A render of the layout: every part on its own breadboard, and the bus in the middle. Not a photo of the build.']],
+    gallery: [['render-computer', 'Up close: the output part, with the number on three digits. A render, not a photo of the build.']],
     demo: { key: 'bus', title: 'Follow one number through the computer', hint: 'Go through the five steps.' },
   },
   {
@@ -272,7 +272,7 @@ export const projects = [
     points: ['Detection is a decision: catch every event, ring for nothing else.', 'The 2018 build reports to a phone app, so nobody has to be in the room.', 'The same method, ten years later, runs in Smart Lab and the leak localizer.'],
     stack: ['Arduino', 'Sensors', 'Threshold detection'],
     links: [], cover: 'svg',
-    gallery: [['render-arduino', 'A render of the kind of Arduino board the 2018 detector ran on. Not a photo of the build.']],
+    gallery: [['render-arduino', 'Up close: the three wires of a sensor, two for power and one for the reading. A render, not a photo of the build.']],
     demo: { key: 'fair', title: 'Tune the detector', hint: 'A simulated sensor. The numbers are not from the real builds.' },
   },
   {

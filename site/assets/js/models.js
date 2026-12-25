@@ -282,9 +282,9 @@ export function gantry() {
   cart.add(at(rbox(1.15, 0.42, 0.9, 0.08, M.plastic(0x0a84ff)), 0, 0, 0));
   cart.add(at(cyl(0.06, 0.9, dark), 0, -0.28, 0));
   cart.position.set(0.9, 3.05, 0); g.add(cart);
-  const ang = 0.24, L = 1.85;
-  const rope = cyl(0.025, L, M.graphite()); rope.position.set(0.9 + Math.sin(ang) * L / 2, 2.84 - Math.cos(ang) * L / 2, 0); rope.rotation.z = ang; g.add(rope);
-  g.add(at(rbox(0.62, 0.62, 0.62, 0.08, M.plastic(0xff9f0a)), 0.9 + Math.sin(ang) * (L + 0.3), 2.84 - Math.cos(ang) * (L + 0.3), 0));
+  const L = 1.85, load = new THREE.Group(); load.position.y = -0.21; load.rotation.z = 0.24; cart.add(load);
+  load.add(at(cyl(0.025, L, M.graphite()), 0, -L / 2, 0)); load.add(at(rbox(0.62, 0.62, 0.62, 0.08, M.plastic(0xff9f0a)), 0, -(L + 0.3), 0));
+  g.userData = { cart, load, length: L + 0.3 };
   const motor = cyl(0.26, 0.8, dark); motor.rotation.x = Math.PI / 2; g.add(at(motor, 4.55, 3.45, 0.65));
   const gear = cyl(0.29, 0.28, M.gold()); gear.rotation.x = Math.PI / 2; g.add(at(gear, 4.55, 3.45, 0.18));
   g.add(at(cyl(0.2, 0.05, M.plastic(0x30d158)), 4.55, 3.45, 1.07).rotateX(Math.PI / 2));

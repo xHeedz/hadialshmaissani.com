@@ -98,7 +98,8 @@ const builders = {
   },
 
   /* ------------------------------------------ the chip, a dual issue RISC-V core with the logo on its lid */
-  chip({ scene, camera }, mode, done) {
+  chip({ scene, camera }, mode, done, el) {
+    if (el.closest('.tile-card')) { camera.zoom = 1.22; camera.updateProjectionMatrix(); }
     const g = new THREE.Group();
     g.add(B.chip());
     scene.add(g);
@@ -121,6 +122,27 @@ const builders = {
         camera.position.set(0, 8.3 * far, 10.5 * far);
         camera.lookAt(0, -0.2, 0);
       }
+    };
+  },
+
+  /* ------------------------------------------ the gantry carries its load from side to side. The cart watches the load, as on the real rig */
+  gantry({ scene, camera, renderer }, mode, done, el) {
+    const G = B.gantry(), g = new THREE.Group(), { cart, load, length } = G.userData, a = 14, k = 2.5; g.add(G); g.rotation.y = -0.3; scene.add(g); g.updateMatrixWorld(true);
+    // the same view as the still picture, so the two change over without a jump
+    const s = new THREE.Box3().setFromObject(G).getBoundingSphere(new THREE.Sphere()), cam = () => {
+      camera.fov = 26; const far = (s.radius / Math.sin((26 * Math.PI) / 360)) * 0.82; camera.position.copy(s.center).addScaledVector(new THREE.Vector3(0, 0.12, 1).normalize(), far); camera.near = far / 50; camera.far = far * 20; camera.lookAt(s.center); camera.zoom = 1; camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new THREE.Vector3(); G.traverse((m) => { if (!m.isMesh || cart === m.parent || load === m.parent) return; const q = m.geometry.attributes.position; for (let i = 0; i < q.count; i += 3) { v.fromBufferAttribute(q, i).applyMatrix4(m.matrixWorld).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } });
+      const w = el.clientWidth, h = el.clientHeight, z = Math.min(1.72 / (x1 - x0), 1.72 / (y1 - y0)); camera.setViewOffset(w, h, (((x0 + x1) / 2) * z * w) / 2, (-((y0 + y1) / 2) * z * h) / 2, w, h); camera.zoom = z; camera.updateProjectionMatrix();
+    };
+    let x = 0.9, v = 0, th = 0.24, w = 0, to = 2.3, wait = 5, was = 0, size = ''; done();
+    return (t) => {
+      const now = `${el.clientWidth} ${el.clientHeight}`; if (now !== size) { size = now; cam(); }
+      let dt = Math.min(0.05, t - was); was = t; wait -= dt; if (wait < 0) { wait = 5.2; to = -to; }
+      for (; dt > 0; dt -= 0.005) {
+        const y = x + length * th, vy = v + length * w, f = -(k ** 4) * (y - to) - 4 * k ** 3 * vy + 6 * k * k * a * th + 4 * k * a * w, u = clamp((length / a) * f - a * th, -9, 9);
+        w += (-(a / length) * Math.sin(th) - (u / length) * Math.cos(th)) * 0.005; th += w * 0.005; v += u * 0.005; x = clamp(x + v * 0.005, -3.2, 3.2);
+      }
+      cart.position.x = x; load.rotation.z = th;
     };
   },
 
@@ -147,9 +169,10 @@ const builders = {
 
 };
 
-// the chip is drawn as print: ink lines, dots, one spot colour. The laptop and the 3ayn glasses are lit like product photos
+// the chip and the gantry are drawn as print: ink lines, dots, one spot colour. The laptop and the 3ayn glasses are lit like product photos
 const PRINT = {
   chip: { ink: '#ffffff', invert: true, spot: '#5a9fff', gain: .8, gamma: 1.6, cell: 5, line: 1.1 },
+  gantry: { ink: '#14040a', gain: .75, cell: 3.4, line: .9 },
 };
 const live = [];
 function mount(el) {
@@ -157,9 +180,9 @@ function mount(el) {
   const canvas = el.querySelector('canvas');
   if (!builders[kind] || !canvas) return;
   let st;
-  try { st = stage(canvas, { room: kind !== 'laptop' && kind !== 'globe', shadow: kind !== 'globe' && kind !== 'laptop', floor: kind === 'chip', dpr: kind === 'laptop' ? 2 : 1.75, pixels: kind === 'laptop' ? 4.2e6 : Infinity, shadowSize: 1024, env: kind === 'chip' ? 0.7 : 0.55 }); }
+  try { st = stage(canvas, { room: kind !== 'laptop' && kind !== 'globe', shadow: kind !== 'globe' && kind !== 'laptop', floor: kind === 'chip' || kind === 'gantry', dpr: kind === 'laptop' ? 2 : 1.75, pixels: kind === 'laptop' ? 4.2e6 : Infinity, shadowSize: 1024, env: kind === 'chip' ? 0.7 : 0.55 }); }
   catch (e) { return; }
-  const press = PRINT[kind] && printer(st.renderer, PRINT[kind]);
+  const press = PRINT[kind] && printer(st.renderer, { ...PRINT[kind], ...(kind === 'chip' && el.clientWidth < 700 ? { cell: 3.4, line: 0.8 } : {}) });
   const item = { el, mode, st, kind, slow: 0, seen: 0, draw: press ? press.render : (a, b) => st.renderer.render(a, b), visible: false, ready: false, shown: false };
   // the browser prepares the drawing in the background, so nothing on the page waits for it
   const done = (ok = true) => {
@@ -168,8 +191,8 @@ function mount(el) {
     if (kind === 'laptop') st.renderer.compileAsync(st.scene, st.camera).then(go, go); else go();
   };
   item.tick = builders[kind](st, mode, done, el);
-  new ResizeObserver(() => { st.size(); item.wiped = true; }).observe(canvas);
-  new IntersectionObserver((en) => { item.visible = en[0].isIntersecting; }, { rootMargin: '120px' }).observe(el);
+  const ro = new ResizeObserver(() => { st.size(); item.wiped = true; }), io = new IntersectionObserver((en) => { item.visible = en[en.length - 1].isIntersecting; }, { rootMargin: '120px' }); ro.observe(canvas); io.observe(el);
+  item.close = () => { ro.disconnect(); io.disconnect(); live.splice(live.indexOf(item), 1); el.classList.remove('live'); canvas.replaceWith(canvas.cloneNode()); st.renderer.dispose(); st.renderer.forceContextLoss(); };
   live.push(item);
 }
 
@@ -179,7 +202,12 @@ if (motion) {
   const phone = matchMedia('(max-width: 860px)').matches, idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 60);
   // a scene is built when it is close. On a phone the page opens first, with the still picture in place
   const start = () => {
-    const io = new IntersectionObserver((en) => en.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); if (phone) idle(() => mount(e.target)); else mount(e.target); }), { rootMargin: '900px' });
+    const io = new IntersectionObserver((en) => en.forEach((e) => {
+      const el = e.target, open = live.find((x) => x.el === el); el.near = e.isIntersecting;
+      if (!phone) { if (el.near) { io.unobserve(el); mount(el); } }
+      else if (el.near && !open) idle(() => { if (el.near && !live.some((x) => x.el === el)) mount(el); });
+      else if (!el.near && open && open.kind !== 'laptop') open.close();
+    }), { rootMargin: '900px' });
     document.querySelectorAll('[data-scene]').forEach((el) => io.observe(el));
   };
   if (!phone) start(); else if (document.readyState === 'complete') setTimeout(start, 700); else addEventListener('load', () => setTimeout(start, 700));

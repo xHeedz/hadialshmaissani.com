@@ -26,14 +26,14 @@ STILLS = dict([
     still('gantry-still', 'gantry', ink='#14040a', gain=.75, spot=None, rot=(0, -.3, 0), frm=(0, .12, 1), fit=.86),
     still('hero', 'macbook', rot=(0, 0, 0), frm=(0, .16, 1), fit=.9, plain=True, floor=False),
 ])
-COMPOSED = {'bytemed': None, 'edge-llm': None, 'homelab': None, 'smart-lab': None, 'arm-riscv': None, 'automl': None, 'fourier': None, 'leak-localizer': 'leak-still', 'science-fair': 'arduino-still', 'chip-top': None, 'driver-index': None, 'fire-reporting': 'fire-phone', 'soc-pipeline': None, 'chip': 'chip-still', 'club-websites': None, 'gantry': 'gantry-still'}
+COMPOSED = {'bytemed': None, 'edge-llm': None, 'homelab': None, 'smart-lab': None, 'arm-riscv': None, 'automl': None, 'fourier': None, 'leak-localizer': 'leak-still', 'science-fair': 'arduino-still', 'chip-top': None, 'driver-index': None, 'fire-reporting': None, 'soc-pipeline': None, 'chip': 'chip-still', 'club-websites': None, 'gantry': 'gantry-still', 'gantry-sun': None}
 
 # gallery pictures, on a plain background: name -> still, changes to its view, background from top to bottom
 SHOTS = {
-    'render-arduino': ('arduino-still', dict(rot=(0, .3, 0), frm=(0, .8, 1), fit=.8, sy=-.02), '#e9ecee', '#c9ced3'),
+    'render-arduino': ('arduino-still', dict(rot=(0, -.5, 0), frm=(0, .5, 1), fit=1.7), '#e9ecee', '#c9ced3'),
     'render-pi': ('pi-still', dict(rot=(0, -.24, 0), frm=(0, .72, 1), fit=.88), '#eceae6', '#cfcbc4'),
-    'render-computer': ('computer-still', dict(rot=(0, -.3, 0), frm=(0, .85, 1), fit=.97), '#24262b', '#101114'),
-    'render-fpga': ('fpga-still', dict(rot=(0, -.42, 0), frm=(0, .8, 1), fit=.8), '#e6e8ee', '#c3c8d2'),
+    'render-computer': ('computer-still', dict(rot=(0, .32, 0), frm=(0, .5, 1), fit=2.2, sx=-.62, sy=.08), '#24262b', '#101114'),
+    'render-fpga': ('fpga-still', dict(rot=(0, .35, 0), frm=(0, .55, 1), fit=1.8, sy=-.12), '#e6e8ee', '#c3c8d2'),
 }
 def shot(name, raw):
     im = Image.open(io.BytesIO(raw)).convert('RGBA').resize((1920, 1280), Image.LANCZOS); a, b = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in SHOTS[name][2:]]

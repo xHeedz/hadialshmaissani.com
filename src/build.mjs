@@ -13,7 +13,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(root, '../site');
 // cache key for css and js: changes only when those files change, so rebuilds without asset edits leave the HTML untouched
 const assetDir = path.join(out, 'assets');
-const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js', 'js/macbook.js', 'js/mark.js', 'css/demos.css', ...fs.readdirSync(path.join(assetDir, 'js/demos')).map((f) => `js/demos/${f}`)].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js', 'js/macbook.js', 'js/mark.js', 'js/covers.js', 'css/demos.css', ...fs.readdirSync(path.join(assetDir, 'js/demos')).map((f) => `js/demos/${f}`)].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
 // modules imported by other modules get the version too, or a visitor could run a new scene with an old model
 const IMPORTS = JSON.stringify({ imports: { three: './assets/vendor/three/three.module.js', 'three/addons/': './assets/vendor/three/addons/', ...Object.fromEntries(['stage', 'models', 'macbook', 'print', 'mark', 'traffic-demo'].map((m) => [`./assets/js/${m}.js`, `./assets/js/${m}.js?v=${V}`])) } });
 
@@ -79,6 +79,10 @@ const scene = (p, mode, eager) => `<div class="scene" data-scene="${p.scene}" da
 // a screen with a looping recording from the project demo
 const screen = (name, label) => `<figure class="screen"><div class="screen-glass"><video data-loop muted playsinline loop preload="none" poster="assets/video/${name}.jpg" aria-label="${esc(label)}"><source src="assets/video/${name}.mp4" type="video/mp4"></video></div><div class="screen-base" aria-hidden="true"></div></figure>`;
 
+// on Home every project moves: some covers are drawn by covers.js, some are live scenes
+const MOVING = { 'fire-reporting': 'fire', bytemed: 'bytemed' };
+const moving = (p) => MOVING[p.slug] ? `<div class="cover" data-cover="${MOVING[p.slug]}">${renderImg(p)}</div>` : p.slug === 'gantry' ? `<div class="scene" data-scene="gantry" data-mode="view"><img class="under" src="assets/img/render/gantry-sun.webp" alt="" width="1200" height="900" loading="lazy">${renderImg(p)}<canvas aria-hidden="true"></canvas></div>` : p.scene ? scene(p, 'view') : renderImg(p);
+
 function heroMedia(p, where) {
   if (p.scene === 'traffic') return road;
   if (p.scene) return scene(p, 'view', where === 'page');
@@ -100,12 +104,12 @@ function featureTile(p) {
     </div>`;
   return `<section class="tile tile-xl${tileClass(p)}${drive ? ' tile-drive' : p.behind ? ' tile-behind' : ''}"${drive ? ' data-drive' : ''} data-tone="${tone(p)}" style="${paint(p)}">
     ${p.behind ? `<span class="giant" aria-hidden="true">${titleHtml(p)}</span>` : ''}${copy}
-    <div class="tile-media">${heroMedia(p, 'feature')}</div>
+    <div class="tile-media">${drive ? road : moving(p)}</div>
     ${drive ? readout() : ''}
   </section>`;
 }
 
-function cardTile(p) {
+function cardTile(p, home = false) {
   return `<article class="tile tile-card${tileClass(p)}" data-tone="${tone(p)}" data-cat="${p.cat}" data-slug="${p.slug}" style="${paint(p)}">
     <div class="tile-copy">
       <h3 class="tile-title"><a href="${p.file}">${titleHtml(p)}</a></h3>
@@ -113,7 +117,7 @@ function cardTile(p) {
       <p class="tile-meta">${esc(p.result)}, ${esc(p.year)}</p>
     </div>
     ${heart(p)}
-    <div class="tile-media">${renderImg(p)}</div>
+    <div class="tile-media">${home ? moving(p) : renderImg(p)}</div>
   </article>`;
 }
 
@@ -200,7 +204,7 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><re
 const DOCK = [['index.html', 'Home', 'home'], ['projects.html', 'Projects', 'projects'], ['about.html', 'About', 'about'], ['skills.html', 'Skills', 'skills'], ['contact.html', 'Contact', 'contact']];
 const HOLD = { 'projects.html': Object.entries(C.categories).map(([k, l]) => [`projects.html#${k}`, l]), 'about.html': [['about.html#experience', 'Experience'], ['about.html#awards-and-honors', 'Awards'], ['about.html#certificates', 'Certificates']], 'skills.html': [['courses.html', 'Courses'], ['skills.html', 'Skills']], 'contact.html': [[`mailto:${C.site.email}`, 'Email me'], [C.site.phoneHref, 'Call'], [C.site.linkedin, 'LinkedIn']] };
 
-function foot({ scripts = [], three = false, traffic = false, hardware = false, page, file = '' }) {
+function foot({ scripts = [], three = false, traffic = false, hardware = false, covers = false, page, file = '' }) {
   const s = ['assets/vendor/gsap.min.js', 'assets/vendor/ScrollTrigger.min.js', 'assets/vendor/lenis.min.js', 'assets/js/site.js', 'assets/js/ui.js', 'assets/js/fx.js', ...scripts];
   const at = page === 'project' ? 'projects.html' : page === 'courses' ? 'skills.html' : file;
   return `</main>
@@ -221,7 +225,7 @@ function foot({ scripts = [], three = false, traffic = false, hardware = false, 
   <div class="dock-bar"><span class="dock-pill" aria-hidden="true"></span>${DOCK.map(([h, l, i]) => `<a href="${h}" class="dock-i${h === at ? ' on' : ''}"${h === file ? ' aria-current="page"' : ''} data-hold='${JSON.stringify(HOLD[h] || [])}'>${ICON[i]}<span>${l}</span>${i === 'projects' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}<button type="button" class="dock-i dock-more" data-dock-more aria-expanded="false" aria-controls="dock-menu" aria-label="Search and menu">${ICON.search}</button></div>
 </nav>
 ${s.map((x) => `<script src="${x}?v=${V}" defer></script>`).join('\n')}
-${three ? `<script type="module" src="assets/js/scenes.js?v=${V}"></script>\n` : ''}${traffic ? `<script type="module" src="assets/js/traffic.js?v=${V}"></script>\n` : ''}${hardware ? `<script type="module" src="assets/js/viewer.js?v=${V}"></script>\n` : ''}</body>
+${three ? `<script type="module" src="assets/js/scenes.js?v=${V}"></script>\n` : ''}${traffic ? `<script type="module" src="assets/js/traffic.js?v=${V}"></script>\n` : ''}${covers ? `<script type="module" src="assets/js/covers.js?v=${V}"></script>\n` : ''}${hardware ? `<script type="module" src="assets/js/viewer.js?v=${V}"></script>\n` : ''}</body>
 </html>`;
 }
 
@@ -264,12 +268,12 @@ function home() {
 <section class="showcase" aria-labelledby="sel">
   <h2 class="sr" id="sel">Selected projects</h2>
   ${featured.slice(0, 4).map(featureTile).join('\n  ')}
-  <div class="cards">${grid.map(cardTile).join('')}</div>
+  <div class="cards">${grid.map((p) => cardTile(p, true)).join('')}</div>
   <p class="showcase-more">${btn(`See all ${all.length} projects`, 'projects.html', 'solid')}</p>
 </section>
 
 ${block('What I’m working on', rows(C.now), 'now-sec')}
-` + foot({ three: true, traffic: true, page: 'home', file: 'index.html' });
+` + foot({ three: true, traffic: true, covers: true, page: 'home', file: 'index.html' });
 }
 
 /* ------------------------------------------------------------ work */
@@ -288,7 +292,7 @@ ${pageHead('Projects', 'Research, hackathon builds, coursework and personal proj
   </div>
   <div class="seg" data-glide role="group" aria-label="Layout"><button type="button" class="on" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
 </div>
-<section class="showcase showcase-work"><div class="cards" data-grid>${sorted.map(cardTile).join('')}</div></section>
+<section class="showcase showcase-work"><div class="cards" data-grid>${sorted.map((p) => cardTile(p)).join('')}</div></section>
 ${block('Smaller builds', rows(C.smaller.map(([t, d, w]) => [w, t, d])))}
 ` + foot({ page: 'work', file: 'projects.html' });
 }
