@@ -35,7 +35,7 @@ const sorted = [...all].sort((a, b) => b.sort - a.sort);
 const featured = all.filter((p) => p.featured).sort((a, b) => a.featured - b.featured);
 const work = (n) => `assets/img/work/${n}.jpg`;
 // width over height of a jpg, read from its header, so a gallery picture gets a frame of its own shape
-const shape = (n) => { const b = fs.readFileSync(path.join(out, work(n))); let i = 2; while (b[i + 1] < 0xc0 || b[i + 1] > 0xc3) i += 2 + b.readUInt16BE(i + 2); return b.readUInt16BE(i + 7) / b.readUInt16BE(i + 5); };
+const shape = (n, file = work(n)) => { const b = fs.readFileSync(path.join(out, file)); let i = 2; while (b[i + 1] < 0xc0 || b[i + 1] > 0xc3) i += 2 + b.readUInt16BE(i + 2); return b.readUInt16BE(i + 7) / b.readUInt16BE(i + 5); };
 const renderSrc = (p) => `assets/img/render/${p.render || p.slug}.webp`;
 // the first colour holds until the words end; `side` on a project turns the gradient sideways on wide heroes, so the words stay on it there too
 const gradient = (p, dir = '180deg') => p.grad ? `linear-gradient(${dir}, ${p.grad[0]} 32%, ${p.grad[1]} 56%, ${p.grad[2]} 78%, ${p.grad[3]})` : p.bg;
@@ -297,7 +297,7 @@ const xray = () => {
   return `<figure class="xray" data-xray tabindex="0"><img src="assets/img/render/chip-top.webp" alt="The chip package from above" width="1200" height="900" loading="lazy"><div class="xray-in" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">${`<g transform="translate(337 187) scale(5.26)"><rect class="bg" x="-1.5" y="-1.5" width="103" height="103" rx="2"/>${B.map(([x, y, w, h, a, b]) => `<rect x="${x + .4}" y="${y + .4}" width="${w - .8}" height="${h - .8}"/>${Array.from({ length: Math.floor((h - 13) / 2.2) }, (_, i) => `<path d="M${x + 2.5} ${(y + 11.5 + i * 2.2).toFixed(1)}h${w - 5}" stroke-dasharray="${(1.5 + (i * 7 + x) % 5).toFixed(1)} ${(.8 + (i * 3 + y) % 2).toFixed(1)}"/>`).join('')}<text x="${x + 2.5}" y="${y + 5.4}">${a}</text>${b ? `<text class="s" x="${x + 2.5}" y="${y + 9}">${b}</text>` : ''}`).join('')}</g>`}</svg></div><figcaption>The blocks inside the core, two lanes side by side. A sketch, not the real layout.</figcaption></figure>`;
 };
 // a filmed clip: plays by itself while on screen, with the browser's own controls
-const film = ([name, label]) => `<video data-loop controls muted playsinline loop preload="none" poster="assets/video/${name}.jpg" aria-label="${esc(label)}"><source src="assets/video/${name}.mp4" type="video/mp4"></video>`;
+const film = ([name, label]) => `<video data-loop controls muted playsinline loop preload="none" poster="assets/video/${name}.jpg" aria-label="${esc(label)}">${ready(`assets/video/${name}-s.mp4`) ? `<source src="assets/video/${name}-s.mp4" type="video/mp4" media="(max-width: 700px)">` : ''}<source src="assets/video/${name}.mp4" type="video/mp4"></video>`;
 // the 3ayn hardware, drawn live by viewer.js
 const viewer = (parts) => `<section class="hw wrap" id="hardware">
     <h2 class="sec-title">The hardware, in 3D</h2>
@@ -374,7 +374,7 @@ function project(p) {
   ${p.stats ? `<section class="p-stats wrap"><dl class="figures">${p.stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd data-count>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
 
   ${shots.length ? `<section class="p-shots" id="shots" aria-label="Gallery">
-    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot${k === 'film' ? ' film' : k === 'img' && shape(n) > 1.3 && !n.startsWith('render-') ? ' long' : ''}" style="--ar:${k === 'video' ? 9 : k === 'film' ? '1.778' : shape(n).toFixed(3)}">${k === 'video' ? screen(n, c) : k === 'film' ? `<div class="shot-film">${film([n, c])}</div>` : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
+    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot${k === 'film' ? (shape(n, `assets/video/${n}.jpg`) > 1 ? ' film' : ' film tall') : k === 'img' && shape(n) > 1.3 && !n.startsWith('render-') ? ' long' : ''}" style="--ar:${k === 'video' ? 9 : shape(n, k === 'film' ? `assets/video/${n}.jpg` : undefined).toFixed(3)}">${k === 'video' ? screen(n, c) : k === 'film' ? `<div class="shot-film">${film([n, c])}</div>` : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
     ${shots.length > 1 ? `<div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>` : ''}
   </section>` : ''}
 

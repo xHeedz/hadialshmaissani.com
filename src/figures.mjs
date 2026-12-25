@@ -45,6 +45,13 @@ const safeTests = () => {
   ].join(''), 'Every key alone and every pair of keys was tested: 12 single presses, 66 pairs, 10 presses of three or four keys, all twelve at once and none. 90 checks in all.');
 };
 
+/* ------------------------------------------------------------ dual issue CPU: the first test program, read from the simulation file (cycles 4 to 11, execute stage) */
+const cpuTrace = () => {
+  const C = [['x1 = 5', 'x2 = 10', 'two at once'], ['x3 = x1 + x2', '', 'the next one', 'needs x3'], ['store x3', '', 'one memory', 'port'], ['load x4', '', 'the next one', 'needs x4'], ['', '', 'waits for', 'the load'], ['x5 = x4 + 1', '', 'the next one', 'needs x5'], ['branch?', '', 'branches', 'go alone'], ['x6 = x5 - x1'.replace('-', '−'), '', 'nothing left', 'to pair']];
+  const w = 108, X = (i) => 90 + i * 112, box = (i, y, t) => `<rect class="${t ? 'fg-one' : 'fg-none'}" x="${X(i)}" y="${y}" width="${w}" height="62" rx="10"/>${t ? txt(X(i) + w / 2, y + 37, t, 'fg-on') : ''}`;
+  return svg(990, 290, [txt(8, 72, 'Lane A', 'dg-t', 'start'), txt(8, 144, 'Lane B', 'dg-t', 'start'), ...C.map((c, i) => [txt(X(i) + w / 2, 20, `Cycle ${i + 1}`), box(i, 36, c[0]), box(i, 108, c[1]), txt(X(i) + w / 2, 204, c[2]), c[3] ? txt(X(i) + w / 2, 226, c[3]) : ''].join('')), txt(90, 270, 'Why the second lane stays empty is written under each cycle', 'dg-s', 'start')].join(''), 'The execute stage over eight clock cycles. Two instructions run together in the first cycle, then dependencies, the single memory port, a load and a branch keep the second lane empty.');
+};
+
 /* ------------------------------------------------------------ 8 bit computer */
 const busMap = () => {
   const B = (x, y, t, l, up) => node(x, y, 210, 92, t, l) + `<path class="dg-w" d="M${x + 105} ${up ? 112 : 230}V${up ? 146 : 186}" pathLength="1" style="--w:${x / 240}"/>`;
@@ -151,4 +158,5 @@ export const figures = {
   meeting: () => row([['Recording', ['a meeting, or a', 'scanned page']], ['To text', ['Whisper for voice,', 'EasyOCR for paper']], ['Qwen2.5', ['reads the text', 'on the laptop']], ['Files', ['minutes, tasks in', 'Excel, dates in a', 'calendar'], 'dg-end']], 'From a recording to minutes, tasks and calendar dates'),
   aim: () => row([['Visitor', ['opens the AIM', 'page on AUB Sites']], ['Divi', ['a small script in', 'the theme options']], ['Netlify', ['sends the real', 'pages, already built']], ['The page', ['appears inside', 'the AUB site'], 'dg-end']], 'How the AIM AI Weekend site loads: AUB Sites, Divi, Netlify'),
   fairSignal: () => fairSignal(),
+  cpuTrace,
 };

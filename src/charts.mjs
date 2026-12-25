@@ -21,16 +21,16 @@ export const heat = ({ corner, cols, rows, lo, hi, unit = '%' }) => `<div class=
 
 // lines over a number axis. Drawn twice, wide and narrow, so the words keep their size on a phone.
 export const lines = (o) => ['wide', 'slim'].map((k) => plot(o, k)).join('');
-function plot({ series, xt, yt, x0 = 0, x1, y0, y1, xs, ys, xname, unit = '%', sayX = (x) => x, dot = 5 }, kind) {
-  const wide = kind === 'wide', W = wide ? 1000 : 360, H = wide ? 400 : 330, L = 52, R = wide ? 190 : 20, T = wide ? 16 : 54, B = 56;
+function plot({ series, xt, yt, x0 = 0, x1, y0, y1, xs, ys, xname, unit = '%', sayX = (x) => x, dot = 5, right = 190, left = 52, ends = true, every = 1 }, kind) {
+  const wide = kind === 'wide', W = wide ? 1000 : 360, H = wide ? 400 : 330, L = left, R = wide ? right : 20, T = wide ? 16 : 54, B = 56;
   const X = (x) => L + ((x - x0) / (x1 - x0)) * (W - L - R), Y = (y) => T + ((y1 - y) / (y1 - y0)) * (H - T - B);
   const grid = ys.map((y) => `<path class="ch-grid" d="M${L} ${Y(y).toFixed(1)}H${W - R}"/><text class="ch-ax" x="${L - 10}" y="${(Y(y) + 5).toFixed(1)}" text-anchor="end">${y}${unit}</text>`).join('')
     + (wide ? xs : xs.filter((_, i) => i % 2 === 0)).map((x) => `<text class="ch-ax" x="${X(x).toFixed(1)}" y="${H - B + 24}" text-anchor="middle">${sayX(x)}</text>`).join('')
     + `<text class="ch-ax" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${esc(xname)}</text>`;
   const body = series.map((s, i) => {
     const pts = s.pts.map(([x, y]) => [X(x), Y(y), x, y]), last = pts[pts.length - 1];
-    return `<g class="ch-s${s.strong ? ' strong' : ''}"><path class="ch-path" d="M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}" pathLength="1"/>${pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${dot}"/><circle class="hit" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="15"${tip(`${s.name}: ${p[3]}${unit} at ${sayX(p[2])} ${xt}`)}/>`).join('')}`
-      + (wide ? `<text class="ch-name" x="${last[0] + 16}" y="${last[1] + 5}">${esc(s.name)}</text>` : `<circle cx="${L + 6}" cy="${12 + i * 22}" r="6"/><text class="ch-name" x="${L + 20}" y="${17 + i * 22}">${esc(s.name)}</text>`) + '</g>';
+    return `<g class="ch-s${s.strong ? ' strong' : ''}"><path class="ch-path" d="M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}" pathLength="1"/>${pts.filter((_, i) => i % every === 0).map((p) => `${dot ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${dot}"/>` : ''}<circle class="hit" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="15"${tip(`${s.name}: ${p[3]}${unit} at ${sayX(p[2])} ${xt}`)}/>`).join('')}`
+      + (wide ? `<text class="ch-name" x="${last[0] + 16}" y="${last[1] + 5 + (s.dy || 0)}">${ends ? esc(s.name) : ''}</text>` : `<circle cx="${L + 6}" cy="${12 + i * 22}" r="6"/><text class="ch-name" x="${L + 20}" y="${17 + i * 22}">${esc(s.name)}</text>`) + '</g>';
   }).join('');
   return `<svg class="ch-svg ${kind}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(yt)}">${grid}${body}</svg>`;
 }
@@ -95,4 +95,38 @@ const fairRoc = chart({ title: 'Averaging four readings catches far more events'
   body: lines({ xt: 'false alarms', yt: 'Share of events caught against share of false alarms, for one reading and for the mean of four', xname: 'Normal readings that ring by mistake', x0: 0, x1: 20, y0: 0, y1: 100, ys: [0, 25, 50, 75, 100], xs: [0, 5, 10, 15, 20], sayX: (x) => `${x}%`, series: [{ name: 'Mean of four', pts: caught(4), strong: 1 }, { name: 'One reading', pts: caught(1) }] }),
   data: [['False alarms', 'One reading', 'Mean of four'], ...ROC.map((f, i) => [`${f}%`, `${caught(1)[i][1]}%`, `${caught(4)[i][1]}%`])] });
 
-export const charts = { fairBell, fairRoc, driverParts, soc, driver: driver.join(''), driverSpring, driverWhy, driverNoise, edge, automl };
+/* ------------------------------------------------------------ gantry: read from the vector plot of the rig logs in the final report, every 0.05 s */
+const every = (v, dt, x0 = 0) => v.map((y, i) => [+(x0 + i * dt).toFixed(3), y]);
+const RIG_P = [0, 3.1, 9.3, 15.4, 18.8, 18.3, 14, 6.9, -.8, -8.1, -12.6, -13.6, -12, -8.6, -4.8, -1.6, .1, .2, -1.1, -3, -5, -6.3, -6.9, -6.5, -5.5, -3.8, -1.7, .5, 2.7, 4.5, 5.7, 6.1, 5.5, 4.2, 2.6, .9, -.7, -2.1, -3.3, -4, -4.3, -3.9, -3.1, -1.9, -.6, .7, 2, 3.3, 3.9, 4.2, 3.8, 3.1, 2.1, .9, -.4, -1.6, -2.4, -3, -3.2, -3, -2.4];
+const RIG_L = [.4, 3.9, 10.6, 13.2, 11, 11.7, 8.8, 6.5, 4.8, 1.4, -.2, -2.4, -4.1, -5, -6.2, -6.5, -6.6, -6.4, -5.9, -5.4, -4.7, -4, -3.2, -2.5, -1.8, -1.1, -.2, .5, 1, 1.4, 1.6, 1.5, 1.5, 1.5, 1.3, 1.1, .8, .5, .1, -.2, -.4, -.5, -.5, -.3, -.1, .1, .3, .4, .5, .5, .5, .4, .3, .2, 0, 0, 0, 0, .1, .1, .1];
+const SIM_L = [.1, 1.4, 5.8, 11.1, 12.2, 10.9, 9.6, 7.4, 4.9, 2.4, -.1, -2.4, -4.2, -5.7, -6.6, -7.2, -7.4, -7.2, -6.8, -6.1, -5.4, -4.5, -3.6, -2.7, -1.8, -.9, -.1, .8, 1.5, 1.7, 1.8, 1.8, 1.6, 1.4, 1.1, .7, .2, -.2, -.7, -1.1, -1.2, -1.2, -1.1, -.9, -.6, -.3, .1, .4, .8, 1, 1.1, 1, .9, .6, .3, -.1, -.4, -.7, -.9, -1, -1];
+const swing = { xt: 'seconds', xname: 'Seconds after the cart starts', x0: 0, x1: 3, y0: -20, y1: 20, ys: [-20, -10, 0, 10, 20], xs: [0, .5, 1, 1.5, 2, 2.5, 3], unit: '°', dot: 0, every: 4 };
+const gantry = chart({ title: 'The same 30 cm move, two controllers', sub: 'Angle of the load, measured on the rig. With the first one it still swings after three seconds. With the second it stays within 3 degrees after 1.1 seconds.',
+    body: lines({ ...swing, right: 150, yt: 'Angle of the load against time for a proportional and a lag lead controller', series: [{ name: 'Lag lead', pts: every(RIG_L, .05), strong: 1, dy: -4 }, { name: 'Proportional', pts: every(RIG_P, .05), dy: 8 }] }) })
+  + chart({ title: 'The simulation said the same before we built it', sub: 'The lag lead controller again: what the model predicted and what the rig did.',
+    body: lines({ ...swing, right: 150, yt: 'Angle of the load against time, simulated and measured', series: [{ name: 'On the rig', pts: every(RIG_L, .05), strong: 1, dy: -6 }, { name: 'Simulated', pts: every(SIM_L, .05), dy: 12 }] }) });
+
+/* ------------------------------------------------------------ Fourier: pulses calculated as in task 1, spectra measured from the four audio files on this page */
+const T1 = Array.from({ length: 121 }, (_, i) => +(-3 + i * .05).toFixed(2));
+const pulse = chart({ title: 'A sharp edge in frequency rings in time', sub: 'Two pulses that use the same band of frequencies, up to 2 Hz. One band stops suddenly, the other fades out.',
+  body: lines({ xt: 'seconds', yt: 'Two pulses against time: one rings, one is a clean bump', xname: 'Time, seconds', x0: -3, x1: 3, y0: -1, y1: 4, ys: [-1, 0, 1, 2, 3, 4], xs: [-3, -2, -1, 0, 1, 2, 3], unit: '', dot: 0, every: 10, right: 40, ends: false, series: [{ name: 'Stops suddenly', pts: T1.map((t) => [t, +(t ? Math.sin(4 * Math.PI * t) / (Math.PI * t) : 4).toFixed(3)]) }, { name: 'Fades out', pts: T1.map((t) => [t, +(1.2533 * Math.exp(-(Math.PI ** 2) * t * t / 2)).toFixed(3)]), strong: 1 }] }) + swatch([['k-plain', 'Band stops suddenly: the pulse rings for a long time'], ['k-strong', 'Band fades out: one clean bump']]) });
+const kHz = (x) => `${x} kHz`;
+const VOICE = [-11.4, -4.2, -8.9, -17.3, -18.8, -18.2, -19.3, -14.8, -15.3, -27.1, -28.5, -23.5, -21.3, -19.9, -26.5, -28.2, -26.8, -27, -25.9, -24.8, -25.4, -26.2, -28.3, -31.9, -27.4, -25.9, -25.7, -26.3, -27.9, -27, -28.1, -29.1, -27.5, -26.4, -25.8, -23.9, -21.2, -23.6, -25.7, -24.3], CLEAN = [-11.4, -4.2, -8.9, -17.3, -18.8, -18.2, -19.3, -14.8, -15.3, -27.1, -28.5, -23.5, -21.3, -19.9, -26.5, -28.2, -28.1, -41.6, -80.1, -84.7, -84.9, -84.8, -84.8, -84.9, -84.8, -85, -85, -84.8, -84.9, -84.7, -85, -84.8, -84.9, -84.9, -84.9, -84.8, -85, -84.8, -85, -85];
+const AT8 = [-22.1, -8.4, -3.5, -5.1, -9.8, -8.2, -15.5, -20.2, -18.8, -18.9, -16.1, -22.5, -18.9, -19.7, -15.5, -14.2, -13.4, -18.6, -25.1, -31, -32.3, -26.6, -24.3, -22.7, -21.3, -21.3, -18.6, -21.7, -25, -28.6, -27.5, -29, -27.6, -28.6, -38.8, -55.3, -78.3], AT5 = [-22, -8.5, -3.4, -5.2, -9.8, -8.1, -15.6, -20.2, -18.7, -18.9, -16.1, -22.4, -18.9, -19.6, -15.6, -14, -13.4, -17.7, -23.5, -25.9, -26.9, -23, -19.8, -17.7, -18.6, -31.5, -46.1, -52.5, -58.2, -63.9, -66.1, -64.8, -61.3, -57.2, -58.7, -61.8, -66.2];
+const loud = { yt: 'Loudness against frequency', y0: -90, y1: 0, ys: [-80, -60, -40, -20, 0], unit: ' dB', dot: 0, sayX: kHz, left: 70 };
+const voice = chart({ title: 'The filter keeps the voice and drops the hiss', sub: 'My voice before and after. The cut is at 3.4 kHz, where the voice has almost ended. Higher on the chart is louder.',
+    body: lines({ ...loud, xt: '', xname: 'Frequency', x0: 0, x1: 8, xs: [0, 1, 2, 3, 4, 5, 6, 7, 8], every: 3, series: [{ name: 'Recording', pts: every(VOICE, .2, .1) }, { name: 'After the filter', pts: every(CLEAN, .2, .1), strong: 1 }] }) })
+  + chart({ title: 'Too few samples, and the top of the voice is lost', sub: 'The filtered voice, rebuilt from samples. At 5,000 a second everything over 2.5 kHz disappears, and part of it comes back at the wrong pitch, just under that point.',
+    body: lines({ ...loud, xt: '', xname: 'Frequency', x0: 0, x1: 3.7, xs: [0, .5, 1, 1.5, 2, 2.5, 3, 3.5], every: 3, right: 200, series: [{ name: '8,000 a second', pts: every(AT8, .1, .05).slice(0, 36), strong: 1 }, { name: '5,000 a second', pts: every(AT5, .1, .05).slice(0, 36) }] }) });
+
+/* ------------------------------------------------------------ ARM and RISC-V: the numbers of our report */
+const armAttack = chart({ title: 'Share of attacks each design stops', sub: 'From our report, for the four kinds of attack we compared.',
+  body: bars({ max: 100, unit: '%', rows: [['Stealing keys by timing', 'ARM TrustZone', 90], ['', 'RISC-V Keystone', 80, 1], ['Buffer overflow', 'ARM TrustZone', 85], ['', 'RISC-V Keystone', 75, 1], ['A device reading memory', 'ARM TrustZone', 95], ['', 'RISC-V Keystone', 88, 1], ['Gaining admin rights', 'ARM TrustZone', 80], ['', 'RISC-V Keystone', 85, 1]] }) });
+const armCode = chart({ title: 'Code you have to trust', sub: 'Lines of code that must be free of mistakes for the secure part to stay secure. Drawn to scale.',
+  body: `<div class="ch-scale-sq"><div><i style="--s:100%"></i><p><b>2,000,000 lines</b>ARM TrustZone, with its secure operating system</p></div><div class="strong"><i style="--s:5%"></i><p><b>5,000 lines</b>RISC-V Keystone, only a small monitor</p></div></div>` });
+
+/* ------------------------------------------------------------ driver index: the 785 cars of the NGSIM recording */
+const driverHist = chart({ title: 'Real traffic is mostly calm', sub: 'How many cars got each score, out of 785 recorded on a US freeway. Each one is compared with the cars around it, and a high score stands out.',
+  body: bars({ max: 442, unit: '', rows: [['0 to 5', '', 14], ['5 to 10', '', 256], ['10 to 15', '', 442, 1], ['15 to 20', '', 70], ['Over 20', '', 2]] }) });
+
+export const charts = { gantry, pulse, voice, armAttack, armCode, driverHist,  fairBell, fairRoc, driverParts, soc, driver: driver.join(''), driverSpring, driverWhy, driverNoise, edge, automl };
