@@ -32,7 +32,7 @@ export const projects = [
     stack: ['Java 21', 'AWS Lambda', 'AWS SAM', 'API Gateway', 'Bedrock', 'Rekognition', 'Textract', 'Polly', 'DynamoDB', 'Cognito', 'Amplify', 'Python', 'YOLO', 'Flutter'],
     links: [['Live app', 'https://main.d2t3tjeuucf48t.amplifyapp.com'], ['GitHub', 'https://github.com/xHeedz/3ayn.ai']],
     cover: 'img',
-    demo: { key: 'announcer', title: 'Move the chair and hear what 3ayn says', hint: 'Drag the orange chair around the room.' },
+    demo: { key: 'announcer', title: 'Turn your head and ask', hint: 'You are wearing the camera. The room is a render, and the real app answers in Arabic.' },
     team: 'Team Amazbytes, five people, mentored by Kshama Sharma of AWS',
     hardware: [
       ['glasses', 'Glasses', 'A camera at the right hinge, and bone conduction by the ears so they stay open.'],
@@ -137,6 +137,7 @@ export const projects = [
     stats: [['12', 'desks in the plan'], ['9', 'pins used on the Pi'], ['3', 'light colours: safe, warning, danger']],
     stack: ['Raspberry Pi 4', 'Python', 'Flask', 'SQLite', 'GPIO', 'LLM API'],
     links: [], cover: 'svg',
+    gallery: [['render-pi', 'A render of the parts: a Raspberry Pi 4, the distance sensor, light, temperature sensor, buzzer, vent motor and button. Not a photo of our table.']],
     demo: { key: 'smartlab', title: 'Ask for a desk', hint: 'The same 12 desks and the same rules as the real program.' },
   },
   {
@@ -184,6 +185,7 @@ export const projects = [
     stack: ['Verilog', 'RISC-V assembly', 'Nexys A7', 'RED-V'],
     links: [['GitHub', 'https://github.com/xHeedz/EECE-321L-FPGA-RISCV-Labs']],
     cover: 'svg',
+    gallery: [['render-fpga', 'A render of the kind of board used in the first half: sixteen switches, sixteen lights and eight digits.']],
     demo: { key: 'fpga', title: 'Three programs from the labs', hint: 'A traffic light, a screen and a counter.' },
   },
   {
@@ -205,7 +207,7 @@ export const projects = [
   },
   {
     slug: '8-bit', file: 'project-8-bit-computer.html', title: '8-Bit Computer', cat: 'hw', year: '2026', sort: 2026.6,
-    result: 'In progress', context: 'Personal build', role: 'Solo',
+    result: 'In progress', context: 'Personal build',
     summary: 'A breadboard computer built from discrete logic chips.',
     overview: 'Clock, registers, ALU, memory and control logic, wired by hand on breadboards. Built to understand a computer from the gates up. Now in its final phase.',
     points: [
@@ -215,6 +217,7 @@ export const projects = [
     ],
     stack: ['Digital logic', '74-series chips', 'Breadboards'],
     links: [], cover: 'svg',
+    gallery: [['render-computer', 'A render of the layout: every part on its own breadboard, and the bus in the middle. Not a photo of the build.']],
     demo: { key: 'bus', title: 'Follow one number through the computer', hint: 'Go through the five steps.' },
   },
   {
@@ -263,14 +266,15 @@ export const projects = [
     demo: { key: 'soc', title: 'Be the pipeline', hint: 'Change the filter, pick an event, then switch a service off.' },
   },
   {
-    slug: 'science-fair', file: 'project-science-fair.html', title: 'Science Fair Builds', cat: 'hw', year: '2016, 2018', sort: 2018,
-    result: 'Won twice', context: 'National Science Fair, Lebanon', role: 'Solo',
-    summary: 'A water-leak detector and an Arduino fire alarm.',
-    overview: 'Where it started. A water-leak detector won in 2016. An Arduino fire-detection system with phone alerts won again in 2018.',
-    points: ['Read a sensor, decide when it matters, alert a person fast.', 'The same idea behind the 2026 leak localizer.'],
-    stack: ['Arduino', 'Sensors'],
+    slug: 'science-fair', file: 'project-science-fair.html', title: 'Leak and Fire Detectors', cat: 'hw', year: '2016, 2018', sort: 2018,
+    result: 'Won twice', context: 'National Science Fair, Lebanon',
+    summary: 'Two detectors that had to tell a real event from noise.',
+    overview: 'Two detectors from my school years: water leaks in 2016, and fire in 2018 on an Arduino, watched from a phone. Both face the same engineering problem, telling a real event from noise.',
+    points: ['Detection is a decision: catch every event, ring for nothing else.', 'The 2018 build reports to a phone app, so nobody has to be in the room.', 'The same method, ten years later, runs in Smart Lab and the leak localizer.'],
+    stack: ['Arduino', 'Sensors', 'Threshold detection'],
     links: [], cover: 'svg',
-    demo: { key: 'fair', title: 'Set the limit yourself', hint: 'This shows the idea. The numbers are not from the real builds.' },
+    gallery: [['render-arduino', 'A render of the kind of Arduino board the 2018 detector ran on. Not a photo of the build.']],
+    demo: { key: 'fair', title: 'Tune the detector', hint: 'A simulated sensor. The numbers are not from the real builds.' },
   },
   {
     slug: 'gantry', file: 'project-anti-sway-gantry.html', title: 'Anti-Sway Gantry', cat: 'sig', year: '2026', sort: 2026.93, featured: 5,
@@ -352,7 +356,7 @@ export const looks = {
   'arm-riscv': { tagline: 'Which chip should IoT in Lebanon run on?', bg: '#1230c8', dark: 1, accent: '#3b5bdb', accentD: '#748ffc' },
   '8-bit': { tagline: 'A computer built one wire at a time.', bg: '#0a0a0c', dark: 1, accent: '#946800', accentD: '#ffd43b' },
   'digital-safe': { tagline: 'A keypad safe tested against every key press.', bg: '#d81f1a', dark: 1, accent: '#c92a2a', accentD: '#ff8787' },
-  'science-fair': { tagline: 'A leak detector and a fire alarm, built at school.', bg: '#5fd39a', dark: 0, accent: '#3b5bdb', accentD: '#748ffc' },
+  'science-fair': { tagline: 'Telling a real leak or a real fire from noise.', bg: '#15181e', dark: 1, accent: '#c2410c', accentD: '#ff9d4d' },
   'gantry': { tagline: 'Moves a hanging load fast without leaving it swinging.', bg: '#2a0710', grad: ['#1a050d', '#5a1018', '#b3301d', '#e8702a'], dark: 1, accent: '#1971c2', accentD: '#4dabf7', side: 1 },
   'edge-llm': { tagline: 'A language model that never leaves the building.', bg: '#cff367', grad: ['#cff367', '#ee9a78', '#dd3d9a', '#04321e'], dark: 0, accent: '#2b8a3e', accentD: '#51cf66', side: 1 },
   'club-websites': { tagline: 'Websites for the clubs I’m part of.', bg: '#e9e9ec', dark: 0, accent: '#0f8a82', accentD: '#3dd6cc' },
@@ -401,8 +405,8 @@ export const honors = [
   ['2026', 'Coding Coach Scholarship', 'AUB, for coaching students in EECE 330'],
   ['2024 to now', 'Dean’s Honor List, every term', 'MSFEA, AUB', 'certs/dhl-fall-2024.pdf'],
   ['2024', '30% merit scholarship', 'AUB, early admission'],
-  ['2018', 'National Science Fair, winner', 'Arduino fire detection', 'project-science-fair.html'],
-  ['2016', 'National Science Fair, winner', 'Water-leak detector', 'project-science-fair.html'],
+  ['2018', 'National Science Fair, winner', 'Fire detector on an Arduino', 'project-science-fair.html'],
+  ['2016', 'National Science Fair, winner', 'Water leak detector', 'project-science-fair.html'],
 ];
 
 export const education = [
@@ -771,11 +775,16 @@ export const details = {
     ['The event', 'Technologia x 42 Beirut, Lebanon’s first agentic AI and cybersecurity hackathon, in 2025.'],
   ],
   'science-fair': [
-    ['Two builds', 'I took part in the National Science Fair in Lebanon twice while at school, and won both times. In 2016 it was a water leak detector. In 2018 it was a fire detector for the home, on an Arduino, that sent alerts to a phone.'],
-    { fig: 'fair', cap: 'Both work the same way' },
-    ['Why the limit matters', 'If the limit is too low, the alarm rings for nothing and people stop listening. If it is too high, it rings too late.'],
-    ['From one to the other', 'The second build went one step further than the first: the alert also reached a phone app, not only the room.'],
-    ['Where it went', 'Ten years later the same chain is everywhere in my projects: the leak localizer finds the leak instead of only noticing it, Smart Lab watches a room, and the fire bot takes the report and sends help.'],
+    ['Two builds', 'A water leak detector in 2016, and in 2018 a fire detector for the home on an Arduino, watched from a phone app. Each won the National Science Fair in Lebanon. They were school projects, so this page explains the engineering behind them and does not claim test results.'],
+    ['The problem', 'A sensor never gives the same value twice. Temperature, supply voltage and electrical noise move it all the time. The program has to decide, many times a second, if a change is an event or only noise. It can be wrong in two ways: silent during a real event, or ringing for nothing.'],
+    { chart: 'fairBell' },
+    ['What a limit costs', 'The two groups of readings overlap, so every limit makes some mistakes. Lower it and false alarms grow. Raise it and real events are missed. Only a better measurement pulls the two groups apart.'],
+    { chart: 'fairRoc' },
+    ['Three ways to steady it', ['Averaging. The mean of four readings carries half the noise of one.', 'Hold time. The reading has to stay over the limit for a moment before the alarm starts, so a short spike does nothing.', 'Two limits. The alarm starts at the upper one and stops only under the lower one, so it does not flicker around a single value.']],
+    { fig: 'fairSignal', cap: 'One noisy reading, from the first spike to the end of the alarm' },
+    { table: { title: 'Same method, different event', head: ['', 'Water leak', 'Fire'], rows: [['How it develops', 'Slowly, over minutes or hours', 'Fast, within seconds or minutes'], ['What looks like it', 'Damp air and condensation', 'Cooking, steam and sunlight'], ['What a late alarm costs', 'Water and repairs', 'The time to get out'], ['How to tune it', 'Long hold time, almost no false alarms', 'Short hold time, a few false alarms are the price']] } },
+    ['What changed in 2018', 'An alarm in a room needs somebody in the room. Sending it to a phone removes that limit and adds a new one: the connection is now part of the safety. A detector that goes quiet has to count as a fault, never as good news.'],
+    ['Where it led', 'The leak localizer goes one step further, from noticing a leak to finding where it is. Smart Lab uses limits and hold times for a whole room, and turns yellow when a sensor stops answering.']
   ],
   'gantry': [
     ['The problem', 'Moving a hanging load quickly makes it swing. The controller has to bring the cart to its target position and leave the load still when it arrives.'],

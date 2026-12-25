@@ -333,7 +333,7 @@ function project(p) {
   if (p.video) shots.push(['video', p.video, p.videoCaption || p.title]);
   const local = [['#overview', 'Overview'], ...((C.details[p.slug] || []).length ? [['#depth', 'In depth']] : []), ...(p.hardware ? [['#hardware', 'Hardware']] : []), ...(shots.length ? [['#shots', 'Gallery']] : []), ...(p.demo ? [['#try', 'Try it']] : []), ['#specs', 'Specs']];
   const primary = p.links[0];
-  const specs = [['Year', esc(p.year[0].toUpperCase() + p.year.slice(1))], ['Role', esc(p.role)], ...(p.team ? [['Team', esc(p.team)]] : []), ['Context', esc(p.context)], ['Outcome', esc(p.result)], ['Built with', `<span class="pills">${p.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`]];
+  const specs = [['Year', esc(p.year[0].toUpperCase() + p.year.slice(1))], ...(p.role ? [['Role', esc(p.role)]] : []), ...(p.team ? [['Team', esc(p.team)]] : []), ['Context', esc(p.context)], ['Outcome', esc(p.result)], ['Built with', `<span class="pills">${p.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`]];
   if (p.links.length) specs.push(['Links', p.links.map(([l, h]) => `<a href="${h}"${attrs(h)}>${esc(l)}</a>`).join('<br>')]);
 
   return head({ title: p.title, page: 'project', file: p.file, desc: `${p.title}. ${p.summary}`, three: live, accent: [readable(p.accent, '#f5f5f7'), p.accentD], og: p.slug }) + `
@@ -374,7 +374,7 @@ function project(p) {
   ${p.stats ? `<section class="p-stats wrap"><dl class="figures">${p.stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd data-count>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
 
   ${shots.length ? `<section class="p-shots" id="shots" aria-label="Gallery">
-    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot${k === 'film' ? ' film' : k === 'img' && shape(n) > 1.3 ? ' long' : ''}" style="--ar:${k === 'video' ? 9 : k === 'film' ? '1.778' : shape(n).toFixed(3)}">${k === 'video' ? screen(n, c) : k === 'film' ? `<div class="shot-film">${film([n, c])}</div>` : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
+    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot${k === 'film' ? ' film' : k === 'img' && shape(n) > 1.3 && !n.startsWith('render-') ? ' long' : ''}" style="--ar:${k === 'video' ? 9 : k === 'film' ? '1.778' : shape(n).toFixed(3)}">${k === 'video' ? screen(n, c) : k === 'film' ? `<div class="shot-film">${film([n, c])}</div>` : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
     ${shots.length > 1 ? `<div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>` : ''}
   </section>` : ''}
 

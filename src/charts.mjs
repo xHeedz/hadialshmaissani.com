@@ -17,12 +17,12 @@ export const bars = ({ max, unit = '', rows }) => `<div class="ch-dots ch-bars">
 export const parts = (list) => `<div class="ch-parts">${list.map(([name, v], i) => `<div class="p${i}" style="--v:${v}"${tip(`${name}: ${v}%`)}><b>${v}%</b><span>${esc(name)}</span></div>`).join('')}</div>`;
 
 // a table shaded by value: darker is higher
-export const heat = ({ corner, cols, rows, lo, hi, unit = '%' }) => `<div class="ch-scroll"><table class="ch-heat"><thead><tr><th scope="col">${esc(corner)}</th>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(([name, note, ...v]) => `<tr><th scope="row">${esc(name)}<small>${esc(note)}</small></th>${v.map((x, i) => `<td class="${(x - lo) / (hi - lo) > 0.52 ? 'dark' : ''}" style="--k:${Math.round(Math.max(0, Math.min(1, (x - lo) / (hi - lo))) * 88 + 8)}%"${tip(`${name}, ${cols[i].toLowerCase()}: ${x}${unit}`)}>${x}${unit}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+export const heat = ({ corner, cols, rows, lo, hi, unit = '%' }) => `<div class="ch-scroll"><table class="ch-heat"><thead><tr><th scope="col">${esc(corner)}</th>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(([name, note, ...v]) => `<tr><th scope="row">${esc(name)}<small>${esc(note)}</small></th>${v.map((x, i) => `<td style="--k:${Math.round(Math.max(0, Math.min(1, (x - lo) / (hi - lo))) * 88 + 8)}%"${tip(`${name}, ${cols[i].toLowerCase()}: ${x}${unit}`)}>${x}${unit}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 // lines over a number axis. Drawn twice, wide and narrow, so the words keep their size on a phone.
 export const lines = (o) => ['wide', 'slim'].map((k) => plot(o, k)).join('');
 function plot({ series, xt, yt, x0 = 0, x1, y0, y1, xs, ys, xname, unit = '%', sayX = (x) => x, dot = 5 }, kind) {
-  const wide = kind === 'wide', W = wide ? 1000 : 360, H = wide ? 400 : 330, L = 52, R = wide ? 190 : 12, T = wide ? 16 : 54, B = 56;
+  const wide = kind === 'wide', W = wide ? 1000 : 360, H = wide ? 400 : 330, L = 52, R = wide ? 190 : 20, T = wide ? 16 : 54, B = 56;
   const X = (x) => L + ((x - x0) / (x1 - x0)) * (W - L - R), Y = (y) => T + ((y1 - y) / (y1 - y0)) * (H - T - B);
   const grid = ys.map((y) => `<path class="ch-grid" d="M${L} ${Y(y).toFixed(1)}H${W - R}"/><text class="ch-ax" x="${L - 10}" y="${(Y(y) + 5).toFixed(1)}" text-anchor="end">${y}${unit}</text>`).join('')
     + (wide ? xs : xs.filter((_, i) => i % 2 === 0)).map((x) => `<text class="ch-ax" x="${X(x).toFixed(1)}" y="${H - B + 24}" text-anchor="middle">${sayX(x)}</text>`).join('')
@@ -74,4 +74,25 @@ const automl = chart({ title: 'Where it gained most: tables with useless columns
 const driverParts = chart({ title: 'What the score is made of', sub: 'How much each signal can add. The gap to the car ahead counts the most.', body: parts([['Gap to the car ahead', 40], ['Speed', 35], ['Acceleration', 15], ['Position in the lane', 10]]) });
 const soc = chart({ title: 'What the risk level is made of', sub: 'Security risk level, 0 to 100.', body: parts([['How unusual it is', 40], ['How severe', 30], ['What the firewall did', 20], ['Kind of attack', 10]]) });
 
-export const charts = { driverParts, soc, driver: driver.join(''), driverSpring, driverWhy, driverNoise, edge, automl };
+/* ------------------------------------------------------------ leak and fire detectors: textbook curves, calculated here */
+const bell = (x, m) => Math.exp(-((x - m) ** 2) / 2);
+const above = (x) => { const t = 1 / (1 + .2316419 * Math.abs(x)), q = .3989423 * Math.exp(-x * x / 2) * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? q : 1 - q; }; // share of a bell curve that lies over x
+const bells = (wide) => {
+  const W = wide ? 1000 : 360, H = wide ? 360 : 300, B = 52, T = 58, a = -3.2, b = 5.6, m = 2.4, cut = 1.35, X = (x) => 14 + ((x - a) / (b - a)) * (W - 28), Y = (y) => H - B - y * (H - B - T);
+  const area = (c, x0, x1) => { const p = []; for (let x = x0; x <= x1 + 1e-6; x += .08) p.push(`${X(x).toFixed(1)} ${Y(bell(x, c)).toFixed(1)}`); return `M${X(x0).toFixed(1)} ${Y(0)}L${p.join('L')}L${X(x1).toFixed(1)} ${Y(0)}Z`; }, curve = (c) => area(c, a, b).replace(/^M[^L]*L/, 'M').replace(/L[^L]*Z$/, '');
+  return `<svg class="ch-svg ${wide ? 'wide' : 'slim'}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Two overlapping bell curves, normal readings and readings during an event, cut by one limit">
+    <path class="be-n" d="${area(0, a, b)}"/><path class="be-e" d="${area(m, a, b)}"/><path class="be-fa" d="${area(0, cut, b)}"${tip(`False alarms: ${(above(cut) * 100).toFixed(0)}% of normal readings are over this limit`)}/><path class="be-miss" d="${area(m, a, cut)}"${tip(`Missed: ${((1 - above(cut - m)) * 100).toFixed(0)}% of the readings during an event are under this limit`)}/>
+    <path class="be-l" d="${curve(0)}"/><path class="be-l strong" d="${curve(m)}"/><path class="be-cut" d="M${X(cut)} ${wide ? 34 : 44}V${Y(0)}"/><path class="ch-grid" d="M14 ${Y(0)}H${W - 14}"/>
+    <text class="ch-name" x="${X(cut)}" y="${wide ? 24 : 34}" text-anchor="middle">Limit</text>
+    ${wide ? `<text class="ch-name" x="${X(-.95)}" y="${Y(.86)}" text-anchor="end">Normal readings</text><text class="ch-name" x="${X(m + .95)}" y="${Y(.86)}">Readings during an event</text>` : `<text class="ch-name" x="14" y="${Y(1) - 8}">Normal</text><text class="ch-name" x="${W - 14}" y="${Y(1) - 8}" text-anchor="end">During an event</text>`}
+    <text class="ch-ax" x="${W / 2}" y="${H - 8}" text-anchor="middle">Sensor reading, low to high</text></svg>`;
+};
+const swatch = (list) => `<p class="ch-key">${list.map(([c, t]) => `<span><i class="${c}"></i>${esc(t)}</span>`).join('')}</p>`;
+const fairBell = chart({ title: 'Every limit makes two kinds of mistakes', sub: 'Calculated curves that show the principle, not measurements from the builds.', body: bells(1) + bells(0) + swatch([['k-fa', 'False alarm: a normal reading over the limit'], ['k-miss', 'Missed: a real event under the limit']]) });
+const ROC = [.1, .5, 1, 2, 4, 7, 10, 15, 20], limitFor = (fa) => { let lo = -5, hi = 6; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; above(m) > fa / 100 ? (lo = m) : (hi = m); } return lo; };
+const caught = (n) => ROC.map((fa) => [fa, +(above(limitFor(fa) - 2 * Math.sqrt(n)) * 100).toFixed(1)]);
+const fairRoc = chart({ title: 'Averaging four readings catches far more events', sub: 'Calculated for an event twice as strong as the noise. At the same number of false alarms, the average sees almost every event.',
+  body: lines({ xt: 'false alarms', yt: 'Share of events caught against share of false alarms, for one reading and for the mean of four', xname: 'Normal readings that ring by mistake', x0: 0, x1: 20, y0: 0, y1: 100, ys: [0, 25, 50, 75, 100], xs: [0, 5, 10, 15, 20], sayX: (x) => `${x}%`, series: [{ name: 'Mean of four', pts: caught(4), strong: 1 }, { name: 'One reading', pts: caught(1) }] }),
+  data: [['False alarms', 'One reading', 'Mean of four'], ...ROC.map((f, i) => [`${f}%`, `${caught(1)[i][1]}%`, `${caught(4)[i][1]}%`])] });
+
+export const charts = { fairBell, fairRoc, driverParts, soc, driver: driver.join(''), driverSpring, driverWhy, driverNoise, edge, automl };

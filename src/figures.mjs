@@ -131,10 +131,24 @@ export const labPics = {
   lcd: () => pic('<rect x="8" y="42" width="224" height="96" rx="12" fill="#1d1d1f"/><rect x="20" y="54" width="200" height="72" rx="5" fill="#b9d62f"/><text x="30" y="84" font-size="25" font-weight="600" fill="#1c2a05" letter-spacing="5">hadi</text><text x="30" y="115" font-size="25" font-weight="600" fill="#1c2a05" letter-spacing="5">jawad</text>'),
 };
 
+/* ------------------------------------------------------------ leak and fire detectors: spike, hold time, two limits */
+const fairSignal = () => {
+  let q = 20160518; const rnd = () => ((q = (q * 16807) % 2147483647) / 2147483647), noise = () => (rnd() + rnd() + rnd() - 1.5) * 13, X0 = 150, X1 = 960, Y = (v) => 292 - v * 2.4;
+  const HI = 62, LO = 40, level = (x) => 16 + 66 * Math.exp(-(((x - 285) / 13) ** 2)) + (x > 420 ? 66 * (1 - Math.exp(-(x - 420) / 52)) : 0) * (x > 770 ? Math.exp(-(x - 770) / 46) : 1);
+  const pts = []; for (let x = X0; x <= X1; x += 4) pts.push([x, level(x) + noise()]);
+  const cross = 484, on = cross + 74, off = 832, line = (y, t) => `<path class="fs-lim" d="M${X0} ${Y(y)}H${X1}"/>${txt(X0 - 14, Y(y) + 6, t, 'dg-s', 'end')}`;
+  return svg(980, 420, [
+    `<rect class="fs-hold" x="${cross}" y="${Y(100)}" width="74" height="${Y(0) - Y(100)}"/>`, line(HI, 'Upper limit'), line(LO, 'Lower limit'), txt(X0 - 14, Y(16) + 6, 'Reading', 'dg-t', 'end'),
+    `<path class="dg-w fs-line" d="M${pts.map(([x, v]) => `${x} ${Y(v).toFixed(1)}`).join('L')}" pathLength="1" style="--w:0"/>`,
+    txt(285, 34, 'Spike: too short', 'dg-s'), txt(cross + 37, 34, 'Hold time', 'dg-s'), txt(700, 34, 'The event', 'dg-s'),
+    txt(X0 - 14, 366, 'Alarm', 'dg-t', 'end'), `<path class="fs-base" d="M${X0} 360H${X1}"/>`, `<rect class="fs-on" x="${on}" y="340" width="${off - on}" height="40" rx="8"/>`, txt((on + off) / 2, 366, 'On', 'fs-ont'), txt(on + 10, 408, 'starts after the hold time', 'dg-s'), txt(966, 408, 'stops under the lower limit', 'dg-s', 'end'),
+  ].join(''), 'A noisy reading with a spike that is ignored, then an event. The alarm starts after the hold time and stops only when the reading falls under the lower limit.');
+};
+
 export const figures = {
   wiring, alarms, safeParts, safeStates, safeTests, busMap, machines, leakPipe, budget, rays,
   consent: () => row([['Guardian asks', ['to see through', 'the camera']], ['Wearer agrees', ['out loud, on', 'their own phone']], ['Every frame', ['the server checks', 'consent again']], ['Wearer stops', ['or takes the', 'permission back']], ['Cut off', ['the next frame', 'is refused'], 'dg-end']], 'Guardian access: ask, agree, check every frame, stop, cut off'),
   meeting: () => row([['Recording', ['a meeting, or a', 'scanned page']], ['To text', ['Whisper for voice,', 'EasyOCR for paper']], ['Qwen2.5', ['reads the text', 'on the laptop']], ['Files', ['minutes, tasks in', 'Excel, dates in a', 'calendar'], 'dg-end']], 'From a recording to minutes, tasks and calendar dates'),
   aim: () => row([['Visitor', ['opens the AIM', 'page on AUB Sites']], ['Divi', ['a small script in', 'the theme options']], ['Netlify', ['sends the real', 'pages, already built']], ['The page', ['appears inside', 'the AUB site'], 'dg-end']], 'How the AIM AI Weekend site loads: AUB Sites, Divi, Netlify'),
-  fair: () => row([['Sensor', ['water in 2016,', 'fire in 2018']], ['Limit', ['is this reading', 'normal or not?']], ['Alert', ['a person is told', 'straight away'], 'dg-end']], 'Both science fair builds: a sensor, a limit and an alert'),
+  fairSignal: () => fairSignal(),
 };
