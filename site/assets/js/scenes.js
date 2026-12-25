@@ -27,15 +27,17 @@ const builders = {
     const cam = st.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40), holder = new THREE.Group(), p = new THREE.Vector3(); st.scene.add(holder);
     const tags = [...el.querySelectorAll('[data-pin]')];
     let G = null, t0 = null;
-    fetch(el.dataset.dots || 'assets/data/land-dots.json').then((r) => r.json()).then((d) => { G = B.globe(d, { r: 1 }); holder.add(G); done(); }).catch(() => done(false));
+    const small = innerWidth < 760, load = new THREE.ImageBitmapLoader().setPath('assets/img/earth/').setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    const picture = async (name) => { const x = new THREE.Texture(await load.loadAsync(name)); x.flipY = false; x.anisotropy = 4; x.needsUpdate = true; return x; };
+    Promise.all([`day${small ? '-s' : ''}.webp`, `night${small ? '-s' : ''}.webp`, 'clouds.webp'].map(picture)).then(([day, night, clouds]) => { G = B.earth({ day, night, clouds }); holder.add(G); st.scene.add(G.userData.air); done(); }).catch(() => done(false));
     return (t) => {
       if (!G) return;
       if (t0 === null) t0 = t;
-      const w = el.clientWidth, h = el.clientHeight, R = Math.max(w * 0.5, Math.min(620, w * 1.15)), air = Math.min(56, h * 0.13);
+      const w = el.clientWidth, h = el.clientHeight, R = Math.max(w * 0.5, Math.min(620, w * 1.15)), air = Math.min(64, h * 0.15);
       // one unit is the radius; the canvas shows only the cap of the ball
       cam.left = -w / 2 / R; cam.right = w / 2 / R; cam.top = 1 + air / R; cam.bottom = cam.top - h / R; cam.position.set(0, 0, 10); cam.updateProjectionMatrix();
       holder.rotation.y = (motion ? Math.sin(t * 0.22) * (w < 760 ? 0.03 : 0.09) + pointer.x * 0.16 : 0); holder.updateMatrixWorld(true);
-      const u = G.userData, idx = u.tube.geometry.index.count, draw = motion ? smooth(clamp((t - t0 - 0.4) / 1.8)) : 1;
+      const u = G.userData; u.light(t); const idx = u.tube.geometry.index.count, draw = motion ? smooth(clamp((t - t0 - 0.4) / 1.8)) : 1;
       u.tube.geometry.setDrawRange(0, Math.floor((idx * draw) / 6) * 6);
       u.comet.visible = motion && draw >= 1;
       if (u.comet.visible) u.comet.position.copy(u.curve.getPointAt(((t - t0) * 0.3) % 1));

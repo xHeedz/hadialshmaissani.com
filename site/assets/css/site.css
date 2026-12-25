@@ -1034,7 +1034,7 @@ body.drawer-open { overflow: hidden; }
 .earth { position: relative; height: clamp(300px, 47vh, 520px); overflow: hidden; }
 .earth canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; } .earth.live canvas { opacity: 1; }
 .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; color: #fff; white-space: nowrap; line-height: 1.25; opacity: 0; transition: opacity .6s 1s; } .earth.live .pin { opacity: 1; }
-.pin-in { position: absolute; width: max-content; left: 20px; top: 0; translate: 0 -50%; padding: .3rem .6rem; border-radius: 10px; background: #0062e6; } .pin.left .pin-in { left: auto; right: 20px; text-align: right; }
+.pin-in { position: absolute; width: max-content; left: 20px; top: 0; translate: 0 -50%; padding: .4rem .8rem .45rem; border-radius: 12px; background: rgba(9, 12, 20, .74); } .pin.left .pin-in { left: auto; right: 20px; text-align: right; }
 .pin b, .pin small { display: block; } .pin b { font-weight: 600; font-size: var(--t4); letter-spacing: -.02em; } .pin small { font-size: var(--t2); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .pin .pin-in, .pin.left .pin-in { left: 0; right: auto; top: 16px; translate: -50% 0; text-align: center; } }
 body[data-page="contact"] .foot { margin-top: 0; } body[data-page="contact"] .foot-in::before { display: none; }
@@ -1052,7 +1052,7 @@ body[data-page="contact"] .foot { margin-top: 0; } body[data-page="contact"] .fo
 .foot-in a { display: inline-flex; align-items: center; min-height: 44px; transition: color .2s; } .foot-in a:hover, .foot-in a[aria-current] { color: var(--ink); }
 .foot-name { gap: .55em; font-weight: 600; color: var(--ink); } .foot-name svg { width: 1.3em; height: 1.3em; fill: currentColor; } .foot-name path + path { fill: #ff6a2b; }
 .foot-pages, .foot-out { display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 1.8vw, 1.6rem); } .foot-out { margin-left: auto; }
-.foot-top { font-weight: 500; color: var(--ink); }
+.foot-top { font-weight: 500; color: var(--ink); } body[data-page="contact"] .foot-top { margin-left: auto; }
 
 /* ------------------------------------------------ phone: a floating bar near the thumb that shrinks, slides and opens into the menu */
 .dock { display: none; }

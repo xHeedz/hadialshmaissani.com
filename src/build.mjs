@@ -205,7 +205,7 @@ function foot({ scripts = [], three = false, traffic = false, hardware = false, 
   <div class="foot-in wrap">
     <a class="foot-name" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><path d="${MARK.over}"/><path d="${MARK.under}"/></svg>${C.site.name}</a>
     <nav class="foot-pages" aria-label="Footer">${NAV.map(([h, l]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
-    <div class="foot-out"><a href="mailto:${C.site.email}">Email</a><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a>${ready('cv.pdf') ? '<a href="cv.pdf" target="_blank" rel="noopener">CV</a>' : ''}</div>
+    ${page === 'contact' ? '' : `<div class="foot-out"><a href="mailto:${C.site.email}">Email</a><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a>${ready('cv.pdf') ? '<a href="cv.pdf" target="_blank" rel="noopener">CV</a>' : ''}</div>`}
     <a class="foot-top" href="#top" data-jump>Back to top</a>
   </div>
 </footer>

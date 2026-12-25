@@ -373,33 +373,60 @@ export function clubSites() {
   return shadowShadow(g);
 }
 
-/* ------------------------------------------------ dotted globe with Beirut, Barcelona and the arc between them */
-// land as round dots that lie flat on the ball, so they thin out towards the edge
-const dotMaterial = () => new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-export function globe(dots, { r = 2 } = {}) {
-  const g = new THREE.Group();
-  const v = (lat, lon, rad = r) => { const a = (lat * Math.PI) / 180, b = (lon * Math.PI) / 180; return new THREE.Vector3(rad * Math.cos(a) * Math.sin(b), rad * Math.sin(a), rad * Math.cos(a) * Math.cos(b)); };
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.996, 160, 120), new THREE.MeshBasicMaterial({ color: 0x0062e6, toneMapped: false })));
-  const land = new THREE.InstancedMesh(new THREE.CircleGeometry(r * 0.0052, 10), dotMaterial(), dots.length / 2), o = new THREE.Object3D();
-  for (let i = 0; i < dots.length; i += 2) { const p = v(dots[i], dots[i + 1], r * 1.001); o.position.copy(p); o.lookAt(p.multiplyScalar(2)); o.updateMatrix(); land.setMatrixAt(i / 2, o.matrix); }
-  g.add(land);
-  const pin = (lat, lon, color) => {
-    const p = v(lat, lon, r * 1.012);
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(r * 0.014, 24, 16), new THREE.MeshBasicMaterial({ color, toneMapped: false })); dot.position.copy(p);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.02, r * 0.026, 64), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, side: THREE.DoubleSide, toneMapped: false, depthWrite: false }));
-    ring.position.copy(p); ring.lookAt(p.clone().multiplyScalar(2));
-    g.add(dot, ring); return { dot, ring };
-  };
-  const pins = [pin(33.89, 35.5, 0xff9f0a), pin(41.39, 2.17, 0xcff367)];
-  const a = v(33.89, 35.5, 1).normalize(), b = v(41.39, 2.17, 1).normalize();
-  const pts = []; for (let i = 0; i <= 64; i++) { const t = i / 64; pts.push(a.clone().lerp(b, t).normalize().multiplyScalar(r * (1.012 + 0.2 * Math.sin(Math.PI * t)))); }
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, r * 0.0055, 12), new THREE.MeshBasicMaterial({ color: 0xffd02e, toneMapped: false }));
-  g.add(tube);
-  const comet = new THREE.Mesh(new THREE.SphereGeometry(r * 0.012, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); g.add(comet);
+/* ------------------------------------------------ the Earth from space, lit by the real sun of this minute, with Beirut, Barcelona and the way between them.
+   The pictures hold only the part of the world that can be seen (tools/render/earth.py). */
+const PART = { west: -95, east: 135, south: -2, north: 82 };
+const rad = (d) => (d * Math.PI) / 180;
+const onBall = (lat, lon, r = 1) => new THREE.Vector3(r * Math.cos(rad(lat)) * Math.sin(rad(lon)), r * Math.sin(rad(lat)), r * Math.cos(rad(lat)) * Math.cos(rad(lon)));
+export const sunNow = (now = new Date()) => {
+  const day = (Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - Date.UTC(now.getUTCFullYear(), 0, 1)) / 864e5;
+  return onBall(-23.44 * Math.cos((2 * Math.PI * (day + 11)) / 365), (12 - now.getUTCHours() - now.getUTCMinutes() / 60) * 15);
+};
+export function earth({ day, night, clouds }) {
+  const sun = { value: sunNow() }, drift = { value: 0 }, turn = { value: new THREE.Matrix3() };
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 192, 144), new THREE.ShaderMaterial({
+    uniforms: { day: { value: day }, night: { value: night }, clouds: { value: clouds }, sun, drift },
+    vertexShader: 'varying vec3 n; varying vec3 w; void main() { n = normal; w = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D day, night, clouds; uniform vec3 sun; uniform float drift; varying vec3 n; varying vec3 w;
+      const float D = 57.29577951;
+      vec2 at(vec3 p) { return vec2((atan(p.x, p.z) * D - (${PART.west.toFixed(1)})) / ${(PART.east - PART.west).toFixed(1)}, (asin(clamp(p.y, -1.0, 1.0)) * D - (${PART.south.toFixed(1)})) / ${(PART.north - PART.south).toFixed(1)}); }
+      void main() {
+        vec3 p = normalize(n), v = normalize(w); vec2 uv = at(p), move = vec2(drift, 0.0);
+        vec3 land = texture2D(day, uv).rgb;
+        float up = dot(p, sun), lit = smoothstep(-0.1, 0.22, up), sea = smoothstep(0.03, 0.16, land.b - land.r);
+        float cloud = texture2D(clouds, uv + move).r, shade = texture2D(clouds, at(normalize(p + sun * 0.012)) + move).r;
+        land = pow(land, vec3(0.86)) * 1.12;
+        vec3 c = land * (1.0 - 0.42 * shade) * (0.42 + 0.78 * pow(max(up, 0.0), 0.6));
+        c = mix(c, vec3(1.0, 1.0, 1.0) * (0.55 + 0.5 * pow(max(up, 0.0), 0.5)), cloud * 0.82);
+        c = mix(c, c * vec3(1.12, 0.86, 0.7), smoothstep(0.32, 0.02, up) * 0.7);
+        float city = smoothstep(0.12, 0.5, texture2D(night, uv).r);
+        vec3 dark = land * vec3(0.09, 0.12, 0.2) + vec3(1.5, 1.1, 0.66) * city * (1.0 - 0.55 * cloud) + cloud * vec3(0.045, 0.055, 0.08);
+        c = mix(dark, c, lit);
+        float rim = pow(1.0 - clamp(v.z, 0.0, 1.0), 2.6);
+        c += vec3(0.28, 0.55, 1.0) * rim * (0.12 + 0.75 * lit) + sea * lit * 0.05 * vec3(0.4, 0.7, 1.0);
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  }));
+  // the thin blue air outside the edge
+  const air = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { sun, turn },
+    vertexShader: 'varying vec2 q; void main() { q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 sun; uniform mat3 turn; varying vec2 q; void main() { float r = length(q); if (r < 0.985) discard; float lit = smoothstep(-0.25, 0.3, dot(vec3(q / r, 0.0), turn * sun)); gl_FragColor = vec4(0.32, 0.6, 1.0, (0.1 + 0.6 * lit) * exp(-(max(r, 1.0) - 1.0) * 52.0)); }',
+  }));
+  air.position.z = -0.6; air.renderOrder = -1;
+  const g = new THREE.Group(); g.add(ball);
+  const flat = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, opacity, transparent: opacity < 1, toneMapped: false, depthWrite: opacity === 1 });
+  const pins = [[33.89, 35.5], [41.39, 2.17]].map(([lat, lon]) => {
+    const p = onBall(lat, lon, 1.004), dot = new THREE.Mesh(new THREE.CircleGeometry(0.0095, 32), flat(0xffffff)), ring = new THREE.Mesh(new THREE.RingGeometry(0.0165, 0.0205, 64), flat(0xffffff, 0.9));
+    [dot, ring].forEach((m) => { m.position.copy(p); m.lookAt(p.clone().multiplyScalar(2)); g.add(m); }); return { dot, ring };
+  });
+  const a = onBall(33.89, 35.5), b = onBall(41.39, 2.17);
+  const curve = new THREE.CatmullRomCurve3(Array.from({ length: 65 }, (_, i) => a.clone().lerp(b, i / 64).normalize().multiplyScalar(1.004 + 0.12 * Math.sin((Math.PI * i) / 64))));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.0034, 10), flat(0xffffff));
+  const comet = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 20, 14), flat(0xffc42e)); g.add(tube, comet);
+  g.rotation.set(rad(-15), rad(-19), 0);
   const holder = new THREE.Group(); holder.add(g);
-  g.rotation.order = 'XYZ'; g.rotation.set((-15 * Math.PI) / 180, (-19 * Math.PI) / 180, 0);
-  holder.userData = { pins, tube, curve, comet, inner: g };
+  holder.userData = { pins, tube, curve, comet, air, light: (t) => { drift.value = t * 0.00012; sun.value = sunNow(); turn.value.setFromMatrix4(g.matrixWorld); } };
   return holder;
 }
 
@@ -461,5 +488,5 @@ export function cane() {
   return shadowShadow(g);
 }
 
-export const builders = { globe, gantry, edgeBox, blackHole, clubSites, spectrum, chip, piBoard, breadboard, keypad, fpgaBoard, serverStack, pipe, phone, laptop, clusters, signal, graph, mcuBoard, cane };
+export const builders = { gantry, edgeBox, blackHole, clubSites, spectrum, chip, piBoard, breadboard, keypad, fpgaBoard, serverStack, pipe, phone, laptop, clusters, signal, graph, mcuBoard, cane };
 export { textTex, M };

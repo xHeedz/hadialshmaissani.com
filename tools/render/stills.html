@@ -24,7 +24,6 @@ window.still = async (j) => {
   let o;
   if (j.m === 'glasses') { o = await load('../../site/assets/models/3ayn-glasses.glb'); product(st, { ground: j.floor !== false }); o.traverse((m) => { if (m.isMesh) m.castShadow = true; }); }
   else if (j.m === 'macbook') { const L = macbook(); studio(st.renderer, st.scene); const s = B.portfolioScreen('../../site/'); await new Promise((r) => setTimeout(r, 900)); L.screen.map = s.texture; L.screen.color.setScalar(j.off ? 0 : 1); L.screen.needsUpdate = true; L.lid.rotation.x = j.lid ?? -.3; o = L.group; }
-  else if (j.m === 'globe') o = B.globe(await (await fetch('../../site/assets/data/land-dots.json')).json());
   else if (j.m === 'phone') { o = B.builders.phone(chat()); o.children[1].userData.raw = 1; }
   else o = B.builders[j.m](...(j.args || []));
   const g = new THREE.Group(); g.add(o); st.scene.add(g);

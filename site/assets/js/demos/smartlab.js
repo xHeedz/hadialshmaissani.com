@@ -22,7 +22,7 @@
 
   demos.smartlab = () => {
     mount(`<div class="dm dm-wide">
-      <div class="dm-stage sl"><svg viewBox="0 0 640 520" data-plan role="img" aria-label="Floor plan of the lab with 12 desks"></svg>
+      <div class="dm-stage sl"><svg viewBox="0 0 720 510" data-plan role="img" aria-label="Floor plan of the lab with 12 desks"></svg>
         <p class="dm-key"><span><b>P</b>power</span><span><b>V</b>fume extraction</span><span><b>S</b>sink</span><span><b>I</b>set apart</span></p></div>
       <div class="dm-side">
         <div class="dm-out"><span class="dm-label">What do you want to do?</span><div class="ed-q" data-jobs>${JOBS.map((j, i) => `<button type="button" data-i="${i}">${j[0]}</button>`).join('')}</div></div>
@@ -31,10 +31,10 @@
         ${slider('sl-t', 'Temperature', 18, 42, 1, 24, ' °C')}${slider('sl-h', 'Humidity', 30, 95, 1, 50, '%')}
         <p class="dm-status sl-state" data-state></p>
       </div></div>`);
-    const plan = $('[data-plan]'), U = 132, X = (x) => 62 + x * U * .62 + 12, Y = (y) => 74 + y * 72;
-    plan.innerHTML = '<rect x="10" y="10" width="620" height="500" rx="16" fill="#fff" stroke="#1d1d1f" stroke-width="5"/><path d="M632 190v110" stroke="#fbfbfd" stroke-width="10"/><path d="M628 300a108 108 0 0 0-104-110" fill="none" stroke="#b9b9c0" stroke-width="2.5" stroke-dasharray="6 7"/><text x="606" y="250" text-anchor="end" font-size="17" fill="#5c5c61">Exit</text>';
+    const plan = $('[data-plan]'), X = (x) => 44 + x * 74, Y = (y) => 36 + y * 70;
+    plan.innerHTML = '<rect class="sl-room" x="8" y="8" width="704" height="494" rx="18"/><path d="M712 186v92" stroke="#fbfbfd" stroke-width="9"/><path d="M712 278a92 92 0 0 1-92-92H712" fill="none" stroke="#b9b9c0" stroke-width="2.5" stroke-dasharray="5 6"/><text x="696" y="222" text-anchor="end" font-size="18" fill="#5c5c61">Exit</text>';
     const room = svgEl('g', {}, plan);
-    const lamp = svgEl('g', {}, plan); lamp.innerHTML = '<circle cx="320" cy="484" r="13" data-lamp/><text x="342" y="490" font-size="17" fill="#3a3a3f" data-lampt></text>';
+    const lamp = svgEl('g', {}, plan); lamp.innerHTML = '<circle cx="58" cy="460" r="14" data-lamp/><text x="82" y="466" font-size="18" fill="#3a3a3f" data-lampt></text>';
     const desks = DESKS.map((d) => {
       const g = svgEl('g', { transform: `translate(${X(d.x)} ${Y(d.y)})`, class: 'sl-desk' }, room);
       g.innerHTML = `<rect width="92" height="96" rx="12"/><text class="sl-n" x="12" y="26" font-size="17" font-weight="600">${d.n}</text><text class="sl-has" x="12" y="82" font-size="16">${[...d.has].filter((c) => 'PVSI'.includes(c)).join(' ')}</text><g class="sl-man"><circle cx="66" cy="36" r="11"/><path d="M46 72a20 20 0 0 1 40 0Z"/></g><title>Desk ${d.n}</title>`;

@@ -20,7 +20,6 @@ STILLS = dict([
     still('digital-safe', 'keypad', spot=W, rot=(0, -.4, 0), frm=(0, 1.1, 1), gain=2.6, fitY=.92),
     still('science-still', 'mcuBoard', paper=W, spot='#e5261f', rot=(0, .5, 0)),
     still('gantry-still', 'gantry', ink='#14040a', gain=.75, spot=None, rot=(0, -.3, 0), frm=(0, .12, 1), fit=.86),
-    still('globe', 'globe', rot=(0, 0, 0), frm=(0, 0, 1), fit=0, zoom=.92, plain=True, floor=False),
     still('hero', 'macbook', rot=(0, 0, 0), frm=(0, .16, 1), fit=.9, plain=True, floor=False),
 ])
 COMPOSED = {'bytemed': None, 'edge-llm': None, 'homelab': None, 'smart-lab': None, 'arm-riscv': None, 'automl': None, '8-bit': None, 'fourier': None, 'leak-localizer': 'leak-still', 'science-fair': 'science-still', 'chip-top': None, 'driver-index': None, 'fire-reporting': 'fire-phone', 'soc-pipeline': None, 'chip': 'chip-still', 'club-websites': None, 'gantry': 'gantry-still'}
