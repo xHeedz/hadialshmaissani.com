@@ -1,7 +1,7 @@
 // Live 3D scenes. Each [data-scene] holds a static render as fallback; when WebGL works the canvas fades in over it.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { stage } from './stage.js';
+import { stage, product } from './stage.js';
 import * as B from './models.js';
 import { macbook, studio, shade } from './macbook.js';
 import { printer } from './print.js';
@@ -122,11 +122,12 @@ const builders = {
   },
 
   /* ------------------------------------------ 3ayn glasses, the real model from the repository */
-  glasses({ scene, camera }, mode, done) {
-    const g = new THREE.Group();
+  glasses(st, mode, done) {
+    const { scene, camera } = st, g = new THREE.Group();
+    product(st);
     scene.add(g);
     new GLTFLoader().load(document.querySelector('[data-glb]')?.dataset.glb || 'assets/models/3ayn-glasses.glb', (gl) => {
-      const o = gl.scene; B.shadowShadow(o);
+      const o = gl.scene; o.traverse((m) => { if (m.isMesh) m.castShadow = true; });
       const bb = new THREE.Box3().setFromObject(o);
       o.scale.setScalar(4.4 / Math.max(...bb.getSize(new THREE.Vector3()).toArray()));
       const b2 = new THREE.Box3().setFromObject(o);
@@ -143,10 +144,9 @@ const builders = {
 
 };
 
-// everything but the globe is drawn as print: ink lines, dots, one spot colour
+// the chip is drawn as print: ink lines, dots, one spot colour. The laptop and the 3ayn glasses are lit like product photos
 const PRINT = {
   chip: { ink: '#ffffff', invert: true, spot: '#5a9fff', gain: .8, gamma: 1.6, cell: 5, line: 1.1 },
-  glasses: { ink: '#111113', gain: 2.6, gamma: .8, cell: 5, line: 1.2 },
 };
 const live = [];
 function mount(el) {

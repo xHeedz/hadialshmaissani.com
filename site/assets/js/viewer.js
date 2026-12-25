@@ -1,8 +1,7 @@
 // The 3ayn hardware viewer: drag to turn, buttons to zoom. Draws only when something changes, so it costs nothing at rest.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { stage } from './stage.js';
-import { printer } from './print.js';
+import { stage, product } from './stage.js';
 import { cane, shadowShadow } from './models.js';
 
 const motion = document.documentElement.classList.contains('motion');
@@ -18,7 +17,7 @@ function mount(root) {
   const canvas = root.querySelector('canvas'), note = root.querySelector('[data-hw-note]'), tabs = [...root.querySelectorAll('[data-hw]')];
   let st;
   try { st = stage(canvas, { floor: false, shadowSize: 1024, dpr: 2 }); } catch (e) { return; }
-  const press = printer(st.renderer, { ink: '#111113', paper: '#ffffff', spot: '#ff6a2b', gain: 1.9, gamma: .8, cell: 5, line: 1.2 });
+  product(st, { ground: false });
   const lean = new THREE.Group(), turn = new THREE.Group(), parts = {};
   lean.add(turn); st.scene.add(lean); st.camera.near = .01; st.camera.far = 20;
   const now = { yaw: 0, pitch: 0, zoom: 1 }, to = { yaw: 0, pitch: 0, zoom: 1 };
@@ -35,7 +34,7 @@ function mount(root) {
     const need = view.long ? view.long * .6 * Math.max(Math.cos(tilt), -Math.sin(tilt) / wide) : view.size / Math.min(1, wide / 1.6);
     st.camera.position.set(0, 0, need / Math.tan((st.camera.fov * Math.PI) / 360) / now.zoom);
     st.camera.lookAt(0, 0, 0); st.camera.updateProjectionMatrix();
-    press.render(st.scene, st.camera); root.classList.add('live');
+    st.renderer.render(st.scene, st.camera); root.classList.add('live');
     if (!rest) ask();
   };
   const ask = () => { if (!queued && seen) { queued = true; requestAnimationFrame(draw); } };

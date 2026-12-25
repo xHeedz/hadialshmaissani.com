@@ -384,20 +384,32 @@ function project(p) {
 }
 
 /* ------------------------------------------------------------ about */
+// Education drawn on one time line: school first, then the degree term by term, with a line for today.
+function educationMap() {
+  const start = Date.UTC(2024, 8, 1), end = Date.UTC(2028, 5, 1), at = (t) => (((t - start) / (end - start)) * 100).toFixed(2);
+  const years = [2025, 2026, 2027, 2028].map((y) => `<span style="--x:${at(Date.UTC(y, 0, 1))}%">${y}</span>`).join('');
+  return `<section class="edu wrap" id="education" data-edu data-from="${start}" data-to="${end}" style="--now:${at(Date.now())}%">
+  <h2 class="sec-title">Education</h2>
+  <div class="edu-map">
+    <div class="edu-axis" aria-hidden="true"><span class="edu-early">School</span><div>${years}<i class="edu-today">Today</i></div></div>
+    <ol>${C.education.map((e) => `<li class="edu-${e.kind}"><div class="edu-t"><h3>${esc(e.title)}</h3><p>${esc(e.place)}</p>${e.note ? `<p class="edu-n">${esc(e.note)}</p>` : ''}</div><div class="edu-track"><div class="edu-bar" style="${e.kind === 'school' ? '' : `--a:${at(Date.UTC(...e.from))}%;--b:${at(Date.UTC(...e.to))}%`}"><span>${esc(e.when)}</span></div></div></li>`).join('')}</ol>
+  </div>
+</section>`;
+}
 function aboutPage() {
   const A = C.about;
   return head({ title: 'About', page: 'about', file: 'about.html', og: 'about', desc: 'About Hadi Shmaissani: education, experience, research, clubs, awards and certificates.' }) + `
 <section class="about wrap">
-  <figure class="portrait" data-parallax><img src="assets/img/portrait.jpg" alt="Hadi Shmaissani" width="720" height="900" loading="eager" onerror="this.parentNode.classList.add('none')"><span aria-hidden="true">HS</span></figure>
   <div class="about-text">
-    <h1 class="page-title">About</h1>
+    <h1 class="about-line">${esc(A.line)}</h1>
     ${A.bio.map((t) => `<p>${esc(t)}</p>`).join('')}
+    <dl class="about-facts">${A.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     <div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}${btn('Get in touch', 'contact.html', ready('cv.pdf') ? '' : 'solid')}</div>
   </div>
+  <figure class="portrait" data-parallax><img src="assets/img/portrait.jpg" alt="Hadi Shmaissani" width="720" height="900" loading="eager" onerror="this.parentNode.classList.add('none')"><span aria-hidden="true">HS</span></figure>
 </section>
-<section class="wrap"><dl class="facts">${A.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
-<section class="wrap about-nums"><dl class="figures"><div><dt>Research groups</dt><dd data-count>3</dd></div><div><dt>Clubs and organizations</dt><dd data-count>${A.orgs.length}</dd></div><div><dt>Certificates</dt><dd data-count>${A.certificates.length}</dd></div><div><dt>Projects</dt><dd data-count>${all.length}</dd></div></dl></section>
-${block('Education', rows(C.education))}
+<nav class="wrap about-nums" aria-label="In numbers"><ul>${[[3, 'research groups', '#experience'], [A.orgs.length, 'clubs and organizations', '#clubs-and-organizations'], [A.certificates.length, 'certificates', '#certificates'], [all.length, 'projects', 'projects.html']].map(([n, l, h]) => `<li><a href="${h}"><b data-count>${n}</b><span>${l}</span></a></li>`).join('')}</ul></nav>
+${educationMap()}
 ${block('Experience', `<ol class="tl" data-timeline><span class="tl-fill" aria-hidden="true"></span>${C.experience.map(([role, org, when, det]) => `<li><span class="tl-dot" aria-hidden="true"></span><p class="tl-when">${esc(when)}</p><h3 class="tl-role">${esc(role)}</h3><p class="tl-org">${esc(org)}</p>${det ? `<p class="tl-det">${esc(det)}</p>` : ''}</li>`).join('')}</ol>`)}
 ${block('Clubs and organizations', `<ul class="orgs">${A.orgs.map(([org, role, det]) => `<li><strong>${esc(org)}</strong><div><span>${esc(role)}</span>${det ? `<small>${esc(det)}</small>` : ''}</div></li>`).join('')}</ul>`)}
 ${block('Awards and honors', `<ul class="awards">${C.honors.map(([y, t, by, h0]) => { const h = ready(h0) ? h0 : null; const m = t.match(/^(\d+(st|nd|rd|th))\b/); const big = m ? m[1] : y.replace(' to now', ''); return `<li>${h ? `<a href="${h}"${attrs(h)}>` : '<div>'}<span class="aw-big">${esc(big)}</span><span class="aw-t">${esc(m ? t.slice(m[0].length).replace(/^[ ,]+/, '').replace(/^place, /, '') : t)}</span><span class="aw-by">${esc(by)}${m || / to /.test(y) ? `, ${esc(y)}` : ''}</span>${h ? '</a>' : '</div>'}</li>`; }).join('')}</ul>`)}

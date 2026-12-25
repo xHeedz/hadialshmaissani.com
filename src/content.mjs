@@ -396,9 +396,10 @@ export const honors = [
 ];
 
 export const education = [
-  ['2024 to 2028', 'B.E. Electrical and Computer Engineering', 'American University of Beirut'],
-  ['Spring 2027', 'Exchange semester, Erasmus+ KA171', 'Universitat Autònoma de Barcelona'],
-  ['2009 to 2024', 'Lebanese Baccalaureate, General Sciences, 18.205 out of 20', 'Beirut Baptist School'],
+  { kind: 'degree', title: 'B.E. Electrical and Computer Engineering', place: 'American University of Beirut', when: '2024 to 2028', from: [2024, 8, 1], to: [2028, 5, 1], note: 'GPA 4.0 through summer 2026. Concentrations in AI and in Control and Robotics.' },
+  { kind: 'minor', title: 'Minor in Applied Mathematics', place: 'American University of Beirut', when: 'Coursework complete', from: [2024, 8, 1], to: [2026, 11, 20], note: 'Math so far: analysis, linear algebra, differential equations, discrete mathematics and probability.' },
+  { kind: 'exchange', title: 'Exchange semester, Erasmus+ KA171', place: 'Universitat Autònoma de Barcelona', when: 'Spring 2027', from: [2027, 1, 1], to: [2027, 6, 1] },
+  { kind: 'school', title: 'Lebanese Baccalaureate, General Sciences', place: 'Beirut Baptist School', when: '2009 to 2024', note: '18.205 out of 20, high distinction.' },
 ];
 
 export const events = [
@@ -424,12 +425,12 @@ export const writing = [
 ];
 
 export const about = {
+  line: 'I like work that has to hold up outside a demo.',
   bio: [
-    'I’m a third year Electrical and Computer Engineering student at AUB, on the Dean’s Honor List every term, with a minor in Applied Mathematics and concentrations in AI and in Control and Robotics.',
-    'I like work that has to hold up outside a demo: models on limited hardware and pipelines that survive failures. In most of it, the model brings evidence and a fixed rule decides what the system must never get wrong.',
+    'I’m a third year Electrical and Computer Engineering student at AUB, on the Dean’s Honor List every term. I work on AI, control and the hardware they run on: models on small machines, and pipelines that survive failures.',
+    'In most of it, the model brings evidence and a fixed rule decides what the system must never get wrong.',
   ],
   facts: [
-    ['Studying', 'B.E. ECE, minor in Applied Mathematics, 2024 to 2028'],
     ['Based in', 'Ashrafieh, Beirut'],
     ['Next', 'Exchange at UAB Barcelona, spring 2027'],
     ['Languages', 'Arabic (native), English (fluent), French (DELF B1), Spanish (beginner)'],

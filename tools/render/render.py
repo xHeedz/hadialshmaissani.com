@@ -12,7 +12,7 @@ def still(name, m, ink=K, paper=None, spot=None, invert=False, rot=(0, -.5, 0), 
     return name, dict(m=m, rot=rot, **{'from': frm}, fit=fit, print=dict(ink=ink, paper=paper, spot=spot, invert=invert, cell=cell, line=line, gain=gain, gamma=gamma, hatch=hatch, angle=angle), **k)
 
 STILLS = dict([
-    still('3ayn', 'glasses', rot=(0, -.42, 0), frm=(0, .28, 1), gain=2.6, gamma=.8, fit=.94, floor=False),
+    still('3ayn', 'glasses', rot=(0, -.42, 0), frm=(0, .28, 1), fit=.94, plain=True, floor=False),
     still('fire-phone', 'phone', paper=W, spot=W, rot=(0, -.35, 0), frm=(0, .1, 1), fitY=.9, floor=False),
     still('leak-still', 'pipe', paper=W, spot='#ff3b30', rot=(0, -.35, 0), frm=(0, .35, 1), fit=.95),
     still('fpga-labs', 'fpgaBoard', paper=W, spot='#e5261f', gain=1.7),

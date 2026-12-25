@@ -180,6 +180,7 @@
     }
 
     // project pages: diagrams draw themselves in
+    io($$('[data-edu]'), (el) => el.classList.add('in'), '0px 0px -20% 0px');
     io($$('[data-dg]'), (el) => el.classList.add('in'), '0px 0px -20% 0px');
 
     // courses: course blocks drop into their terms

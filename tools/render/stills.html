@@ -4,7 +4,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { stage } from '../../site/assets/js/stage.js';
+import { stage, product } from '../../site/assets/js/stage.js';
 import { printer } from '../../site/assets/js/print.js';
 import * as B from '../../site/assets/js/models.js';
 import { macbook, studio } from '../../site/assets/js/macbook.js';
@@ -22,7 +22,7 @@ window.still = async (j) => {
   const st = stage(c2, { preserve: true, shadowSize: 1024, floor: j.floor !== false, env: j.env ?? .55 });
   st.renderer.setPixelRatio(dpr); st.renderer.setSize(W, H, false); st.camera.aspect = W / H;
   let o;
-  if (j.m === 'glasses') { o = await load('../../site/assets/models/3ayn-glasses.glb'); B.shadowShadow(o); }
+  if (j.m === 'glasses') { o = await load('../../site/assets/models/3ayn-glasses.glb'); product(st, { ground: j.floor !== false }); o.traverse((m) => { if (m.isMesh) m.castShadow = true; }); }
   else if (j.m === 'macbook') { const L = macbook(); studio(st.renderer, st.scene); const s = B.portfolioScreen('../../site/'); await new Promise((r) => setTimeout(r, 900)); L.screen.map = s.texture; L.screen.color.setScalar(j.off ? 0 : 1); L.screen.needsUpdate = true; L.lid.rotation.x = j.lid ?? -.3; o = L.group; }
   else if (j.m === 'globe') o = B.globe(await (await fetch('../../site/assets/data/land-dots.json')).json());
   else if (j.m === 'phone') { o = B.builders.phone(chat()); o.children[1].userData.raw = 1; }

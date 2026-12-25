@@ -130,7 +130,7 @@ export function studio(renderer, scene) {
 
 // the shadow it stands on, drawn once: a soft dark patch, only seen on a light page
 export function shade() {
-  const tex = canvas(512, 384, (c, w, h) => { c.filter = 'blur(26px)'; c.fillStyle = '#000'; c.beginPath(); c.roundRect(70, 66, w - 140, h - 132, 24); c.fill(); });
+  const tex = canvas(512, 384, (c, w, h) => { c.shadowColor = '#000'; c.shadowBlur = 52; c.shadowOffsetX = 2 * w; c.fillRect(70 - 2 * w, 66, w - 140, h - 132); });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(W * 512 / 372, D * 384 / 252), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
   m.rotation.x = -Math.PI / 2; m.position.y = -0.03; m.renderOrder = -1; return m;
 }
