@@ -1,4 +1,4 @@
-/* Search, the phone bar, drawer, gallery, hearts, the message form and the small controls. */
+/* Search, the phone bar, drawer, gallery, hearts and the small controls. */
 (() => {
   'use strict';
   const doc = document.documentElement, body = document.body;
@@ -84,8 +84,8 @@
   /* ------------------------------------------------ phone: swipe sideways between pages, or back from a project */
   const go = (dir) => { try { sessionStorage.setItem('go', dir); } catch (e) { /* storage off */ } };
   {
-    const order = ['index.html', 'projects.html', 'about.html', 'skills.html', 'courses.html', 'contact.html'], here = location.pathname.split('/').pop() || 'index.html', project = body.dataset.page === 'project';
-    const i = order.indexOf(here), to = project ? { prev: 'projects.html' } : i < 0 ? {} : { prev: order[i - 1], next: order[i + 1] }, main = $('main');
+    const order = $$('.dock-links a'), project = body.dataset.page === 'project';
+    const i = order.findIndex((a) => a.hasAttribute('aria-current')), to = project ? { prev: order[1].href } : i < 0 ? {} : { prev: order[i - 1]?.href, next: order[i + 1]?.href }, main = $('main');
     const scrolls = (el) => { for (; el && el !== main && el !== body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; if (el.matches('canvas, input, textarea, .ring-stage, .demo, .xray, .seg, [data-shots]')) return true; } return false; };
     let s = null;
     addEventListener('touchstart', (e) => { const t = e.touches[0]; s = null; if (!phone.matches || e.touches.length > 1 || body.classList.contains('drawer-open') || t.clientX < 24 || t.clientX > innerWidth - 24 || e.target.closest('.dock, .box, .nav, .local, .drawer, .hw-stage') || scrolls(e.target)) return; s = { x: t.clientX, y: t.clientY, t: e.timeStamp, lock: 0 }; }, { passive: true });
@@ -93,6 +93,12 @@
     const end = (e) => { if (!s || !s.lock) { s = null; return; } const { dx, t } = s, dir = dx > 0 ? 'prev' : 'next', v = Math.abs(dx) / Math.max(1, e.timeStamp - t); s = null; hold(false); if (to[dir] && (Math.abs(dx) > innerWidth * .32 || (v > .55 && Math.abs(dx) > 50))) { go(dir); location.href = to[dir]; return; } main.style.transition = motion ? 'translate .5s var(--spring)' : ''; main.style.translate = '0 0'; setTimeout(() => { main.style.translate = ''; main.style.transition = ''; }, 520); };
     addEventListener('touchend', end, { passive: true }); addEventListener('touchcancel', () => { if (s && s.lock) { hold(false); main.style.translate = ''; } s = null; }, { passive: true });
     addEventListener('pageshow', () => { if (main) main.style.translate = ''; });
+  }
+
+  /* the next pages are fetched ahead, so a tap opens them at once. Browsers with speculation rules do this by themselves */
+  if (!(HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) && /^https?:$/.test(location.protocol)) {
+    const ahead = () => $$('.dock-links a').filter((a) => !a.hasAttribute('aria-current')).reduce((p, a) => p.then(() => fetch(a.href, { priority: 'low' })).then((r) => r.text()).catch(() => 0), Promise.resolve());
+    addEventListener('load', () => setTimeout(ahead, 1200));
   }
 
   /* phone: the page title shrinks into the bar */
@@ -140,14 +146,14 @@
     $$('[data-zoom]').forEach((w) => { w.addEventListener('click', () => !dragged && open(w)); w.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(w); } }); });
   }
 
-  /* ------------------------------------------------ hearts: saved projects travel to the contact page */
+  /* ------------------------------------------------ hearts: saved projects get their own filter on Projects */
   const saved = () => store.get('saved', []);
-  const badges = (bump) => { const n = saved().length; $$('[data-saved-n]').forEach((b) => { b.hidden = !n; b.textContent = n; b.setAttribute('aria-label', `${n} saved`); if (bump) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }); };
+  const badges = (bump) => { const n = saved().length; $$('[data-saved-n]').forEach((b) => { b.hidden = !n; b.textContent = n; b.setAttribute('aria-label', `${n} saved`); if (bump) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }); $$('[data-saved-chip]').forEach((c) => { c.hidden = !n; if (c.classList.contains('on')) $(n ? '[data-saved-chip]' : '[data-filter="all"]').click(); }); };
   badges(); $$('[data-save]').forEach((b) => {
     b.setAttribute('aria-pressed', String(saved().some((x) => x[0] === b.dataset.save)));
     b.addEventListener('click', (e) => {
       e.preventDefault(); const l = saved(), on = !l.some((x) => x[0] === b.dataset.save); store.set('saved', on ? [...l, [b.dataset.save, b.dataset.name]] : l.filter((x) => x[0] !== b.dataset.save)); b.setAttribute('aria-pressed', String(on));
-      const to = $$('[data-saved-n]').map((n) => n.parentElement).find((n) => n.offsetWidth); if (!on || !motion || !to) return badges(on);
+      const to = $$('.saved-n').map((n) => n.parentElement).find((n) => n.offsetWidth); if (!on || !motion || !to) return badges(on);
       if (nav && !nav.classList.contains('nav-static')) nav.classList.remove('hide');
       const a = b.getBoundingClientRect(), z = to.getBoundingClientRect(), f = document.createElement('div'); f.className = 'flyer'; f.innerHTML = `<svg viewBox="0 0 24 24">${$('.rim', b).outerHTML.replace('class="rim"', '')}</svg>`; body.append(f); const x0 = a.left + 11, y0 = a.top + 11, x1 = z.left + z.width / 2 - 13, y1 = z.top + z.height / 2 - 13;
       const P = Array.from({ length: 13 }, (_, i) => { const t = i / 12, u = 1 - t, cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 60; return { transform: `translate(${u * u * x0 + 2 * u * t * cx + t * t * x1}px, ${u * u * y0 + 2 * u * t * cy + t * t * y1}px) scale(${1 + Math.sin(t * Math.PI) * .5 - t * .4})` }; });
@@ -155,34 +161,13 @@
     });
   });
 
-  /* ------------------------------------------------ write to me */
-  const comp = $('[data-compose]');
-  if (comp) {
-    let topic = 'Internship'; const subjects = { Internship: 'Internship opportunity', Research: 'Research collaboration', 'A project': 'Project idea', 'Something else': 'Hello' };
-    const name = $('[data-cname]', comp), msg = $('[data-cmsg]', comp), send = $('[data-csend]', comp), note = $('[data-send-note]', comp), clear = $('[data-hold-clear]', comp), mark = $('[data-postmark]', comp), box = $('[data-saved]', comp), label = send.innerHTML;
-    $$('[data-topic]', comp).forEach((b) => b.addEventListener('click', () => { topic = b.dataset.topic; $$('[data-topic]', comp).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }));
-    const chips = () => { const l = saved(); box.hidden = !l.length; $('ul', box).innerHTML = l.map(([s, t]) => `<li><button type="button" data-drop="${esc(s)}" aria-label="Remove ${esc(t)}">${esc(t)}${X}</button></li>`).join(''); }; chips();
-    box.addEventListener('click', (e) => { const b = e.target.closest('[data-drop]'); if (!b) return; store.set('saved', saved().filter((x) => x[0] !== b.dataset.drop)); chips(); badges(); });
-    const typed = () => { clear.hidden = !(name.value || msg.value); }; [name, msg].forEach((f) => f.addEventListener('input', () => { typed(); note.textContent = ''; })); typed();
-    const wait = (ms) => new Promise((r) => setTimeout(r, motion ? ms : 0));
-    send.addEventListener('click', async () => {
-      const m = msg.value.trim(), n = name.value.trim();
-      if (!m) { note.textContent = 'Write a few words first.'; msg.classList.remove('shake'); void msg.offsetWidth; if (motion) msg.classList.add('shake'); msg.focus(); return; }
-      const list = saved(), subject = subjects[topic] + (n ? `, from ${n}` : ''), text = m + (list.length ? `\n\nProjects I saved: ${list.map((x) => x[1]).join(', ')}` : '') + (n ? `\n\n${n}` : '');
-      // the button shows each step while it happens
-      send.classList.add('busy'); const say = (t, d) => { $('span', send).textContent = t; send.style.setProperty('--done', d); };
-      // a small wind up before it goes
-      if (motion) send.animate([{ scale: '1' }, { scale: '.92 .96', offset: .55 }, { scale: '1.03 1', offset: .8 }, { scale: '1' }], { duration: 420, easing: 'ease-in-out' });
-      await wait(230);
-      say('Adding your topic', .3); await wait(360); if (list.length) { say('Adding saved projects', .6); await wait(360); } say('Opening your email app', 1); await wait(420);
-      location.href = `mailto:${comp.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-      send.classList.add('sent'); send.innerHTML = '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4.5 12.8l4.9 4.9L19.5 7"/></svg></span>'; send.setAttribute('aria-label', 'Opened');
-      const d = new Date(); $('[data-pm-day]', mark).textContent = d.toLocaleDateString('en-GB', { timeZone: 'Asia/Beirut', day: 'numeric', month: 'short' }).toUpperCase(); $('[data-pm-year]', mark).textContent = d.toLocaleDateString('en-GB', { timeZone: 'Asia/Beirut', year: 'numeric' }); mark.classList.add('on'); note.textContent = 'It is ready in your email app. Press send there.';
-      setTimeout(() => { send.classList.remove('sent', 'busy'); send.innerHTML = label; send.removeAttribute('aria-label'); send.style.setProperty('--done', 0); }, 3600);
-    });
-    // hold for a second to clear, let go to keep
-    let t = 0; const down = (e) => { if (e.type === 'keydown' && (e.repeat || !/^( |Enter)$/.test(e.key))) return; if (e.type === 'keydown') e.preventDefault(); clear.classList.add('down'); clearTimeout(t); t = setTimeout(() => { name.value = msg.value = ''; clear.classList.remove('down'); typed(); mark.classList.remove('on'); note.textContent = 'Cleared.'; msg.focus(); }, 1000); }, off = () => { clearTimeout(t); clear.classList.remove('down'); };
-    clear.addEventListener('pointerdown', down); clear.addEventListener('keydown', down); ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach((n) => clear.addEventListener(n, off)); clear.addEventListener('contextmenu', (e) => e.preventDefault());
+  /* ------------------------------------------------ contact: the letters near the pointer rise */
+  const mail = $('[data-mail]');
+  if (mail && motion && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const L = $$('i', mail); let raf = 0, x = -1;
+    const place = () => { raf = 0; L.forEach((l) => { const r = l.getBoundingClientRect(), d = (x - r.left - r.width / 2) / (r.height * .9); l.style.setProperty('--k', x < 0 ? 0 : Math.exp(-d * d * 2).toFixed(3)); }); };
+    mail.addEventListener('pointermove', (e) => { x = e.clientX; raf = raf || requestAnimationFrame(place); });
+    mail.addEventListener('pointerleave', () => { x = -1; raf = raf || requestAnimationFrame(place); });
   }
 
   /* back to top: the footer dips, then the page goes up */

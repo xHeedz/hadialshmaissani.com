@@ -1,0 +1,77 @@
+// Result charts for the project pages, drawn as HTML and inline SVG in the page's own colours.
+// Every value comes from the project's own data files. Plain words only: no dashes in visible text.
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const tip = (t) => ` data-tip="${esc(t)}"`;
+
+// one row per thing, a dot on a shared scale, the value beside it
+export const dots = ({ min = 0, max = 100, unit = '%', floor, rows }) => {
+  const at = (v) => (((v - min) / (max - min)) * 100).toFixed(2);
+  return `<div class="ch-dots">${rows.map(([name, note, v, strong]) => `<div class="ch-row${strong ? ' strong' : ''}"${tip(`${name}: ${v}${unit}`)}><p>${esc(name)}${note ? `<small>${esc(note)}</small>` : ''}</p><div class="ch-line"><i style="--v:${at(v)}%"></i></div><b>${v}${unit}</b></div>`).join('')}
+    <div class="ch-row ch-scale" aria-hidden="true"><p></p><div><span>${floor || `${min}${unit}`}</span><span>${max}${unit}</span></div><b></b></div></div>`;
+};
+
+// bars from zero
+export const bars = ({ max, unit = '', rows }) => `<div class="ch-dots ch-bars">${rows.map(([name, note, v, strong]) => `<div class="ch-row${strong ? ' strong' : ''}"${tip(`${name}: ${v}${unit}`)}><p>${esc(name)}${note ? `<small>${esc(note)}</small>` : ''}</p><div class="ch-bar"><i style="--v:${((v / max) * 100).toFixed(2)}%"></i></div><b>${v}${unit}</b></div>`).join('')}</div>`;
+
+// one bar cut into parts that add up to a whole
+export const parts = (list) => `<div class="ch-parts">${list.map(([name, v], i) => `<div class="p${i}" style="--v:${v}"${tip(`${name}: ${v}%`)}><b>${v}%</b><span>${esc(name)}</span></div>`).join('')}</div>`;
+
+// a table shaded by value: darker is higher
+export const heat = ({ corner, cols, rows, lo, hi, unit = '%' }) => `<div class="ch-scroll"><table class="ch-heat"><thead><tr><th scope="col">${esc(corner)}</th>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(([name, note, ...v]) => `<tr><th scope="row">${esc(name)}<small>${esc(note)}</small></th>${v.map((x, i) => `<td class="${(x - lo) / (hi - lo) > 0.52 ? 'dark' : ''}" style="--k:${Math.round(Math.max(0, Math.min(1, (x - lo) / (hi - lo))) * 88 + 8)}%"${tip(`${name}, ${cols[i].toLowerCase()}: ${x}${unit}`)}>${x}${unit}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+// lines over a number axis. Drawn twice, wide and narrow, so the words keep their size on a phone.
+export const lines = (o) => ['wide', 'slim'].map((k) => plot(o, k)).join('');
+function plot({ series, xt, yt, x0 = 0, x1, y0, y1, xs, ys, xname, unit = '%', sayX = (x) => x, dot = 5 }, kind) {
+  const wide = kind === 'wide', W = wide ? 1000 : 360, H = wide ? 400 : 330, L = 52, R = wide ? 190 : 12, T = wide ? 16 : 54, B = 56;
+  const X = (x) => L + ((x - x0) / (x1 - x0)) * (W - L - R), Y = (y) => T + ((y1 - y) / (y1 - y0)) * (H - T - B);
+  const grid = ys.map((y) => `<path class="ch-grid" d="M${L} ${Y(y).toFixed(1)}H${W - R}"/><text class="ch-ax" x="${L - 10}" y="${(Y(y) + 5).toFixed(1)}" text-anchor="end">${y}${unit}</text>`).join('')
+    + (wide ? xs : xs.filter((_, i) => i % 2 === 0)).map((x) => `<text class="ch-ax" x="${X(x).toFixed(1)}" y="${H - B + 24}" text-anchor="middle">${sayX(x)}</text>`).join('')
+    + `<text class="ch-ax" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${esc(xname)}</text>`;
+  const body = series.map((s, i) => {
+    const pts = s.pts.map(([x, y]) => [X(x), Y(y), x, y]), last = pts[pts.length - 1];
+    return `<g class="ch-s${s.strong ? ' strong' : ''}"><path class="ch-path" d="M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}" pathLength="1"/>${pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${dot}"/><circle class="hit" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="15"${tip(`${s.name}: ${p[3]}${unit} at ${sayX(p[2])} ${xt}`)}/>`).join('')}`
+      + (wide ? `<text class="ch-name" x="${last[0] + 16}" y="${last[1] + 5}">${esc(s.name)}</text>` : `<circle cx="${L + 6}" cy="${12 + i * 22}" r="6"/><text class="ch-name" x="${L + 20}" y="${17 + i * 22}">${esc(s.name)}</text>`) + '</g>';
+  }).join('');
+  return `<svg class="ch-svg ${kind}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(yt)}">${grid}${body}</svg>`;
+}
+
+const table = ([head, ...rows]) => `<details class="ch-table"><summary>See the numbers</summary><div class="ch-scroll"><table><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+export const chart = ({ title, sub, body, data }) => `<figure class="chart" data-chart><h4>${esc(title)}</h4>${sub ? `<p>${esc(sub)}</p>` : ''}${body}${data ? table(data) : ''}</figure>`;
+
+/* ------------------------------------------------------------ driver index: fall 2026 results */
+const SEC = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180];
+const ALONE = [75.5, 76.8, 77.1, 77.6, 78.9, 80, 81.7, 82.4, 84.7, 86.3, 88], CUES = [79.7, 80.8, 82.6, 83.4, 85.2, 86.8, 88, 89.2, 90.8, 91.8, 92.1];
+const zip = (a, b) => a.map((x, i) => [x, b[i]]);
+const driver = [
+  chart({ title: 'Which version judges drivers best', sub: 'Balanced accuracy on real drivers it had never seen. Guessing gives 50%.',
+    body: dots({ min: 50, floor: '50%, guessing', rows: [['Formula alone', 'watches for 60 seconds', 81.9], ['Formula with four more cues', '60 seconds, no memory', 88], ['Formula, cues and memory', '60 seconds, remembers five minutes', 89.9, 1], ['PPO agent', 'answers when it is sure, after 23 seconds on average', 88.1, 1]] }) }),
+  chart({ title: 'It works on every driver, not only on average', sub: 'Each driver was scored by a version that had never seen them.',
+    body: dots({ min: 50, floor: '50%, guessing', rows: [['Driver 1', '', 83.3], ['Driver 2', '', 91], ['Driver 3', '', 93.7], ['Driver 4', '', 93.9], ['Driver 5', '', 90.5], ['Driver 6', '', 84.8]].map((r) => [...r, 1]) }) }),
+  chart({ title: 'The longer it watches, the more often it is right', sub: 'Most of what it learns comes in the first minute.',
+    body: lines({ xt: 'seconds', yt: 'Balanced accuracy against seconds watched, for the formula alone and with four more cues', xname: 'Seconds watched', x0: 0, x1: 180, y0: 70, y1: 95, ys: [70, 75, 80, 85, 90, 95], xs: [0, 30, 60, 90, 120, 150, 180], series: [{ name: 'With more cues', pts: zip(SEC, CUES), strong: 1 }, { name: 'Formula alone', pts: zip(SEC, ALONE) }] }),
+    data: [['Seconds watched', 'Formula alone', 'With more cues'], ...SEC.map((s, i) => [s, `${ALONE[i]}%`, `${CUES[i]}%`])] }),
+  chart({ title: 'Letting the agent choose when to stop beats a fixed time', sub: 'Both were allowed the same number of seconds on average.',
+    body: lines({ xt: 'seconds', yt: 'Balanced accuracy of the agent and of a fixed watching time', xname: 'Average seconds watched', x0: 0, x1: 65, y0: 80, y1: 94, ys: [80, 84, 88, 92], xs: [0, 10, 20, 30, 40, 50, 60], series: [{ name: 'Agent decides', pts: [[8, 85.7], [11, 86.1], [23, 88.1], [62, 91.9]], strong: 1 }, { name: 'Fixed time', pts: [[8, 82.1], [11, 82.4], [23, 85], [62, 89.5]] }] }),
+    data: [['Average seconds', 'Agent decides', 'Fixed time'], [8, '85.7%', '82.1%'], [11, '86.1%', '82.4%'], [23, '88.1%', '85.0%'], [62, '91.9%', '89.5%']] }),
+];
+const driverSpring = chart({ title: 'A few aggressive drivers change everyone', sub: 'Average score of the normal drivers on the same simulated road, from 0 to 100.',
+  body: bars({ max: 50, rows: [['No aggressive drivers', '', 26.3], ['5% aggressive drivers', '', 33.1, 1]] }) });
+const driverWhy = chart({ title: 'Why one driver scored higher on the aggressive trip', sub: 'The same person drove twice: 25.8 driving normally, 36.7 driving aggressively. This is where the difference came from.',
+  body: parts([['Following closer', 64], ['Driving faster', 29], ['Acceleration and lane', 7]]) });
+const driverNoise = chart({ title: 'What happens when the sensors lie', sub: 'How often the score keeps the same label, for nine kinds of sensor error. Paler means more labels changed.',
+  body: heat({ corner: 'Kind of error', cols: ['Half', 'Normal', 'Double', 'Four times'], lo: 68, hi: 97, rows: [
+    ['Random noise', 'readings jump around', 94, 93, 88, 75], ['Bias', 'always off by the same amount', 92, 91, 82, 70], ['Drift', 'the error grows with time', 94, 93, 89, 79], ['Slow noise', 'errors that last a while', 94, 93, 89, 80],
+    ['Scale error', 'off by a percentage', 91, 90, 85, 74], ['Spikes', 'sudden wrong values', 94, 93, 91, 88], ['Rounding', 'coarse steps', 91, 91, 96, 88], ['Dropout', 'readings go missing', 95, 95, 95, 95], ['Delay', 'readings arrive late', 94, 94, 93, 92]] }) });
+
+/* ------------------------------------------------------------ edge LLM */
+const edge = chart({ title: 'Reading the right passage matters more than the size of the model', sub: '60 questions with known answers, 20 in each language.',
+  body: bars({ max: 100, unit: '%', rows: [['Qwen2.5 7B', 'on the laptop, with the passages', 98.3, 1], ['Qwen2.5 3B', 'on the laptop, with the passages', 95, 1], ['GPT-4o-mini', 'in the cloud, with the passages', 96.7], ['GPT-4o-mini', 'in the cloud, question only', 10]] }) });
+
+/* ------------------------------------------------------------ Unknown Dataset Solver */
+const automl = chart({ title: 'Where it gained most: tables with useless columns', sub: 'How well the groups it found match the real ones. 1 is perfect. Ours against K means.',
+  body: bars({ max: 1, rows: [['Iris, ours', '', 0.904, 1], ['Iris, K means', '', 0.62], ['Handwritten digits, ours', '', 0.593, 1], ['Handwritten digits, K means', '', 0.468], ['Six useless columns, ours', '', 0.998, 1], ['Six useless columns, K means', '', 0.318], ['Stretched groups, ours', '', 1, 1], ['Stretched groups, K means', '', 0.616]] }) });
+
+const driverParts = chart({ title: 'What the score is made of', sub: 'How much each signal can add. The gap to the car ahead counts the most.', body: parts([['Gap to the car ahead', 40], ['Speed', 35], ['Acceleration', 15], ['Position in the lane', 10]]) });
+const soc = chart({ title: 'What the risk level is made of', sub: 'Security risk level, 0 to 100.', body: parts([['How unusual it is', 40], ['How severe', 30], ['What the firewall did', 20], ['Kind of attack', 10]]) });
+
+export const charts = { driverParts, soc, driver: driver.join(''), driverSpring, driverWhy, driverNoise, edge, automl };

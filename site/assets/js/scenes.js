@@ -154,11 +154,16 @@ function mount(el) {
   const canvas = el.querySelector('canvas');
   if (!builders[kind] || !canvas) return;
   let st;
-  try { st = stage(canvas, { shadow: kind !== 'globe' && kind !== 'laptop', floor: kind === 'chip', dpr: kind === 'laptop' ? 2 : 1.75, pixels: kind === 'laptop' ? 4.2e6 : Infinity, shadowSize: 1024, env: kind === 'chip' ? 0.7 : 0.55 }); }
+  try { st = stage(canvas, { room: kind !== 'laptop', shadow: kind !== 'globe' && kind !== 'laptop', floor: kind === 'chip', dpr: kind === 'laptop' ? 2 : 1.75, pixels: kind === 'laptop' ? 4.2e6 : Infinity, shadowSize: 1024, env: kind === 'chip' ? 0.7 : 0.55 }); }
   catch (e) { return; }
   const press = PRINT[kind] && printer(st.renderer, PRINT[kind]);
   const item = { el, mode, st, kind, slow: 0, seen: 0, draw: press ? press.render : (a, b) => st.renderer.render(a, b), visible: false, ready: false, shown: false };
-  const done = (ok = true) => { item.ready = ok !== false; };
+  // the browser prepares the drawing in the background, so nothing on the page waits for it
+  const done = (ok = true) => {
+    if (ok === false) return;
+    const go = () => { item.ready = true; };
+    if (kind === 'laptop') st.renderer.compileAsync(st.scene, st.camera).then(go, go); else go();
+  };
   item.tick = builders[kind](st, mode, done, el);
   new ResizeObserver(() => { st.size(); item.wiped = true; }).observe(canvas);
   new IntersectionObserver((en) => { item.visible = en[0].isIntersecting; }, { rootMargin: '120px' }).observe(el);
@@ -166,10 +171,19 @@ function mount(el) {
 }
 
 if (motion) {
-  document.querySelectorAll('[data-scene]').forEach(mount);
+  const phone = matchMedia('(max-width: 860px)').matches, idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 60);
+  // a scene is built when it is close. On a phone the page opens first, with the still picture in place
+  const start = () => {
+    const io = new IntersectionObserver((en) => en.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); if (phone) idle(() => mount(e.target)); else mount(e.target); }), { rootMargin: '900px' });
+    document.querySelectorAll('[data-scene]').forEach((el) => io.observe(el));
+  };
+  if (!phone) start(); else if (document.readyState === 'complete') setTimeout(start, 700); else addEventListener('load', () => setTimeout(start, 700));
+  // a tap on a link stops the drawing, so the next page gets the whole phone
+  let rest = 0; addEventListener('pointerdown', (e) => { if (phone && e.target.closest('a[href]')) rest = performance.now() + 1500; }, { passive: true });
   const t0 = performance.now();
   let before = t0;
   const frame = (now) => {
+    requestAnimationFrame(frame); if (now < rest) return;
     const t = (now - t0) / 1000, step = now - before; before = now;
     pointer.x += (pointer.tx - pointer.x) * 0.06; pointer.y += (pointer.ty - pointer.y) * 0.06;
     for (const it of live) {
@@ -181,7 +195,6 @@ if (motion) {
       if (it.kind === 'laptop' && step < 200 && ++it.seen > 20) { it.slow = it.slow * 0.95 + step * 0.05; if (it.seen > 60 && it.slow > 24 && it.st.coarser(0.78)) { it.wiped = true; it.seen = 0; it.slow = 0; } }
       if (!it.shown) { it.shown = true; it.el.classList.add('live'); }
     }
-    requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
 }

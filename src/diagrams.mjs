@@ -3,7 +3,7 @@
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 let n = 0;
-const node = (x, y, w, h, title, lines = [], cls = '') => {
+export const node = (x, y, w, h, title, lines = [], cls = '') => {
   const i = n++;
   const cy = y + (lines.length ? 34 : h / 2 + 6);
   return `<g class="dg-node ${cls}" style="--n:${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/>`
@@ -11,10 +11,10 @@ const node = (x, y, w, h, title, lines = [], cls = '') => {
     + lines.map((l, k) => `<text class="dg-s" x="${x + w / 2}" y="${cy + 24 + k * 20}" text-anchor="middle">${esc(l)}</text>`).join('')
     + `</g>`;
 };
-const wire = (d, cls = '', i = 0) => `<path class="dg-w ${cls}" d="${d}" pathLength="1" style="--w:${i}" marker-end="url(#dg-a)"/>`;
-const label = (x, y, t, anchor = 'middle', cls = '') => `<text class="dg-l ${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(t)}</text>`;
+export const wire = (d, cls = '', i = 0) => `<path class="dg-w ${cls}" d="${d}" pathLength="1" style="--w:${i}" marker-end="url(#dg-a)"/>`;
+export const label = (x, y, t, anchor = 'middle', cls = '') => `<text class="dg-l ${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(t)}</text>`;
 const defs = `<defs><marker id="dg-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" class="dg-head"/></marker></defs>`;
-const svg = (w, h, body, title) => { n = 0; return `<svg class="dg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}">${defs}${body}</svg>`; };
+export const svg = (w, h, body, title) => { n = 0; return `<svg class="dg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(title)}">${defs}${body}</svg>`; };
 
 const bytemed = () => {
   const y = 60, h = 112, w = 168, gap = 28, xs = [0, 1, 2, 3, 4].map((k) => 16 + k * (w + gap));
@@ -78,7 +78,7 @@ const cpu = () => {
 };
 
 // a row of steps from left to right, each with up to three short lines
-const row = (steps, title, extra = '') => {
+export const row = (steps, title, extra = '') => {
   const gap = 34, w = (964 - gap * (steps.length - 1)) / steps.length, h = 118, y = 24, x = (k) => 8 + k * (w + gap);
   const body = steps.map(([t, l, cls], k) => node(x(k), y, w, h, t, l, cls || '')).join('') + steps.slice(1).map((_, k) => wire(`M${x(k) + w + 3} ${y + h / 2} H${x(k + 1) - 5}`, '', k)).join('');
   return svg(980, extra ? 200 : 166, body + (extra ? label(490, 186, extra) : ''), title);
@@ -100,9 +100,9 @@ const edge = () => {
 
 export const diagrams = {
   'edge-llm': ['How a question becomes an answer, all on one laptop', edge],
-  'soc-pipeline': ['What happens to a line in the firewall log', () => row([['Firewall log', ['every event,', 'line by line']], ['Filter', ['severity, anomaly', 'score and action']], ['Look up', ['AbuseIPDB,', 'VirusTotal, OTX', 'and GeoIP']], ['Three agents', ['GPT, Gemini', 'and DeepSeek']], ['Summary', ['one incident,', 'in plain words'], 'dg-end']], 'Pipeline: firewall log, filter, look up, three agents, incident summary')],
+  'soc-pipeline': ['What happens to a line in the firewall log', () => row([['Firewall log', ['every event,', 'line by line']], ['Filter', ['severity, anomaly', 'score and action']], ['Look up', ['AbuseIPDB,', 'VirusTotal, OTX', 'and GeoIP']], ['AI agents', ['Gemini and', 'DeepSeek']], ['Report', ['one incident,', 'in plain words'], 'dg-end']], 'Pipeline: firewall log, filter, look up, AI agents, incident report')],
   'fire-reporting': ['From a WhatsApp message to the right station', () => row([['Message', ['a witness writes', 'on WhatsApp']], ['Questions', ['the bot asks what', 'happened and where']], ['Place', ['turned into', 'coordinates']], ['Score', ['how serious it is,', 'from 0 to 100']], ['Dispatch', ['nearest hospital', 'or fire station'], 'dg-end']], 'Flow: message, questions, place, score, dispatch')],
-  'smart-lab': ['From the button to a desk', () => row([['Button', ['the student', 'starts a session']], ['Request', ['what they plan', 'to do, in words']], ['LLM', ['turns the words', 'into requirements']], ['Rules', ['pick the desk', 'and the status'], 'dg-end'], ['Sensors', ['watch the room', 'while they work']]], 'Smart lab flow: button, request, language model, rules, sensors')],
+  'smart-lab': ['From the button to a desk', () => row([['Button', ['the student', 'starts a session']], ['Request', ['what they plan', 'to do, in words']], ['Language model', ['turns the words', 'into needs']], ['Rules', ['pick the desk', 'and the status'], 'dg-end'], ['Sensors', ['watch the room', 'while they work']]], 'Smart lab flow: button, request, language model, rules, sensors')],
   bytemed: ['How a case moves through ByteMed', bytemed],
   gantry: ['The control loop', gantry],
   'dual-issue-cpu': ['Two lanes, one issue check', cpu],

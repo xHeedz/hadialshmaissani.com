@@ -77,7 +77,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 
 ## Open items
 
-- Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 461, PHIL 200B and ARAB 251 AW, direct LinkedIn article links, a sharper portrait.
+- Waiting on Hadi: certifications list, CV and portfolio PDFs, direct LinkedIn article links, a sharper portrait.
 - Decisions pending: phone number public or not; a real contact form through n8n; self hosted visitor stats; a web CV page; grades per course; home project order and cuts.
 - Keep the GPA and honor list wording on Home, About and Courses current each term.
 - Still missing from `site/`: `cv.pdf`, `portfolio.pdf`, and every file in `site/certs/` except `harvard-team-byte.pdf`. The build hides their links until the files are added.

@@ -6,6 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from './content.mjs';
 import { diagrams } from './diagrams.mjs';
+import { figures, labPics } from './figures.mjs';
+import { charts } from './charts.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(root, '../site');
@@ -39,7 +41,8 @@ const renderSrc = (p) => `assets/img/render/${p.render || p.slug}.webp`;
 const gradient = (p, dir = '180deg') => p.grad ? `linear-gradient(${dir}, ${p.grad[0]} 32%, ${p.grad[1]} 56%, ${p.grad[2]} 78%, ${p.grad[3]})` : p.bg;
 const paint = (p) => `--tile:${gradient(p, 'var(--dir,180deg)')};--flat:${p.bg}`;
 const tileClass = (p) => `${p.grad ? ' grain' : ''}${p.fill ? ' fill' : ''}${/^#0[0-9a-f]0[0-9a-f]0[0-9a-f]$/.test(p.bg) ? ' tile-black' : ''}`;
-const thumb = (p, w, h) => `<img src="${renderSrc(p)}" alt="" loading="lazy" width="${w}" height="${h}" style="background:${gradient(p)}">`;
+const small = (p) => renderSrc(p).replace('render/', 'render/s/');
+const thumb = (p, w, h) => `<img src="${small(p)}" alt="" loading="lazy" width="${w}" height="${h}" style="background:${gradient(p)}">`;
 const tone = (p) => (p.dark ? 'dark' : 'light');
 const titleHtml = (p) => esc(p.title);
 
@@ -101,7 +104,7 @@ function featureTile(p) {
 }
 
 function cardTile(p) {
-  return `<article class="tile tile-card${tileClass(p)}" data-tone="${tone(p)}" data-cat="${p.cat}" style="${paint(p)}">
+  return `<article class="tile tile-card${tileClass(p)}" data-tone="${tone(p)}" data-cat="${p.cat}" data-slug="${p.slug}" style="${paint(p)}">
     <div class="tile-copy">
       <h3 class="tile-title"><a href="${p.file}">${titleHtml(p)}</a></h3>
       <p class="tile-tag">${esc(p.tagline)}</p>
@@ -173,15 +176,15 @@ function head({ title, desc = C.site.description, page, file, three = false, acc
 <script type="application/ld+json">${JSON.stringify(LD)}</script>` : ''}
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css?v=${V}">
-<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"href_matches":"/work.html"}}]},"eagerness":"moderate"}]}</script>
-${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>\n` : ''}<script>(function(d){d.classList.add('js');addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
+${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>\n` : ''}<script>${page === 'nf' ? '' : `if(location.hostname==='${new URL(C.site.url).hostname}'&&/\\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(index)?\\.html$/,'')+location.search+location.hash);`}(function(d){d.classList.add('js');addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="${page}" id="top"${accent ? ` style="--accent:${accent[0]};--accent-l:${accent[0]};--accent-d:${accent[1]}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav${isProject ? ' nav-static' : ''}" data-nav>
   <div class="nav-in wrap">
     <a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><path d="${MARK.over}"/><path d="${MARK.under}"/></svg>Hadi Shmaissani</a>
-    <nav class="nav-links" aria-label="Main">${NAV.map(([h, l]) => `<a href="${h}"${file === h || (h === 'projects.html' && isProject) ? ' class="on" aria-current="page"' : ''}>${l}${h === 'contact.html' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}</nav>
+    <nav class="nav-links" aria-label="Main">${NAV.map(([h, l]) => `<a href="${h}"${file === h || (h === 'projects.html' && isProject) ? ' class="on" aria-current="page"' : ''}>${l}${h === 'projects.html' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}</nav>
     <span class="nav-title" data-nav-title aria-hidden="true">${esc(isProject ? '' : title || '')}</span>
     <div class="nav-tools">${searchBox('top')}${themeSwitch()}</div>
   </div>
@@ -212,7 +215,7 @@ function foot({ scripts = [], three = false, traffic = false, hardware = false, 
     <div class="dock-list" data-find-list hidden></div>
     <div class="dock-foot"><input type="search" placeholder="Projects, skills, courses" aria-label="Search the site" autocomplete="off" spellcheck="false" data-dock-search>${themeSwitch()}</div>
   </div>
-  <div class="dock-bar"><span class="dock-pill" aria-hidden="true"></span>${DOCK.map(([h, l, i]) => `<a href="${h}" class="dock-i${h === at ? ' on' : ''}"${h === file ? ' aria-current="page"' : ''} data-hold='${JSON.stringify(HOLD[h] || [])}'>${ICON[i]}<span>${l}</span>${i === 'contact' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}<button type="button" class="dock-i dock-more" data-dock-more aria-expanded="false" aria-controls="dock-menu" aria-label="Search and menu">${ICON.search}</button></div>
+  <div class="dock-bar"><span class="dock-pill" aria-hidden="true"></span>${DOCK.map(([h, l, i]) => `<a href="${h}" class="dock-i${h === at ? ' on' : ''}"${h === file ? ' aria-current="page"' : ''} data-hold='${JSON.stringify(HOLD[h] || [])}'>${ICON[i]}<span>${l}</span>${i === 'projects' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}<button type="button" class="dock-i dock-more" data-dock-more aria-expanded="false" aria-controls="dock-menu" aria-label="Search and menu">${ICON.search}</button></div>
 </nav>
 ${s.map((x) => `<script src="${x}?v=${V}" defer></script>`).join('\n')}
 ${three ? `<script type="module" src="assets/js/scenes.js?v=${V}"></script>\n` : ''}${traffic ? `<script type="module" src="assets/js/traffic.js?v=${V}"></script>\n` : ''}${hardware ? `<script type="module" src="assets/js/viewer.js?v=${V}"></script>\n` : ''}</body>
@@ -278,6 +281,7 @@ ${pageHead('Projects', 'Research, hackathon builds, coursework and personal proj
   <div class="filters" data-glide role="group" aria-label="Filter projects">
     <button type="button" class="chip on" data-filter="all" aria-pressed="true">All <sup>${all.length}</sup></button>
     ${Object.entries(C.categories).map(([k, l]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="false">${l} <sup>${counts[k]}</sup></button>`).join('')}
+    <button type="button" class="chip" data-filter="saved" data-saved-chip aria-pressed="false" hidden>Saved <sup data-saved-n></sup></button>
   </div>
   <div class="seg" data-glide role="group" aria-label="Layout"><button type="button" class="on" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
 </div>
@@ -306,6 +310,19 @@ const viewer = (parts) => `<section class="hw wrap" id="hardware">
       </div>
     </div>
   </section>`;
+// one entry of "In depth": text, or a picture, chart, table, list of labs or chat that sits between two texts
+const table = ({ title, head, rows }) => `<figure class="d-table"><figcaption>${esc(title)}</figcaption><table><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td data-h="${esc(head[i])}">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table></figure>`;
+const labs = (groups) => groups.map(([t, sub, list]) => `<section class="labs"><h3>${esc(t)}</h3><p>${esc(sub)}</p><ol>${list.map(([n, name, pic, what, how]) => `<li>${labPics[pic]()}<div><p class="lab-n">${esc(n)}</p><h4>${esc(name)}</h4><p>${esc(what)}</p><p class="lab-how">${esc(how)}</p></div></li>`).join('')}</ol></section>`).join('');
+const phone = ({ title, lines }) => `<figure class="d-chat"><div>${lines.map(([who, t]) => `<p class="${who === 'me' ? 'me' : ''}">${esc(t).replace(/\n/g, '<br>')}</p>`).join('')}</div><figcaption>${esc(title)}</figcaption></figure>`;
+const depthItem = (d) => {
+  if (d.fig) return `<figure class="dg-fig" data-dg><div class="dg-scroll">${figures[d.fig]()}</div><figcaption>${esc(d.cap)}</figcaption></figure>`;
+  if (d.chart) return `<div class="charts">${charts[d.chart]}</div>`;
+  if (d.table) return table(d.table);
+  if (d.labs) return labs(d.labs);
+  if (d.phone) return phone(d.phone);
+  const [h, body] = d;
+  return `<div class="depth-row"><h3>${esc(h)}</h3><div class="depth-body">${Array.isArray(body) ? `<ul>${body.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : `<p>${esc(body)}</p>`}</div></div>`;
+};
 function project(p) {
   const next = sorted[(sorted.indexOf(p) + 1) % sorted.length];
   const drive = p.scene === 'traffic', live = !!p.scene && !drive;
@@ -349,7 +366,7 @@ function project(p) {
   ${(C.details[p.slug] || []).length ? `<section class="p-depth wrap" id="depth">
     <h2 class="sec-title">In depth</h2>
     ${p.xray ? xray() : ''}${diagrams[p.slug] ? `<figure class="dg-fig" data-dg><div class="dg-scroll">${diagrams[p.slug][1]()}</div><figcaption>${esc(diagrams[p.slug][0])}</figcaption></figure>` : ''}
-    <div class="depth">${C.details[p.slug].map(([h, body]) => `<div class="depth-row"><h3>${esc(h)}</h3><div class="depth-body">${Array.isArray(body) ? `<ul>${body.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : `<p>${esc(body)}</p>`}</div></div>`).join('')}</div>
+    <div class="depth">${C.details[p.slug].map(depthItem).join('')}</div>
   </section>` : ''}
 
   ${p.hardware ? viewer(p.hardware) : ''}
@@ -471,7 +488,7 @@ ${(() => {
 ${(() => {
   const catOf = (code) => (/^(EECE|CMPS|VIPP)/.test(code) ? 'ece' : /^(MATH|STAT)/.test(code) ? 'math' : /^(PHYS|CHEM)/.test(code) ? 'sci' : 'gen');
   const cols = [...C.terms].reverse().map(([name, status, list]) => ({ label: name, state: status === 'In progress' ? 'now' : 'done', items: list.map(([code, t, cr, c]) => ({ code, t, cat: c })) }))
-    .concat(C.plan.map(([name, , list]) => ({ label: name, state: 'plan', items: list.map(([code, t]) => ({ code: code || 'Elective', t, cat: code ? catOf(code) : (/Hardware/.test(t) ? 'ece' : 'gen') })) })));
+    .concat(C.plan.map(([name, , list]) => ({ label: name, state: 'plan', items: list.map(([code, t]) => ({ code: code || (/Hardware/.test(t) ? 'Hardware' : 'Elective'), t, cat: code ? catOf(code) : (/Hardware/.test(t) ? 'ece' : 'gen') })) })));
   let n = 0;
   return `<section class="wrap cmap-sec">
   <h2 class="sec-title">Curriculum map</h2>
@@ -504,37 +521,26 @@ function journeyPage() {
 }
 
 /* ------------------------------------------------------------ contact */
+const WAY = {
+  linkedin: I('<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 10.8v5.7M8 7.5v.1M12 16.5v-5.7M12 13.3c0-1.5 1-2.5 2.2-2.5s2.1.9 2.1 2.5v3.2"/>'),
+  github: I('<path d="M9.3 20.5v-3.2c-3 .7-3.7-1.4-3.7-1.4M14.7 20.5v-3.7c0-1-.3-1.6-.7-2 2.7-.3 5-1.3 5-5.2 0-1.2-.4-2.2-1.1-3 .1-.4.5-1.5-.1-3 0 0-1.1-.2-3 1.1a10.6 10.6 0 0 0-5.6 0c-1.9-1.3-3-1.1-3-1.1-.6 1.5-.2 2.6-.1 3a4.3 4.3 0 0 0-1.1 3c0 3.9 2.3 4.9 5 5.2-.4.4-.6.9-.7 1.5"/>'),
+  phone: I('<path d="M8.2 3.8 10 8 7.8 9.7a12 12 0 0 0 6.5 6.5L16 14l4.2 1.8v3a1.7 1.7 0 0 1-1.9 1.7C10.5 19.9 4.1 13.5 3.5 5.7a1.7 1.7 0 0 1 1.7-1.9Z"/>'),
+  gmail: ICON.contact,
+};
 function contactPage() {
-  const copy = (e) => `<button class="btn sm" type="button" data-copy="${e}">Copy</button>`;
-  return head({ title: 'Contact', page: 'contact', file: 'contact.html', three: true, og: 'contact', desc: 'Contact Hadi Shmaissani. Open to summer 2027 internships and research.' }) + `
-${pageHead('Contact', 'Open to summer 2027 internships and research. I reply within a day.')}
-<section class="postcard" data-compose data-to="${C.site.email}" aria-label="Write to me">
-  <div class="pc-write">
-    <div class="filters" data-glide role="group" aria-label="Topic">${['Internship', 'Research', 'A project', 'Something else'].map((t, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-topic="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
-    <label class="sr" for="c-msg">Message</label><textarea class="pc-field pc-msg" id="c-msg" rows="6" placeholder="Hi Hadi," data-cmsg></textarea>
-    <label class="sr" for="c-name">Your name</label><input class="pc-field" id="c-name" type="text" placeholder="Your name" autocomplete="name" data-cname>
-    <div class="c-saved" data-saved hidden><p>Projects you saved go in the message</p><ul></ul></div>
-    <div class="actions"><button class="btn solid send" type="button" data-csend><span>Open in your email app</span></button><button class="btn hold" type="button" data-hold-clear hidden><span>Hold to clear</span></button><p class="send-note" role="status" data-send-note></p></div>
-  </div>
-  <div class="pc-side">
-    <div class="stamp-wrap"><div class="stamp"><div class="stamp-in">
-      <div class="scene globe-scene" data-scene="globe" data-mode="view"><img class="render" src="assets/img/render/globe.webp" alt="" width="1200" height="900"><canvas aria-hidden="true"></canvas></div>
-      <p><b>Beirut to Barcelona</b><span>2027</span></p>
-    </div></div></div>
-    <div class="postmark" data-postmark aria-hidden="true"><svg viewBox="0 0 320 180"><defs><path id="pm" d="M90 28a62 62 0 1 1-.1 0"/></defs><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="90" cy="90" r="78"/><circle cx="90" cy="90" r="48"/><path d="M176 58q18-12 36 0t36 0 36 0 32 0M178 80q18-12 36 0t36 0 36 0 30 0M178 102q18-12 36 0t36 0 36 0 30 0M176 124q18-12 36 0t36 0 36 0 32 0"/></g><text class="pm-t"><textPath href="#pm" startOffset="4%">BEIRUT, LEBANON</textPath></text><text class="pm-d" x="90" y="86" text-anchor="middle" data-pm-day></text><text class="pm-d" x="90" y="108" text-anchor="middle" data-pm-year></text></svg></div>
-    <address class="pc-to"><p>Hadi Shmaissani</p><p>Beirut, Lebanon</p><p data-clock>Local time in Beirut</p><p>Barcelona from spring 2027</p></address>
-  </div>
+  const [user, host] = C.site.email.split('@');
+  const letters = (t) => [...t].map((c) => `<i>${c}</i>`).join('');
+  const ways = [['linkedin', 'LinkedIn', C.site.name, C.site.linkedin], ['github', 'GitHub', C.site.github.split('/').pop(), C.site.github], ['phone', 'Phone', C.site.phone, C.site.phoneHref], ['gmail', 'Gmail', C.site.email2, `mailto:${C.site.email2}`]];
+  return head({ title: 'Contact', page: 'contact', file: 'contact.html', og: 'contact', desc: 'Contact Hadi Shmaissani. Open to summer 2027 internships and research.' }) + `
+<section class="reach wrap">
+  <header class="reach-top"><h1>Contact</h1><p>Open to summer 2027 internships and research. I reply within a day.</p></header>
+  <div class="reach-mail"><a class="mail" href="mailto:${C.site.email}" aria-label="${C.site.email}" data-mail><span aria-hidden="true">${letters(user)}<i class="at">@</i></span><span aria-hidden="true">${letters(host)}</span></a>
+    <button class="btn solid" type="button" data-copy="${C.site.email}">Copy</button></div>
+  <ul class="reach-list">${ways.map(([k, l, t, h]) => `<li><a href="${h}"${h.startsWith('https') ? ' target="_blank" rel="noopener"' : ''}>${WAY[k]}<span>${l}</span><strong>${esc(t)}</strong></a></li>`).join('')}</ul>
+  ${ready('cv.pdf') || ready('portfolio.pdf') ? `<div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</div>` : ''}
+  <p class="reach-where"><span>Beirut, Lebanon</span><span data-clock>Local time in Beirut</span><span>Barcelona from spring 2027</span></p>
 </section>
-<section class="wrap contact">
-  <dl class="c-list">
-    ${[C.site.email, C.site.email2].map((e, i) => `<div${i ? '' : ' class="c-first"'}><dt>${i ? 'Gmail' : 'Email'}</dt><dd><a href="mailto:${e}">${e}</a>${copy(e)}</dd></div>`).join('')}
-    <div><dt>Phone</dt><dd><a href="${C.site.phoneHref}">${C.site.phone}</a></dd></div>
-    <div><dt>LinkedIn</dt><dd><a href="${C.site.linkedin}" target="_blank" rel="noopener">Hadi Shmaissani</a></dd></div>
-    <div><dt>GitHub</dt><dd><a href="${C.site.github}" target="_blank" rel="noopener">xHeedz</a></dd></div>
-    ${ready('cv.pdf') || ready('portfolio.pdf') ? `<div><dt>Documents</dt><dd class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</dd></div>` : ''}
-  </dl>
-</section>
-` + foot({ page: 'contact', file: 'contact.html', three: true });
+` + foot({ page: 'contact', file: 'contact.html' });
 }
 
 function notFound() {
@@ -547,15 +553,17 @@ const pages = { 'index.html': home(), 'projects.html': workPage(), 'work.html': 
 all.forEach((p) => (pages[p.file] = project(p)));
 // RISC-V stays on one line inside headings and leads
 const keepWhole = (h) => h.replace(/<(?:h[1-3]\b[^>]*|p class="lead")>[\s\S]*?<\/(?:h[1-3]|p)>/g, (t) => t.replace(/RISC-V(?![^<]*>)/g, '<span class="nb">RISC-V</span>'));
-for (const [f, h] of Object.entries(pages)) fs.writeFileSync(path.join(out, f), keepWhole(h));
+// addresses go out without .html: GitHub Pages answers /projects with projects.html, and the old addresses still open
+const clean = (h) => h.replace(/(["'/=])([\w-]+)\.html(?=["'#])/g, (_, q, n) => (n !== 'index' ? q + n : q === '/' ? q : `${q}./`));
+for (const [f, h] of Object.entries(pages)) fs.writeFileSync(path.join(out, f), clean(keepWhole(h)));
 // what the search field looks through
-const find = [...sorted.map((p) => ({ t: nod(p.title), s: nod(p.tagline), h: p.file, k: 'Project', i: renderSrc(p), b: p.bg, q: nod([p.stack.join(' '), p.context, C.categories[p.cat]].join(' ')).toLowerCase() })),
+const find = [...sorted.map((p) => ({ t: nod(p.title), s: nod(p.tagline), h: p.file, k: 'Project', i: small(p), b: p.bg, q: nod([p.stack.join(' '), p.context, C.categories[p.cat]].join(' ')).toLowerCase() })),
   ...C.skills.flatMap(([g, l]) => l.map(([sk, u]) => ({ t: nod(sk), s: nod(g), h: 'skills.html', k: 'Skill', q: u.map((x) => nod(P[x].title)).join(' ').toLowerCase() }))),
   ...C.terms.flatMap(([, , l]) => l.map(([code, t]) => ({ t: nod(t), s: code, h: 'courses.html', k: 'Course', q: '' }))),
   ...[['index.html', 'Home'], ...NAV].map(([h, l]) => ({ t: l, s: '', h, k: 'Page', q: '' }))];
 fs.writeFileSync(path.join(out, 'assets/img/favicon.svg'), FAVICON);
-fs.writeFileSync(path.join(out, 'assets/data/search.json'), JSON.stringify(find));
+fs.writeFileSync(path.join(out, 'assets/data/search.json'), clean(JSON.stringify(find)));
 const indexed = ['index.html', 'projects.html', 'about.html', 'skills.html', 'courses.html', 'contact.html', ...all.map((p) => p.file)];
-fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((f) => `  <url><loc>${C.site.url}/${f === 'index.html' ? '' : f}</loc><priority>${f === 'index.html' ? '1.0' : f.startsWith('project-') ? '0.7' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((f) => `  <url><loc>${C.site.url}/${f === 'index.html' ? '' : f.replace('.html', '')}</loc><priority>${f === 'index.html' ? '1.0' : f.startsWith('project-') ? '0.7' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${C.site.url}/sitemap.xml\n`);
 console.log(`built ${Object.keys(pages).length} pages`);

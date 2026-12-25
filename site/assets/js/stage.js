@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-export function stage(canvas, { shadow = true, floor = true, env = 0.55, exposure = 1.05, preserve = false, dpr = 2, pixels = Infinity, shadowSize = 2048 } = {}) {
+export function stage(canvas, { room = true, shadow = true, floor = true, env = 0.55, exposure = 1.05, preserve = false, dpr = 2, pixels = Infinity, shadowSize = 2048 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: preserve, powerPreference: 'high-performance' });
   // the sharpness: the screen's own, up to `dpr`, and never more than `pixels` in total
   let share = 1;
@@ -15,10 +15,13 @@ export function stage(canvas, { shadow = true, floor = true, env = 0.55, exposur
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = env;
-  pmrem.dispose();
+  // a scene that brings its own light skips this one
+  if (room) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = env;
+    pmrem.dispose();
+  }
 
   const key = new THREE.DirectionalLight(0xffffff, 2.4);
   key.position.set(4, 9, 6);
