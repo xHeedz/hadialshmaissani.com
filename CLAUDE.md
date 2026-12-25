@@ -7,17 +7,19 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - `src/content.mjs`: every piece of text. Projects, `looks` (per project colours, taglines, media), experience, honors, about, skills, course plan and terms, and the "In depth" write ups in `details`. Content changes start here.
 - `src/build.mjs`: the templates. `node src/build.mjs` rewrites every HTML page in `site/`, plus `sitemap.xml` and `robots.txt`.
 - `src/diagrams.mjs`: inline SVG diagrams on the ByteMed, gantry, CPU, edge LLM, SOC pipeline, smart lab and fire reporting pages.
+- `src/figures.mjs`: drawings inside "In depth" (`{ fig, cap }`) and the lab pictures. `src/charts.mjs`: result charts (`{ chart }`), with every number from the project's own data.
+- An entry of `details` is `[title, text or list]`, `{ fig, cap }`, `{ chart }`, `{ table }`, `{ labs }` or `{ phone }` (a chat).
 - `site/`: the web root exactly as deployed. Generated HTML is committed, so always run the build after editing `src/` and commit `src/` and `site/` together.
-- `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, home hero, ring, filters), `js/ui.js` (search, phone bar, swipes, project drawer, gallery, hearts, message form), `js/fx.js` (chip lens, monogram), `js/demos.js` ("Try it" demos), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `js/macbook.js` (the home laptop), `js/print.js` (draws a three.js scene as ink lines and halftone dots), `js/viewer.js` (the 3ayn hardware viewer: glasses, cane and sensor, on any project with `hardware`), `js/traffic.js` (the driver index road, a flat 2D drawing seen from above, and `MODEL`, the weights of the index), `js/traffic-demo.js` (the driver demo: drive the white car with the buttons or the arrow keys), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/work/` (screenshots), `img/og/` (link preview images), `data/land-dots.json` (contact globe), `data/search.json` (search index, written by the build), `models/` (3ayn glasses), `video/`, `fonts/`.
+- `site/assets/`: `css/site.css`, `js/site.js` (scroll, dark mode, home hero, ring, filters), `js/ui.js` (search, phone bar, swipes, project drawer, gallery, hearts, message form), `js/fx.js` (chip lens, monogram), `js/demos.js` ("Try it" demos and `window.DEMO`), `js/demos/<key>.js` (one file per newer demo, styled in `css/demos.css`), `js/covers.js` (the fire reporting and ByteMed covers that move on Home, also used for their still pictures), `js/scenes.js` + `js/models.js` + `js/stage.js` (three.js scenes), `js/macbook.js` (the home laptop), `js/print.js` (draws a three.js scene as ink lines and halftone dots), `js/viewer.js` (the 3ayn hardware viewer: glasses, cane and sensor, on any project with `hardware`), `js/traffic.js` (the driver index road, a flat 2D drawing seen from above, and `MODEL`, the weights of the index), `js/traffic-demo.js` (the driver demo: drive the white car with the buttons or the arrow keys), `vendor/` (GSAP, ScrollTrigger, Lenis, three.js), `img/render/` (static renders used as 3D fallbacks and card images), `img/work/` (screenshots), `img/og/` (link preview images), `img/earth/` (contact Earth), `data/search.json` (search index, written by the build), `models/` (3ayn glasses), `video/`, `fonts/`.
 - `tools/og/`: regenerates the 1200x630 link preview images.
-- `tools/render/`: draws the covers (`render.py`, from the same models as the site) and the phone icon (`icon.py`).
+- `tools/render/`: draws the covers (`render.py`, from the same models as the site), the realistic boards in the galleries (`boards.js`, `SHOTS` in `render.py`), the room of the 3ayn demo (`render.py room`), small versions for phones (`thumbs.py`, run it after `render.py`), the Earth pictures (`earth.py`) and the phone icon (`icon.py`). All need `CHROME=<path to Chromium>`.
 - `tools/qa/`: screenshot and contrast checks.
 - `.github/workflows/pages.yml`: builds and publishes to GitHub Pages on every push to `main`.
 
 ## Commands
 
 - Build: `node src/build.mjs` (Node 18 or newer). Must print `built 29 pages` (or the new count) with no error.
-- Preview: `cd site && python3 -m http.server 8126`, then open http://localhost:8126.
+- Preview: `python3 tools/qa/serve.py 8126`, then open http://localhost:8126. It serves addresses without `.html`, as GitHub Pages does.
 - Publish: push or merge to `main`. Only when Hadi says to publish.
 
 ## Rules for anything visible on the site
@@ -31,20 +33,24 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - The course count and the completed credits are added up from `terms`, so change a course there and both follow.
 - GPA is shown as "through summer 2026" (the August 2026 transcript). Change it only from an official record. The Dean's Honor List says "every term" on Hadi's word, spring 2026 included (25 December 2026); certificates exist for fall 2024 and spring 2025, the only two in the certificate tabs.
 - Filmed clips: `clip` (one, large, under the title) and `clips` (in the gallery) on a project, as `[name, caption]`, with `video/<name>.mp4` and a `.jpg` poster. No sound, no title or credit screens.
+- A clip can have a phone version, `video/<name>-s.mp4`; the build adds it for screens up to 700px. Use the original files at full quality. Crop the browser bar out of every screen recording.
+- Every project has depth, a demo and visuals (Hadi's rule). A project without photos gets a render, and its caption says it is a render. A gallery picture never repeats the cover: go close to one part instead.
+- Addresses have no `.html`. Links in the pages are written without it.
+- Course descriptions come from the syllabi and course files, never from a guess.
 - `hidden: true` on a project keeps it in `content.mjs` but off the site. `smaller` lists small builds under the projects.
 - The 3ayn glasses and cane are designs, not built hardware. The gantry was made by three people with no leader.
 - Little text, short sentences, nothing that reads as generated. Facts only from Hadi or his master record. Never publish Section 17 of the master record or anything marked [confirm].
-- Every page keeps the shared theme and its own signature: home laptop hero that opens on scroll, projects 3D ring, skills graph linking each skill to the projects that used it, courses curriculum map, About opening line, numbers band and education time line (`educationMap()`), award tiles and certificate tabs, contact postcard whose stamp is the globe with the Beirut to Barcelona arc, a diagram on flagship project pages.
+- Every page keeps the shared theme and its own signature: home laptop hero that opens on scroll, projects 3D ring, skills graph linking each skill to the projects that used it, courses curriculum map, About opening line, numbers band and education time line (`educationMap()`), award tiles and certificate tabs, contact with a giant email and the Earth as horizon, with the Beirut to Barcelona arc, a diagram on flagship project pages.
 
 ## Design system
 
 - Font: Instrument Sans variable, self hosted.
 - Accents. Default blue `#0062e6` (light) and `#5a9fff` (dark). About orange `#c2410c` / `#ff8a4c`, Skills green `#15803d` / `#34c759`, Courses violet `#7c3aed` / `#a78bfa`. Each project sets `accent` and `accentD` in `looks`; `readable()` in the build darkens the light accent until it passes AA. Solid buttons use `--accent-l`.
 - Dark mode: `html.theme-dark`, stored in localStorage `theme`. Sections with `data-tone="dark"` are dark in both modes. The top of Home follows the switch: black in dark mode, the page colour in light mode (`--stage`), or the switch looks stuck. Light tiles are tinted in dark mode.
-- Pictures: everything looks printed. Ink lines, halftone dots and one spot colour, on a strong flat colour or a grainy four colour gradient (`grad` in `looks`). No glossy 3D, glow, bloom or soft shading. The one exception is the home laptop: a realistic silver MacBook without a logo (`js/macbook.js`), lit by one soft sky without lamps, so no glare slides over it while it turns (Hadi called that distracting). `between()` in `scenes.js` keeps it clear of the words above and below it at every window size. Posters keep the same colours in light and dark mode, and their text is one ink. After changing a model or a colour, run `tools/render/render.py <slug>`.
+- Pictures: the covers look printed, except hardware. The 3ayn glasses and the boards are lit like product photos (`product()` in `stage.js`, `bench()` in `stills.html`): Hadi does not want comic dots on them. Ink lines, halftone dots and one spot colour, on a strong flat colour or a grainy four colour gradient (`grad` in `looks`). No glow or bloom. The home laptop is a realistic silver MacBook without a logo (`js/macbook.js`), lit by one soft sky without lamps, so no glare slides over it while it turns (Hadi called that distracting). `between()` in `scenes.js` keeps it clear of the words above and below it at every window size. Posters keep the same colours in light and dark mode, and their text is one ink. After changing a model or a colour, run `tools/render/render.py <slug>`.
 - Logo: an S that crosses over a second, orange line, on a 64 grid. Together they make an H. It is never drawn steep enough to look like an X. The paths are `MARK` in `assets/js/mark.js`; the build writes `favicon.svg` from it and puts it in the top bar and on Home, and `models.js` engraves it on the CPU chip. After changing it, run `tools/render/icon.py` and `tools/render/render.py chip`. Hadi turned down plain HS letters.
-- Footer: one small row on every page, on the page colour with a hairline above: logo and name, page links, then Email, LinkedIn, GitHub and Back to top. No headline, no button, no picture, no large name. Contact is the only page that invites people.
-- Contact: a postcard. The message form is on the left; the stamp (the live globe with the Beirut to Barcelona arc) and the address lines are on the right. Sending stamps a postmark. The list of ways to reach him follows, with the email as the one blue row.
+- Footer: one small row on every page, on the page colour with a hairline above: logo and name, page links, then Email, LinkedIn, GitHub and Back to top. On Contact those three links are left out, because the page already has them. No headline, no button, no picture, no large name. Contact is the only page that invites people.
+- Contact: the email in giant letters with a copy button, one row of four ways to reach him, and a realistic Earth (NASA pictures, lit by the real time in Beirut) as the horizon, fading into the page at the bottom. No postcard and no message form: Hadi turned both down.
 - Hadi turned down: scenery that has nothing to do with him, the ball of pixels on Skills, pictures that follow the mouse on Projects, glass effects that cut through a screenshot, his large name in the footer, colours or clips inside the letters of his name on Home, and dots on the home laptop.
 - Phone: the menu is a floating bar at the bottom (Home, Projects, About, Skills, Contact, and search, which opens the full menu). Hold a tab for shortcuts, swipe sideways between pages, swipe right to leave a project.
 - Driver scene (`traffic.js`): traffic simulated in metres and seconds. The number on screen is the index from the project page, 100(0.35 v² + 0.15 a + 0.40 g² + 0.10 l), computed from the white car every frame. The readout markup is `readout()` in the build. After changing the scene, run `tools/render/render.py driver-index`.
@@ -58,8 +64,9 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - `ready()` in the build hides links to `cv.pdf`, `portfolio.pdf` and certificates until the file is in `site/`. Add the file and rebuild, and the link appears.
 - All text passes WCAG AA in light and dark (`tools/qa/contrast.py`).
 - Motion: GSAP, ScrollTrigger and Lenis. `html.motion` is set only when reduced motion is off, and every page must work and read well without it.
-- 3D: three.js through an import map. Builders in `scenes.js`: `laptop`, `chip`, `glasses`, `globe`. `chip` and `glasses` are printed by `print.js`. Every `[data-scene]` has a static image fallback in `img/render/`.
-- CSS and JS links carry `?v=` with a hash of the asset files, so publishing refreshes them. `models.js` and `stage.js` are imported by `scenes.js` without a version.
+- 3D: three.js through an import map. Builders in `scenes.js`: `laptop`, `chip`, `gantry`, `glasses`, `globe`. `chip` and `gantry` are printed by `print.js`. Every `[data-scene]` has a static image fallback in `img/render/`.
+- Home: every featured project moves, big tiles and cards alike (`moving()` in the build). `covers.js` draws two, `scenes.js` the rest. A phone closes the scenes that are far from the screen.
+- CSS and JS links carry `?v=` with a hash of the asset files, so publishing refreshes them. Modules imported by other modules get theirs from the import map (`IMPORTS` in the build): add new ones there.
 - When a page or project title changes, regenerate its preview with `tools/og`.
 
 ## Hosting and publishing
@@ -78,6 +85,6 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 ## Open items
 
 - Waiting on Hadi: certifications list, CV and portfolio PDFs, direct LinkedIn article links, a sharper portrait.
-- Decisions pending: phone number public or not; a real contact form through n8n; self hosted visitor stats; a web CV page; grades per course; home project order and cuts.
+- Decisions pending: phone number public or not; self hosted visitor stats; a web CV page; grades per course; home project order and cuts.
 - Keep the GPA and honor list wording on Home, About and Courses current each term.
 - Still missing from `site/`: `cv.pdf`, `portfolio.pdf`, and every file in `site/certs/` except `harvard-team-byte.pdf`. The build hides their links until the files are added.
