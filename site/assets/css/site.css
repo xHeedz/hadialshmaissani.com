@@ -516,6 +516,7 @@ html:not(.js) .sk-list { display: block; }
 .cm-col { display: grid; gap: .6rem; align-content: end; }
 .cm-stack { display: flex; flex-direction: column-reverse; gap: 4px; }
 .cm-b { display: flex; align-items: center; justify-content: center; height: 34px; padding: 0 4px; border-radius: 8px; background: var(--c); color: #fff; font-size: var(--t2); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; cursor: default; transition: transform .25s var(--ease), box-shadow .25s; }
+.cm-b.long { padding-left: 0; padding-right: 0; font-stretch: 76%; }
 .cm-b b { font-weight: 600; }
 .cm-b:hover { transform: scale(1.08); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .35); z-index: 1; }
 .cm-now .cm-b { box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 4px var(--white); }

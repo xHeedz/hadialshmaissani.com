@@ -28,12 +28,13 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - Wording: "Projects" (never "Work"), "What I’m working on", "Awards and honors" (About page only).
 - No Arabic script anywhere, pictures and videos included. English sentences that mention Arabic are fine.
 - Keep the normal cursor.
+- The course count and the completed credits are added up from `terms`, so change a course there and both follow.
 - GPA is shown as "through summer 2026" (the August 2026 transcript). Change it only from an official record. The Dean's Honor List says "every term" on Hadi's word, spring 2026 included (25 December 2026); certificates exist for fall 2024 and spring 2025, the only two in the certificate tabs.
 - Filmed clips: `clip` (one, large, under the title) and `clips` (in the gallery) on a project, as `[name, caption]`, with `video/<name>.mp4` and a `.jpg` poster. No sound, no title or credit screens.
 - `hidden: true` on a project keeps it in `content.mjs` but off the site. `smaller` lists small builds under the projects.
 - The 3ayn glasses and cane are designs, not built hardware. The gantry was made by three people with no leader.
 - Little text, short sentences, nothing that reads as generated. Facts only from Hadi or his master record. Never publish Section 17 of the master record or anything marked [confirm].
-- Every page keeps the shared theme and its own signature: home laptop hero that opens on scroll, projects 3D ring, skills graph linking each skill to the projects that used it, courses curriculum map, About numbers, award tiles and certificate tabs, contact postcard whose stamp is the globe with the Beirut to Barcelona arc, a diagram on flagship project pages.
+- Every page keeps the shared theme and its own signature: home laptop hero that opens on scroll, projects 3D ring, skills graph linking each skill to the projects that used it, courses curriculum map, About opening line, numbers band and education time line (`educationMap()`), award tiles and certificate tabs, contact postcard whose stamp is the globe with the Beirut to Barcelona arc, a diagram on flagship project pages.
 
 ## Design system
 
@@ -76,7 +77,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 
 ## Open items
 
-- Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 461, EECE 503N, PHIL 200B and CMPS 262, direct LinkedIn article links, a sharper portrait.
+- Waiting on Hadi: certifications list, CV and portfolio PDFs, titles of EECE 660, EECE 461, PHIL 200B and ARAB 251 AW, direct LinkedIn article links, a sharper portrait.
 - Decisions pending: phone number public or not; a real contact form through n8n; self hosted visitor stats; a web CV page; grades per course; home project order and cuts.
 - Keep the GPA and honor list wording on Home, About and Courses current each term.
 - Still missing from `site/`: `cv.pdf`, `portfolio.pdf`, and every file in `site/certs/` except `harvard-team-byte.pdf`. The build hides their links until the files are added.

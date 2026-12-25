@@ -507,12 +507,11 @@ export const courseLink = (code) => ({ EECE: ECE, MATH: PDF('mathematics'), STAT
 // Remaining terms as planned in December 2026. Titles marked as a category are still to confirm.
 export const plan = [
   ['Spring 2027', 'Exchange at UAB Barcelona', [['EECE 693', 'Deep Learning', 'By petition'], ['EECE 692', 'Advanced Artificial Vision'], ['EECE 698', 'Autonomous Navigation'], ['EECE 421', 'Computer Architecture'], ['PSYC 226', 'Intelligence and Cognitive Processes']]],
-  ['Summer 2027', 'AUB', [['INDE 410', 'Engineering Ethics'], ['ARAB 201', 'Arabic', 'If allowed this summer']]],
-  ['Fall 2027', '21 credits', [['EECE 660', 'Control systems, graduate level'], ['EECE 661', 'Robotics'], ['EECE 430L', 'Web, Mobile, and Application Development Lab'], ['EECE 501', 'Final Year Project I'], ['', 'Hardware elective', 'To be chosen'], ['PHIL 200B', 'Philosophy'], ['CHEM 203', 'Chemistry Laboratory'], ['CMPS 262', 'Elective']]],
-  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 461', 'Control and robotics track'], ['EECE 502', 'Final Year Project II'], ['ARAB 201', 'Arabic', 'Unless taken in summer 2027'], ['EECE 311', 'Electronic Circuits'], ['EECE 503N', 'Special topics']]],
+  ['Summer 2027', 'AUB', [['ARAB 251 AW', 'Arabic']]],
+  ['Fall 2027', 'AUB', [['EECE 660', 'Control systems, graduate level'], ['EECE 310', 'Electronics'], ['EECE 430L', 'Web, Mobile, and Application Development Lab'], ['EECE 501', 'Final Year Project I'], ['INDE 410', 'Engineering Ethics'], ['PHIL 200B', 'Philosophy'], ['CHEM 203', 'Chemistry Laboratory']]],
+  ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 311', 'Electronic Circuits'], ['EECE 461', 'Control and robotics track'], ['EECE 502', 'Final Year Project II']]],
 ];
 
-export const coursesMeta = [['GPA through summer 2026', '4.0'], ['Courses completed', '45'], ['Dean’s Honor List', 'Every term']];
 export const tracks = [['Concentrations', 'Artificial Intelligence, Control and Robotics'], ['Focus areas', 'Computer Hardware Systems, Control and Intelligence Systems'], ['Minor', 'Applied Mathematics']];
 
 export const terms = [
@@ -538,7 +537,6 @@ export const terms = [
     ['VIPP 201A', 'Vertically Integrated Project', 1, 'ece', 'Entry into the autonomous vehicle research group.'],
   ]],
   ['Fall 2025', '', [
-    ['EECE 310', 'Electronics', 3, 'ece', 'Diodes, MOSFETs and BJTs as amplifiers and switches.'],
     ['EECE 310L', 'Electric Circuits Lab', 1, 'ece', 'Instruments, filters, op-amps, rectifiers and transistor characteristics.'],
     ['EECE 320', 'Digital Systems Design', 3, 'ece', 'Combinational and sequential design and finite state machines.'],
     ['EECE 330', 'Data Structures and Algorithms', 3, 'ece', 'Sorting, searching, trees, heaps, graphs and analysis.'],
@@ -571,6 +569,8 @@ export const terms = [
     ['HIST 102', 'Survey of Modern Europe', 3, 'gen', ''], ['PHIL 101', 'Applied Philosophy', 3, 'gen', ''],
   ]],
 ];
+
+export const coursesMeta = [['GPA through summer 2026', '4.0'], ['Courses completed', String(terms.reduce((a, [, , l]) => a + l.length, 0))], ['Dean’s Honor List', 'Every term']];
 
 // Long form write ups shown on each project page under "In depth". A string is a paragraph, an array is a list.
 export const details = {

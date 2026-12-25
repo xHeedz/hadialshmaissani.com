@@ -458,7 +458,7 @@ ${pageHead('Courses', 'My courses by term. Open one for a short description.')}
 <section class="wrap"><dl class="figures figures-left">${C.coursesMeta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <dl class="facts">${C.tracks.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
 ${(() => {
-  const total = 173, done = 120; // 103 on the August 2026 transcript, plus the 17 of fall 2026
+  const total = 173, done = C.terms.filter(([, st]) => st !== 'In progress').reduce((a, [, , l]) => a + l.reduce((b, c) => b + (Number(c[2]) || 0), 0), 0);
   const now = C.terms.filter(([, st]) => st === 'In progress').reduce((a, [, , l]) => a + l.reduce((b, c) => b + (Number(c[2]) || 0), 0), 0);
   const left = total - done - now;
   const pct = (n) => ((n / total) * 100).toFixed(2);
@@ -477,7 +477,7 @@ ${(() => {
   <h2 class="sec-title">Curriculum map</h2>
   <p class="page-sub">One block for each course, from transfer credits to graduation.</p>
   <p class="cmap-legend"><span><i class="cat-ece"></i>ECE</span><span><i class="cat-math"></i>Math</span><span><i class="cat-sci"></i>Science</span><span><i class="cat-gen"></i>General</span>${cols.some((c) => c.state === 'now') ? '<span><i class="lg-now"></i>This term</span>' : ''}<span><i class="lg-plan"></i>Planned</span></p>
-  <div class="cmap" data-cmap>${cols.map((col) => `<div class="cm-col cm-${col.state}"><div class="cm-stack">${col.items.map((it) => `<span class="cm-b cat-${it.cat}" style="--d:${(n++ * 0.012).toFixed(3)}s" title="${esc(it.code + ', ' + it.t)}"><b>${esc(it.code)}</b></span>`).join('')}</div><p class="cm-term">${esc(col.label.replace('Transferred', 'Transfer'))}</p></div>`).join('')}</div>
+  <div class="cmap" data-cmap>${cols.map((col) => `<div class="cm-col cm-${col.state}"><div class="cm-stack">${col.items.map((it) => `<span class="cm-b cat-${it.cat}${it.code.length > 9 ? ' long' : ''}" style="--d:${(n++ * 0.012).toFixed(3)}s" title="${esc(it.code + ', ' + it.t)}"><b>${esc(it.code)}</b></span>`).join('')}</div><p class="cm-term">${esc(col.label.replace('Transferred', 'Transfer'))}</p></div>`).join('')}</div>
 </section>`;
 })()}
 <section class="wrap plan">
