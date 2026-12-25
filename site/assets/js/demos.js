@@ -29,39 +29,33 @@
     mount(`<div class="dm">
       <div class="dm-stage" style="touch-action:none"><svg viewBox="0 0 520 420" data-st></svg></div>
       <div class="dm-side">
-        <div class="dm-out"><span class="dm-label">Last thing 3ayn said</span><p class="dm-say" data-say style="font-size:1.35rem;font-weight:650;font-stretch:108%;line-height:1.25;min-height:2.6em">Nothing yet.</p><p class="dm-say-ar" lang="ar" dir="rtl" data-say-ar style="font-family:var(--ar);font-size:1.2rem;color:var(--c)"></p></div>
-        <div class="dm-mono" data-geo>distance 0.00 m · angle 0°</div>
-        <div class="dm-row"><label class="dm-check"><input type="checkbox" data-stale> Camera frame arrives 2 s late</label></div>
+        <div class="dm-out"><span class="dm-label">Last thing 3ayn said</span><p class="dm-say" data-say >Nothing yet.</p></div>
+        <div class="dm-mono" data-geo></div>
+        <div class="dm-row"><label class="dm-check"><input type="checkbox" data-stale> The picture arrives 2 seconds late</label></div>
         <div class="dm-row"><label class="dm-check"><input type="checkbox" data-voice> Speak aloud</label></div>
-        <div class="dm-mono" data-count>frames 0 · spoken 0</div>
-        <p class="dm-status" data-status>The wearer faces 12 o’clock. Each ring is two steps of 0.7 m.</p>
+        <div class="dm-mono" data-count></div>
+        <p class="dm-status" data-status>The wearer faces 12 o’clock.</p>
       </div></div>`);
     const st = $('[data-st]'), cx = 260, cy = 212, PX_PER_M = 28, STEP = 0.7;
-    const c1 = css('--ch1'), ink3 = css('--ink-3'), line = css('--line-3');
-    svgEl('path', { d: `M${cx} ${cy} L${cx - 150} ${cy - 200} A250 250 0 0 1 ${cx + 150} ${cy - 200} Z`, fill: c1, opacity: 0.05 }, st);
-    for (let k = 1; k <= 4; k++) svgEl('circle', { cx, cy, r: k * 2 * STEP * PX_PER_M, fill: 'none', stroke: line, 'stroke-dasharray': '3 6' }, st);
-    for (let hr = 1; hr <= 12; hr++) {
-      const a = (hr / 12) * Math.PI * 2, R = 182;
-      const t = svgEl('text', { x: cx + Math.sin(a) * R, y: cy - Math.cos(a) * R + 4, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 12, fill: ink3 }, st); t.textContent = hr;
-    }
-    svgEl('circle', { cx, cy, r: 9, fill: c1 }, st);
-    svgEl('path', { d: `M${cx} ${cy - 22} l-6 10 h12 z`, fill: c1 }, st);
-    const ray = svgEl('line', { x1: cx, y1: cy, stroke: c1, 'stroke-width': 2 }, st);
-    const chair = svgEl('g', { style: 'cursor:grab' }, st);
-    svgEl('rect', { x: -14, y: -14, width: 28, height: 28, rx: 4, fill: css('--bg'), stroke: c1, 'stroke-width': 2 }, chair);
-    svgEl('path', { d: 'M-7 -6 h14 M-7 0 h14 M-7 6 h14', stroke: c1, 'stroke-width': 1.5 }, chair);
-    const lab = svgEl('text', { 'font-family': 'JetBrains Mono, monospace', 'font-size': 12, fill: css('--ink-2') }, st);
+    
+    st.innerHTML = `<rect x="14" y="14" width="492" height="392" rx="10" fill="#fff" stroke="#1d1d1f" stroke-width="7"/><path d="M190 406h92" stroke="#fff" stroke-width="12"/><path d="M190 406a92 92 0 0 1 92-80v80" fill="none" stroke="#b9b9c0" stroke-width="2.500"/>
+      <rect x="20" y="20" width="84" height="150" rx="12" fill="#e9e4f7"/><rect x="29" y="29" width="66" height="34" rx="10" fill="#fff" stroke="#c9bfe8" stroke-width="2"/><text x="62" y="112" text-anchor="middle" font-size="16" fill="#5b4b8a">Bed</text>
+      <rect x="410" y="318" width="90" height="82" rx="12" fill="#f1e2cf"/><text x="455" y="364" text-anchor="middle" font-size="16" fill="#7a5524">Table</text>
+      <path d="M${cx} ${cy}L${cx - 116} 22H${cx + 116}Z" fill="#ff6a2b" opacity=".13"/>${[2, 4, 6].map((n) => `<circle cx="${cx}" cy="${cy}" r="${n * STEP * PX_PER_M}" fill="none" stroke="#a5a5ad" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/><text x="${cx}" y="${cy + n * STEP * PX_PER_M - 5}" text-anchor="middle" font-size="15" font-weight="500" fill="#5c5c61" stroke="#fff" stroke-width="5" paint-order="stroke">${n} steps</text>`).join('')}`;
+    for (let hr = 1; hr <= 12; hr++) { const a = (hr / 12) * Math.PI * 2, t = svgEl('text', { x: cx + Math.sin(a) * 168, y: cy - Math.cos(a) * 168 + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600, fill: '#1d1d1f', stroke: '#fff', 'stroke-width': 5, 'paint-order': 'stroke' }, st); t.textContent = hr; }
+    const ray = svgEl('line', { x1: cx, y1: cy, stroke: '#d9480f', 'stroke-width': 4, 'stroke-dasharray': '1 10', 'stroke-linecap': 'round' }, st);
+    const you = svgEl('g', {}, st); you.innerHTML = `<ellipse cx="${cx}" cy="${cy + 5}" rx="31" ry="14" fill="#2b3040"/><circle cx="${cx}" cy="${cy}" r="14" fill="#5a3a26"/><path d="M${cx - 15} ${cy - 9}h30M${cx - 14} ${cy - 9}v10M${cx + 14} ${cy - 9}v10" stroke="#ff6a2b" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+    const chair = svgEl('g', { style: 'cursor:grab' }, st); chair.innerHTML = '<circle r="34" fill="transparent"/><rect x="-19" y="-17" width="38" height="36" rx="8" fill="#ff9d6e" stroke="#1d1d1f" stroke-width="3"/><rect x="-21" y="-25" width="42" height="12" rx="6" fill="#d9480f" stroke="#1d1d1f" stroke-width="3"/>';
+    const lab = svgEl('text', { 'font-size': 18, 'font-weight': 600, fill: '#1d1d1f', stroke: '#fff', 'stroke-width': 6, 'paint-order': 'stroke' }, st);
     let ox = cx + 80, oy = cy - 90, drag = false;
     const toLocal = (e) => { const p = st.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(st.getScreenCTM().inverse()); };
     st.addEventListener('pointerdown', (e) => { drag = true; st.setPointerCapture(e.pointerId); const p = toLocal(e); ox = p.x; oy = p.y; frameIn(); });
-    st.addEventListener('pointermove', (e) => { if (!drag) return; const p = toLocal(e); ox = Math.max(20, Math.min(500, p.x)); oy = Math.max(20, Math.min(400, p.y)); frameIn(); });
+    st.addEventListener('pointermove', (e) => { if (!drag) return; const p = toLocal(e); ox = Math.max(46, Math.min(476, p.x)); oy = Math.max(48, Math.min(376, p.y)); frameIn(); });
     st.addEventListener('pointerup', () => (drag = false));
 
     // announcer state, as in steps/announcer.py: hysteresis on both quantities, a rate limit, a staleness guard
     let saidClock = null, saidSteps = null, lastSpoke = 0, frames = 0, spoken = 0;
     const HYST_DEG = 7, HYST_M = 0.2, MIN_GAP = 1400;
-    const arNum = (n) => n.toLocaleString('ar-EG');
-    const arSteps = (n) => (n === 1 ? 'خطوة واحدة' : n === 2 ? 'خطوتان' : n <= 10 ? `${arNum(n)} خطوات` : `${arNum(n)} خطوة`);
     const frameIn = () => {
       frames++;
       const dx = (ox - cx) / PX_PER_M, dy = (cy - oy) / PX_PER_M;
@@ -69,13 +63,13 @@
       let ang = (Math.atan2(dx, dy) * 180) / Math.PI; if (ang < 0) ang += 360;
       chair.setAttribute('transform', `translate(${ox} ${oy})`);
       ray.setAttribute('x2', ox); ray.setAttribute('y2', oy);
-      lab.setAttribute('x', ox + 20); lab.setAttribute('y', oy - 16);
+      const left = ox > 330; lab.setAttribute('text-anchor', left ? 'end' : 'start'); lab.setAttribute('x', ox + (left ? -30 : 30)); lab.setAttribute('y', oy + 6);
       const rawClock = ((Math.round(ang / 30) + 11) % 12) + 1;
       const rawSteps = Math.max(1, Math.round(dist / STEP));
       lab.textContent = `${rawSteps} steps, ${rawClock} o’clock`;
-      $('[data-geo]').textContent = `distance ${dist.toFixed(2)} m · angle ${ang.toFixed(0)}° · ${rawSteps} steps`;
+      $('[data-geo]').textContent = `The chair is ${dist.toFixed(1)} m away.`;
       const status = $('[data-status]');
-      if ($('[data-stale]').checked) { status.textContent = 'Frame is 2.0 s old. Staying quiet: a stale answer is worse than no answer.'; count(); return; }
+      if ($('[data-stale]').checked) { status.textContent = 'The picture is 2 seconds old. 3ayn says nothing, because a late answer is worse than no answer.'; count(); return; }
       // hysteresis: only accept a new clock position once the angle is clearly past the boundary
       let clock = saidClock;
       if (saidClock === null) clock = rawClock;
@@ -87,86 +81,18 @@
       if (saidSteps === null || Math.abs(dist - saidSteps * STEP) > STEP / 2 + HYST_M) steps = rawSteps;
       const changed = clock !== saidClock || steps !== saidSteps;
       const now = performance.now();
-      if (!changed) { status.textContent = 'Nothing meaningful changed. Silent.'; count(); return; }
-      if (now - lastSpoke < MIN_GAP) { status.textContent = 'Changed, but it spoke less than 1.4 s ago. Holding.'; count(); setTimeout(() => { if (!drag) frameIn(); }, MIN_GAP - (now - lastSpoke) + 30); return; }
+      if (!changed) { status.textContent = 'The answer is still the same, so it stays silent.'; count(); return; }
+      if (now - lastSpoke < MIN_GAP) { status.textContent = 'The answer changed, but it spoke a moment ago. It waits.'; count(); setTimeout(() => { if (!drag) frameIn(); }, MIN_GAP - (now - lastSpoke) + 30); return; }
       saidClock = clock; saidSteps = steps; lastSpoke = now; spoken++;
       const en = `Chair, ${steps} step${steps === 1 ? '' : 's'}, ${clock} o’clock.`;
       $('[data-say]').textContent = en;
-      $('[data-say-ar]').textContent = `كرسي، ${arSteps(steps)}، على الساعة ${arNum(clock)}`;
-      status.textContent = 'Spoke, because the position changed past the hysteresis band.';
+      status.textContent = 'It spoke, because the answer changed.';
       if ($('[data-voice]').checked && 'speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(en)); }
       count();
     };
-    const count = () => ($('[data-count]').textContent = `frames ${frames} · spoken ${spoken}`);
+    const count = () => ($('[data-count]').textContent = `Looked ${frames} time${frames === 1 ? '' : 's'}, spoke ${spoken} time${spoken === 1 ? '' : 's'}.`);
     $('[data-stale]').addEventListener('change', frameIn);
     frameIn();
-  };
-
-  /* ============================================================ Driver-aggressiveness index (model/aggressiveness_model.py) */
-  demos.index = () => {
-    const W = { s: 0.5, a: 0.2, p: 0.8, w: 0.4 };
-    mount(`<div class="dm">
-      <div class="dm-stage"><svg viewBox="0 0 600 360" data-st></svg></div>
-      <div class="dm-side">
-        <div class="dm-out"><span class="dm-label">Aggressiveness Index</span><span class="dm-big" data-ai>0</span><span class="dm-label" data-cat></span></div>
-        <div class="dm-row" data-presets><button class="dm-btn" data-p="c">Conservative</button><button class="dm-btn is-on" data-p="n">Normal</button><button class="dm-btn" data-p="g">Aggressive</button></div>
-        ${slider('sp', 'Speed', 0, 150, 1, 92, ' km/h')}
-        ${slider('ac', 'Acceleration, absolute', 0, 5, 0.1, 1.4, ' m/s²')}
-        ${slider('gp', 'Gap to the lead car', 2, 60, 1, 26, ' m')}
-        ${slider('wv', 'Lateral drift', 0, 1.5, 0.05, 0.3, ' m')}
-        <div class="dm-mono" data-terms></div>
-      </div></div>`);
-    const st = $('[data-st]');
-    const ink3 = css('--ink-3'), line = css('--line-3');
-    [70, 290].forEach((y) => svgEl('line', { x1: 0, y1: y, x2: 600, y2: y, stroke: line }, st));
-    const dash = svgEl('line', { x1: 0, y1: 180, x2: 600, y2: 180, stroke: ink3, 'stroke-dasharray': '18 16' }, st);
-    const lead = svgEl('rect', { width: 46, height: 24, rx: 5, fill: 'none', stroke: ink3, 'stroke-width': 2 }, st);
-    const ell = svgEl('ellipse', { 'fill-opacity': 0.12, 'stroke-width': 2 }, st);
-    const ego = svgEl('rect', { width: 46, height: 24, rx: 5, 'stroke-width': 2 }, st);
-    const gapL = svgEl('line', { stroke: ink3, 'stroke-dasharray': '2 4' }, st);
-    const gapT = svgEl('text', { 'font-family': 'JetBrains Mono, monospace', 'font-size': 12, fill: ink3, 'text-anchor': 'middle' }, st);
-    const P = { c: [55, 0.6, 50, 0.1], n: [92, 1.4, 26, 0.3], g: [138, 3.8, 6, 1.1] };
-    let shown = 0, cur = { ai: 0, sp: 92, drift: 0.3, gap: 26 }, t = 0, off = 0;
-    const colFor = (ai) => (ai < 35 ? css('--ch4') : ai < 70 ? css('--ch1') : '#ff6b5a');
-    const compute = () => {
-      const sp = +$('#sp').value, ac = +$('#ac').value, gp = +$('#gp').value, wv = +$('#wv').value;
-      $('#sp-o').textContent = sp + ' km/h'; $('#ac-o').textContent = ac.toFixed(1) + ' m/s²'; $('#gp-o').textContent = gp + ' m'; $('#wv-o').textContent = wv.toFixed(2) + ' m';
-      const n = { s: Math.min(1, sp / 150), a: Math.min(1, ac / 5), p: gp < 50 ? 1 - gp / 50 : 0, w: Math.min(1, wv / 1.5) };
-      const terms = { s: W.s * n.s * n.s, a: W.a * n.a, p: W.p * n.p * n.p, w: W.w * n.w };
-      const ai = Math.min(100, 100 * (terms.s + terms.a + terms.p + terms.w));
-      const cat = ai < 35 ? 'Conservative' : ai < 70 ? 'Normal' : 'Aggressive';
-      $('[data-cat]').textContent = `${cat}. Below 35 is conservative, 70 and up is aggressive.`;
-      $('[data-terms]').innerHTML = `speed² ${(100 * terms.s).toFixed(1)}  accel ${(100 * terms.a).toFixed(1)}<br>prox² ${(100 * terms.p).toFixed(1)}  drift ${(100 * terms.w).toFixed(1)}`;
-      const from = shown; tween(from, ai, 700, (v) => { shown = v; $('[data-ai]').textContent = Math.round(v); }, settle);
-      cur = { ai, sp, drift: wv, gap: gp };
-      root.style.setProperty('--c', colFor(ai));
-    };
-    const draw = () => {
-      const egoX = 120, laneY = 225;
-      const gapPx = 40 + cur.gap * 6.2;
-      const leadX = Math.min(540, egoX + 46 + gapPx);
-      t += 0.04 + cur.sp / 2000;
-      const wob = Math.sin(t * 1.7) * cur.drift * 18;
-      lead.setAttribute('x', leadX); lead.setAttribute('y', laneY - 12);
-      ego.setAttribute('x', egoX); ego.setAttribute('y', laneY - 12 + wob);
-      const c = colFor(cur.ai);
-      ego.setAttribute('stroke', c); ego.setAttribute('fill', c); ego.setAttribute('fill-opacity', 0.25);
-      const rx = 40 + cur.sp * 0.55 + cur.ai * 0.9, ry = 22 + cur.ai * 0.32;
-      ell.setAttribute('cx', egoX + 23 + rx * 0.55); ell.setAttribute('cy', laneY + wob); ell.setAttribute('rx', rx); ell.setAttribute('ry', ry);
-      ell.setAttribute('fill', c); ell.setAttribute('stroke', c);
-      gapL.setAttribute('x1', egoX + 50); gapL.setAttribute('x2', leadX - 4); gapL.setAttribute('y1', laneY + 38); gapL.setAttribute('y2', laneY + 38);
-      gapT.setAttribute('x', (egoX + 50 + leadX) / 2); gapT.setAttribute('y', laneY + 52); gapT.textContent = cur.gap + ' m';
-      off = (off + cur.sp / 30) % 34; dash.setAttribute('stroke-dashoffset', off);
-      if (motion) requestAnimationFrame(draw);
-    };
-    bindSliders(() => { $$('[data-presets] .dm-btn').forEach((b) => b.classList.remove('is-on')); compute(); });
-    $('[data-presets]').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-p]'); if (!b) return;
-      const [a, c, g, w] = P[b.dataset.p]; $('#sp').value = a; $('#ac').value = c; $('#gp').value = g; $('#wv').value = w;
-      $$('input[type=range]').forEach(fill);
-      $$('[data-presets] .dm-btn').forEach((x) => x.classList.toggle('is-on', x === b)); compute();
-    });
-    compute(); draw();
   };
 
   /* ============================================================ MEDAIGENCY severity (src/SeverityCalculator.java) */
@@ -177,7 +103,7 @@
       EARTHQUAKE: { w: [0.35, 0.40, 0.15, 0.10], pd: 0.6, ind: { buildings_collapsed: 0.5, trapped: 0.5, structural_damage: 0.4, aftershocks: 0.3, vulnerable: 0.3 } },
       BOMBING: { w: [0.40, 0.35, 0.15, 0.10], pd: 0.5, ind: { injured: 0.4, trapped: 0.5, building_damage: 0.4, major_explosion: 0.5, secondary_fire: 0.3 } },
     };
-    const pretty = (k) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+    const pretty = (k) => ({ vulnerable: 'Children or elderly people', secondary_fire: 'A second fire' }[k] || k).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
     mount(`<div class="dm">
       <div class="dm-stage"><svg viewBox="0 0 520 380" data-st></svg></div>
       <div class="dm-side">
@@ -186,17 +112,17 @@
         <div class="dm-row" data-urg><button class="dm-btn" data-u="0.3">Not sure</button><button class="dm-btn is-on" data-u="0.7">Urgent</button><button class="dm-btn" data-u="1">Life threatening</button></div>
         <div class="dm-row" data-ppl><button class="dm-btn" data-pp="">People unknown</button><button class="dm-btn is-on" data-pp="0.3">1 or 2</button><button class="dm-btn" data-pp="0.7">3 to 10</button><button class="dm-btn" data-pp="1">More than 10</button></div>
         <div class="dm-ind" data-ind style="display:grid;gap:.45rem"></div>
-        <div class="dm-mono" data-f></div>
+        <div class="dm-sum" data-f></div>
       </div></div>`);
     const st = $('[data-st]'), cx = 260, cy = 270, R = 180;
     const arc = (a0, a1, r) => { const p = (a) => [cx + Math.cos(Math.PI * (1 - a)) * r, cy - Math.sin(Math.PI * (1 - a)) * r]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
     const bands = [[0, 0.4, css('--ch4')], [0.4, 0.65, css('--ch1')], [0.65, 0.85, '#ff9f43'], [0.85, 1, '#ff5a4f']];
     bands.forEach(([a, b, c]) => svgEl('path', { d: arc(a + 0.004, b - 0.004, R), stroke: c, 'stroke-width': 14, fill: 'none', opacity: 0.85 }, st));
-    [0, 40, 65, 85, 100].forEach((v) => { const a = Math.PI * (1 - v / 100); const t = svgEl('text', { x: cx + Math.cos(a) * (R + 26), y: cy - Math.sin(a) * (R + 26) + 4, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 12, fill: css('--ink-3') }, st); t.textContent = v; });
+    [0, 40, 65, 85, 100].forEach((v) => { const a = Math.PI * (1 - v / 100); const t = svgEl('text', { x: cx + Math.cos(a) * (R + 26), y: cy - Math.sin(a) * (R + 26) + 4, 'text-anchor': 'middle', 'font-family': 'Instrument Sans', 'font-size': 15, fill: css('--ink-3') }, st); t.textContent = v; });
     const needle = svgEl('line', { x1: cx, y1: cy, x2: cx - R + 20, y2: cy, stroke: css('--ink'), 'stroke-width': 3, 'stroke-linecap': 'round' }, st);
     svgEl('circle', { cx, cy, r: 8, fill: css('--ink') }, st);
-    const val = svgEl('text', { x: cx, y: cy + 68, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 54, fill: css('--ink') }, st);
-    const colT = svgEl('text', { x: cx, y: cy + 96, 'text-anchor': 'middle', 'font-family': 'Archivo, sans-serif', 'font-size': 15, 'font-weight': 600, fill: css('--ink-2') }, st);
+    const val = svgEl('text', { x: cx, y: cy + 68, 'text-anchor': 'middle', 'font-family': 'Instrument Sans', 'font-size': 60, 'font-weight': 600, fill: css('--ink') }, st);
+    const colT = svgEl('text', { x: cx, y: cy + 96, 'text-anchor': 'middle', 'font-family': 'Instrument Sans', 'font-size': 15, 'font-weight': 600, fill: css('--ink-2') }, st);
     let ev = 'FIRE', role = 1, urg = 0.7, ppl = 0.3, ind = new Set(['fire_spreading']), shown = 0;
     const renderInd = () => {
       $('[data-ind]').innerHTML = Object.entries(EV[ev].ind).map(([k, w]) => `<label class="dm-check"><input type="checkbox" value="${k}"${ind.has(k) ? ' checked' : ''}> ${pretty(k)} <span class="dm-mono" style="margin-left:auto">+${w}</span></label>`).join('');
@@ -209,11 +135,11 @@
       const [a, b, c, d] = E.w;
       const sev = Math.max(0, Math.min(100, 100 * (a * urg + b * D + c * P + d * role)));
       const color = sev >= 85 ? 'Red' : sev >= 65 ? 'Orange' : sev >= 40 ? 'Yellow' : 'Green';
-      $('[data-f]').innerHTML = `100 × (${a}·U ${urg} + ${b}·D ${D.toFixed(1)} + ${c}·P ${P} + ${d}·R ${role})<br>= ${sev.toFixed(1)}  →  ${color.toUpperCase()}`;
+      $('[data-f]').innerHTML = `<span>Urgency <b>${(100 * a * urg).toFixed(1)}</b></span><span>Danger <b>${(100 * b * D).toFixed(1)}</b></span><span>People <b>${(100 * c * P).toFixed(1)}</b></span><span>Reporter <b>${(100 * d * role).toFixed(1)}</b></span>`;
       tween(shown, sev, 900, (v) => {
         shown = v; const ang = Math.PI * (1 - v / 100);
         needle.setAttribute('x2', cx + Math.cos(ang) * (R - 24)); needle.setAttribute('y2', cy - Math.sin(ang) * (R - 24));
-        val.textContent = v.toFixed(0);
+        val.textContent = Math.round(v + 1e-6);
       }, settle);
       colT.textContent = `${color}: ${color === 'Red' ? 'dispatch immediately' : color === 'Orange' ? 'dispatch with priority' : color === 'Yellow' ? 'dispatch and monitor' : 'log and follow up'}`;
     };
@@ -232,29 +158,29 @@
       reg: { m: 'R²', mean: [0.792, 0.754], rows: [['House Prices', 0.893, 0.857], ['Bike Sharing hourly', 0.96, 0.947], ['Diabetes', 0.397, 0.277], ['Friedman #1, messy', 0.807, 0.788], ['Prices with city category', 0.807, 0.778], ['Synthetic 50k rows', 0.891, 0.876]] },
       clu: { m: 'ARI', mean: [0.879, 0.611], rows: [['Iris', 0.904, 0.62], ['Wine', 0.947, 0.897], ['Breast cancer', 0.711, 0.654], ['Digits', 0.593, 0.468], ['Blobs + 6 irrelevant columns', 0.998, 0.318], ['Blobs + informative category', 0.984, 0.48], ['Anisotropic blobs', 1.0, 0.616], ['Unequal sizes and spreads', 0.921, 0.411], ['Two moons', 0.496, 0.482], ['6 blobs in 12 dims + noise', 0.999, 0.998], ['Different spreads', 0.986, 0.976], ['Overlapping blobs', 0.89, 0.889], ['Mall like, with distractors', 0.986, 0.263], ['Iris, messy', 0.96, 0.505], ['Mixed numeric and category', 0.807, 0.59]] },
     };
-    mount(`<div class="dm" style="grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr)">
-      <div class="dm-stage" style="background-image:none;padding:1.2rem 1.4rem;overflow:auto"><div data-chart></div></div>
+    mount(`<div class="dm dm-wide">
+      <div class="dm-stage" style="padding:1.2rem 1.4rem;overflow:auto"><div data-chart></div></div>
       <div class="dm-side">
         <div class="dm-row" data-fam><button class="dm-btn is-on" data-f="cls">Classification</button><button class="dm-btn" data-f="reg">Regression</button><button class="dm-btn" data-f="clu">Clustering</button></div>
         <div class="dm-out"><span class="dm-label" data-ml></span><span class="dm-big" data-gain></span><span class="dm-label" data-mm></span></div>
-        <div class="dm-mono"><span style="color:var(--c)">●</span> solver &nbsp; <span style="color:var(--ink-3)">○</span> baseline</div>
-        <p class="dm-status">Scores on held out rows from a fixed 30% split, and against true groups for clustering. Weak spots are shown, not hidden: two moons and very different covariance shapes.</p>
+        <p class="dm-key"><span><i style="background:var(--c)"></i>Our solver</span><span><i style="box-shadow:inset 0 0 0 2.5px var(--ink-3)"></i>Baseline</span></p>
+        <p class="dm-status">Each row is one table. Further right is better, and 1.0 is perfect. Scored on rows held back from training.</p>
       </div></div>`);
     const draw = (k) => {
       const d = D[k];
       const lo = Math.min(...d.rows.map((r) => Math.min(r[1], r[2]))), x0 = Math.floor(lo * 10) / 10;
       const X = (v) => ((v - x0) / (1 - x0)) * 100;
-      $('[data-chart]').innerHTML = `<div style="display:grid;gap:.15rem">${d.rows.map(([n, s, b]) => `
-        <div style="display:grid;grid-template-columns:minmax(120px,13rem) 1fr 3.4rem;gap:.8rem;align-items:center;font-size:13px;padding:.3rem 0;border-bottom:1px solid var(--line-2)">
+      const ticks = Array.from({ length: Math.round((1 - x0) * 10) + 1 }, (_, i) => x0 + i / 10).filter((_, i, A) => A.length < 7 || i % 2 === (A.length - 1) % 2);
+      $('[data-chart]').innerHTML = `<div class="au-row" style="margin-bottom:.4rem;font-size:15px;color:var(--ink-3)"><span>Table</span><span style="position:relative;height:1.5em">${ticks.map((t) => `<i style="position:absolute;left:${X(t)}%;translate:-50% 0;font-style:normal">${t.toFixed(1)}</i>`).join('')}</span><span style="text-align:right">Score</span></div><div style="display:grid;gap:.15rem">${d.rows.map(([n, s, b]) => `
+        <div class="au-row" style="align-items:center;font-size:15px;padding:.3rem 0;border-bottom:1px solid var(--line-2)">
           <span style="color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n}</span>
           <span style="position:relative;height:14px">
-            <i data-bar style="position:absolute;top:6px;height:2px;left:${X(Math.min(s, b))}%;width:0;background:color-mix(in srgb,var(--c) 45%,transparent)" data-w="${Math.abs(X(s) - X(b))}"></i>
-            <i style="position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1.5px solid var(--ink-3);left:${X(b)}%"></i>
-            <i data-dot style="position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c);left:${X(b)}%" data-l="${X(s)}"></i>
+            <i data-bar style="position:absolute;top:6px;height:4px;left:${X(Math.min(s, b))}%;width:0;background:color-mix(in srgb,var(--c) 45%,transparent)" data-w="${Math.abs(X(s) - X(b))}"></i>
+            <i style="position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2.5px solid var(--ink-3);left:${X(b)}%"></i>
+            <i data-dot style="position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--c);left:${X(b)}%" data-l="${X(s)}"></i>
           </span>
           <span class="dm-mono" style="text-align:right;color:var(--ink)">${s.toFixed(3)}</span>
-        </div>`).join('')}</div>
-        <p class="dm-mono" style="margin-top:.8rem;color:var(--ink-3)">axis ${x0.toFixed(1)} to 1.0</p>`;
+        </div>`).join('')}</div>`;
       requestAnimationFrame(() => {
         $$('[data-bar]').forEach((b) => { b.style.transition = motion ? 'width .9s cubic-bezier(.16,1,.3,1)' : 'none'; b.style.width = b.dataset.w + '%'; });
         $$('[data-dot]').forEach((dt, i) => { dt.style.transition = motion ? `left 1s var(--settle) ${i * 40}ms` : 'none'; dt.style.left = dt.dataset.l + '%'; });
@@ -286,20 +212,20 @@
       ['Nurse portal', 'Scanning the QR code opens the summary', `<div style="display:grid;grid-template-columns:120px 1fr;gap:1.2rem;align-items:start">
         <div data-qr style="aspect-ratio:1;display:grid;grid-template-columns:repeat(11,1fr);gap:2px;padding:8px;border:1px solid var(--line-3)"></div>
         <div style="display:grid;gap:.5rem"><strong style="font-size:1.1rem">Adult, asthma history</strong><span style="color:var(--ink-2)">Chest tightness and exertional breathlessness for one day, low grade fever.</span><span class="dm-mono">Suggested labs: CBC, CRP, chest X ray</span></div></div>`],
-      ['Results portal', 'Lab values read against the symptoms', `<table class="pipe" style="font-size:13px"><thead><tr><th style="text-align:left;padding-left:.7rem">Test</th><th>Value</th><th>Range</th><th>Flag</th></tr></thead><tbody>
+      ['Results portal', 'Lab values read against the symptoms', `<table class="pipe" style="font-size:15px"><thead><tr><th style="text-align:left;padding-left:.7rem">Test</th><th>Value</th><th>Range</th><th>Flag</th></tr></thead><tbody>
         <tr><th>WBC</th><td>13.8</td><td>4.0 to 11.0</td><td style="color:var(--c)">high</td></tr>
         <tr><th>CRP</th><td>42</td><td>under 5</td><td style="color:var(--c)">high</td></tr>
         <tr><th>Hemoglobin</th><td>14.1</td><td>13.5 to 17.5</td><td>normal</td></tr></tbody></table>
         <p class="dm-mono" style="margin-top:.8rem">Raised markers fit the reported fever. Suggested follow up: pulmonology.</p>`],
     ];
     mount(`<div class="dm">
-      <div class="dm-stage" style="background-image:none;padding:1.6rem"><div data-view></div></div>
+      <div class="dm-stage" style="padding:1.6rem"><div data-view></div></div>
       <div class="dm-side">
         <ol data-steps style="display:grid;gap:.4rem">${S.map(([t, s], i) => `<li><button class="dm-btn${i ? '' : ' is-on'}" data-i="${i}" style="width:100%;text-align:left;height:auto;padding:.6rem .8rem"><span class="dm-mono">${i + 1}</span> ${t}<br><span style="font-weight:400;color:var(--ink-3)">${s}</span></button></li>`).join('')}</ol>
         <div class="dm-row"><button class="dm-btn" data-prev>Back</button><button class="dm-btn" data-next>Next handoff</button></div>
         <p class="dm-status">Illustrative session written for this demo. No real patient data.</p>
       </div></div>
-      <style>.bm-chat{display:grid;gap:.6rem}.bm-b{max-width:80%;padding:.6rem .85rem;border-radius:10px;font-size:14px;line-height:1.45}.bm-b.bot{background:var(--bg-3);color:var(--ink)}.bm-b.me{justify-self:end;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink)}</style>`);
+      <style>.bm-chat{display:grid;gap:.6rem}.bm-b{max-width:80%;padding:.6rem .85rem;border-radius:10px;font-size:16px;line-height:1.45}.bm-b.bot{background:var(--bg-3);color:var(--ink)}.bm-b.me{justify-self:end;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink)}</style>`);
     let i = 0;
     const show = (n) => {
       i = Math.max(0, Math.min(S.length - 1, n));
@@ -324,8 +250,8 @@
       <div class="dm-side">
         <div class="dm-out"><span class="dm-label">Estimated leak position</span><span class="dm-big" data-est>0<small>m</small></span><span class="dm-label" data-err></span></div>
         <div class="dm-row" data-mat>${Object.keys(MAT).map((k, i) => `<button class="dm-btn${i ? '' : ' is-on'}" data-m="${k}">${k}</button>`).join('')}</div>
-        ${slider('lp', 'True leak position', 5, 95, 1, 62, ' m')}
-        ${slider('nz', 'Ambient noise', 0, 100, 1, 30, '%')}
+        ${slider('lp', 'Where the leak really is', 5, 95, 1, 62, ' m')}
+        ${slider('nz', 'Noise around the pipe', 0, 100, 1, 30, '%')}
         <p class="dm-status" data-status></p>
       </div></div>`);
     const cv = $('[data-cv]'), g = cv.getContext('2d');
@@ -363,30 +289,30 @@
       const prom = (best - mean) / (sd + 1e-9);
       const ok = prom > 4.5;
       $('[data-est]').innerHTML = `${est.toFixed(1)}<small>m</small>`;
-      $('[data-err]').textContent = `Error ${Math.abs(est - d).toFixed(1)} m. Sound speed in ${mat}: about ${c} m/s.`;
-      $('[data-status]').innerHTML = ok ? `Peak prominence ${prom.toFixed(1)}σ. <strong style="color:var(--ch4)">Located.</strong>` : `Peak prominence ${prom.toFixed(1)}σ, below 4.5. <strong style="color:var(--ch1)">Not trustworthy, reposition the sensors.</strong>`;
+      $('[data-err]').textContent = `${Math.abs(est - d).toFixed(1)} m from the real leak. Sound moves at about ${c} m/s in ${mat} pipe.`;
+      $('[data-status]').innerHTML = ok ? `<strong style="color:#157a3a">Leak found.</strong> The best match stands out clearly.` : `<strong style="color:#a35a00">Not sure enough.</strong> No match stands out, so it asks you to move the sensors.`;
       plot(cr, bi, d, est, ok);
     };
     const plot = (cr, bi, d, est, ok) => {
       const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
       const w = r.width, h = Math.max(300, r.height); cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
-      const pad = 28, pipeY = h - 70, top = 30, cH = pipeY - 80;
+      const pad = 28, pipeY = h - 62, top = 40, cH = pipeY - 118;
       const mx = Math.max(...cr.map(Math.abs)) || 1;
       g.strokeStyle = css('--line-3'); g.lineWidth = 1; g.beginPath(); g.moveTo(pad, top + cH / 2); g.lineTo(w - pad, top + cH / 2); g.stroke();
-      g.strokeStyle = css('--ch3'); g.lineWidth = 1.6; g.beginPath();
+      g.strokeStyle = css('--ch3'); g.lineWidth = 2.4; g.beginPath();
       cr.forEach((v, i) => { const x = pad + (i / (cr.length - 1)) * (w - 2 * pad), y = top + cH / 2 - (v / mx) * (cH / 2); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
       const px = pad + (bi / (cr.length - 1)) * (w - 2 * pad);
-      g.setLineDash([3, 5]); g.strokeStyle = ok ? css('--ch4') : css('--ch1'); g.beginPath(); g.moveTo(px, top); g.lineTo(px, pipeY); g.stroke(); g.setLineDash([]);
-      g.font = '11px JetBrains Mono, monospace'; g.fillStyle = css('--ink-3'); g.fillText('cross correlation of sensor A and B', pad, 18);
-      g.fillStyle = css('--line-3'); g.fillRect(pad, pipeY - 4, w - 2 * pad, 8);
+      g.setLineDash([3, 5]); g.strokeStyle = ok ? css('--ch4') : css('--ch1'); g.beginPath(); g.moveTo(px, top); g.lineTo(px, pipeY - 66); g.stroke(); g.setLineDash([]);
+      g.font = '500 15px Instrument Sans'; g.fillStyle = css('--ink-3'); g.fillText('How well the two recordings match', pad, 22); g.fillStyle = css('--ink'); g.font = '600 15px Instrument Sans'; g.textAlign = px > w / 2 ? 'right' : 'left'; g.fillText('Best match', px + (px > w / 2 ? -12 : 12), top + 22); g.textAlign = 'left';
+      g.fillStyle = '#e5442f'; g.beginPath(); g.roundRect(pad, pipeY - 11, w - 2 * pad, 22, 8); g.fill(); g.strokeStyle = '#1d1d1f'; g.lineWidth = 2; g.stroke();
       const X = (m) => pad + (m / L) * (w - 2 * pad);
-      g.fillStyle = css('--ink'); g.fillRect(X(0) - 8, pipeY - 12, 16, 24); g.fillRect(X(L) - 8, pipeY - 12, 16, 24);
-      g.fillStyle = css('--ink-2'); g.fillText('A', X(0) - 4, pipeY + 30); g.fillText('B', X(L) - 4, pipeY + 30);
-      g.strokeStyle = css('--ch3'); [8, 16, 24].forEach((rr) => { g.beginPath(); g.arc(X(d), pipeY, rr, Math.PI, 2 * Math.PI); g.stroke(); });
-      g.fillStyle = css('--ch3'); g.fillText(`leak ${d} m`, X(d) - 22, pipeY + 30);
-      g.fillStyle = ok ? css('--ch4') : css('--ch1'); g.beginPath(); g.moveTo(X(est), pipeY - 14); g.lineTo(X(est) - 6, pipeY - 26); g.lineTo(X(est) + 6, pipeY - 26); g.fill();
-      g.fillText(`estimate ${est.toFixed(1)} m`, Math.min(w - 120, X(est) - 30), pipeY - 32);
+      g.fillStyle = css('--ink'); [0, L].forEach((m) => { g.beginPath(); g.roundRect(X(m) - 11, pipeY - 19, 22, 38, 6); g.fill(); });
+      g.fillStyle = css('--ink-2'); g.fillText('Sensor A', X(0) - 11, pipeY + 40); g.textAlign = 'right'; g.fillText('Sensor B', X(L) + 11, pipeY + 40); g.textAlign = 'center';
+      g.lineWidth = 2.5; g.strokeStyle = '#1d1d1f'; [16, 25, 34].forEach((rr) => { g.beginPath(); g.arc(X(d), pipeY, rr, Math.PI, 2 * Math.PI); g.stroke(); });
+      g.fillStyle = '#1d1d1f'; if (d > 18 && d < 82) g.fillText(`Leak at ${d} m`, X(d), pipeY + 40);
+      g.fillStyle = ok ? css('--ch4') : css('--ch1'); g.beginPath(); g.moveTo(X(est), pipeY - 12); g.lineTo(X(est) - 9, pipeY - 30); g.lineTo(X(est) + 9, pipeY - 30); g.fill();
+      g.fillText(`Found at ${est.toFixed(1)} m`, Math.min(w - 80, Math.max(80, X(est))), pipeY - 42); g.textAlign = 'left';
     };
     let tm; const sched = () => { clearTimeout(tm); tm = setTimeout(run, 30); };
     bindSliders(sched);
@@ -401,17 +327,17 @@
     const BASE = [[1, 0, 'A'], [2, 0, 'A'], [3, 0, 'A'], [4, 0, 'A'], [5, 0, 'A'], [6, 1, 'A'], [8, 0, 'A'], [9, 0, 'A']];
     const DUAL = [[1, 0, 'A'], [1, 0, 'B'], [2, 0, 'A'], [3, 0, 'A'], [4, 0, 'A'], [5, 1, 'A'], [7, 0, 'A'], [8, 0, 'A']];
     const EV = {
-      base: { 7: ['load use hazard on x4: stall, bubble into EX', 'warn'], 11: ['beq resolves in EX: flush', 'warn'] },
-      dual: { 1: ['two independent ALU ops: dual issue', 'ok'], 2: ['lane B reads what lane A writes (x1, x2): single issue', 'warn'], 3: ['RAW on x3: single issue', 'warn'], 6: ['load use hazard: both lanes stall', 'warn'], 7: ['branch in lane A: single issue', 'warn'] },
+      base: { 7: ['it waits for x4 to arrive from memory', 'warn'], 11: ['the branch is decided here', 'warn'] },
+      dual: { 1: ['two instructions start together', 'ok'], 2: ['the next one needs both results, so it goes alone', 'warn'], 3: ['it needs x3 first, so it goes alone', 'warn'], 6: ['it waits for the value from memory', 'warn'], 7: ['a branch always goes alone', 'warn'] },
     };
     const ST = 'FDEMW';
-    mount(`<div class="dm" style="grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr)">
-      <div class="dm-stage" style="background-image:none;padding:1rem;overflow:auto"><table class="pipe" data-t></table></div>
+    mount(`<div class="dm dm-wide">
+      <div class="dm-stage" style="padding:1rem;overflow:auto"><table class="pipe" data-t></table><p class="pipe-key"><span><i class="st-F">F</i>Fetch</span><span><i class="st-D">D</i>Decode</span><span><i class="st-E">E</i>Execute</span><span><i class="st-M">M</i>Memory</span><span><i class="st-W">W</i>Write</span></p></div>
       <div class="dm-side">
         <div class="dm-row" data-mode><button class="dm-btn is-on" data-m="base">Single issue</button><button class="dm-btn" data-m="dual">Dual issue</button></div>
         <div class="dm-row"><button class="dm-btn" data-step>Step</button><button class="dm-btn" data-run>Run</button><button class="dm-btn" data-reset>Reset</button></div>
         <div class="dm-out"><span class="dm-label">Cycle</span><span class="dm-big" data-cyc>0</span><span class="dm-label" data-cpi></span></div>
-        <div class="dm-log" data-log><span class="dim">Issue and hazard events appear here.</span></div>
+        <div class="dm-log" data-log><span class="dim">What happens in each cycle shows up here.</span></div>
       </div></div>`);
     let mode = 'base', cyc = 0, timer = null;
     const sch = () => (mode === 'base' ? BASE : DUAL);
@@ -424,25 +350,25 @@
       PROG.forEach((p, i) => {
         const lane = sch()[i][2];
         h += `<tr><th>${p}${mode === 'dual' ? `<span class="lane lane-${lane}">${lane}</span>` : ''}</th>`;
-        for (let c = 1; c <= T; c++) { const s = c <= cyc ? stageAt(i, c) : null; h += `<td class="${s === '-' ? 'bub' : s ? 'st st-' + s : ''}">${s && s !== '-' ? s : ''}</td>`; }
+        for (let c = 1; c <= T; c++) { const s = stageAt(i, c), done = c <= cyc; h += `<td class="${s === '-' ? (done ? 'bub' : '') : s ? (done ? 'st st-' + s : 'st-ghost') : ''}">${s && s !== '-' ? s : ''}</td>`; }
         h += '</tr>';
       });
       $('[data-t]').innerHTML = h + '</tbody>';
       $('[data-cyc]').textContent = cyc;
-      $('[data-cpi]').textContent = cyc >= T ? `Finished in ${T} cycles, CPI ${(T / PROG.length).toFixed(2)} on this program` : `${mode === 'base' ? 'Baseline' : 'Dual issue'}, ${T} cycles to finish`;
+      $('[data-cpi]').textContent = cyc >= T ? `Finished in ${T} cycles, ${(T / PROG.length).toFixed(2)} for each instruction` : `${T} cycles to finish the program`;
     };
     const step = () => {
       if (cyc >= total()) return false; cyc++; render();
       const ev = EV[mode][cyc]; if (ev) { const d = document.createElement('div'); d.innerHTML = `<span class="dim">cycle ${cyc}</span> <span class="${ev[1]}">${ev[0]}</span>`; const lg = $('[data-log]'); if (lg.querySelector('.dim') && lg.children.length === 1) lg.innerHTML = ''; lg.appendChild(d); lg.scrollTop = lg.scrollHeight; }
       return cyc < total();
     };
-    const reset = () => { clearInterval(timer); timer = null; cyc = 0; $('[data-log]').innerHTML = '<span class="dim">Issue and hazard events appear here.</span>'; $('[data-run]').textContent = 'Run'; render(); };
+    const reset = () => { clearInterval(timer); timer = null; cyc = 0; $('[data-log]').innerHTML = '<span class="dim">What happens in each cycle shows up here.</span>'; $('[data-run]').textContent = 'Run'; render(); };
     $('[data-mode]').addEventListener('click', (e) => { const b = e.target.closest('.dm-btn'); if (!b) return; mode = b.dataset.m; $$('[data-mode] .dm-btn').forEach((x) => x.classList.toggle('is-on', x === b)); reset(); });
     $('[data-step]').addEventListener('click', () => { clearInterval(timer); timer = null; $('[data-run]').textContent = 'Run'; step(); });
     $('[data-run]').addEventListener('click', (e) => { if (timer) { clearInterval(timer); timer = null; e.target.textContent = 'Run'; return; } if (cyc >= total()) reset(); e.target.textContent = 'Pause'; timer = setInterval(() => { if (!step()) { clearInterval(timer); timer = null; e.target.textContent = 'Run'; } }, 600); });
     $('[data-reset]').addEventListener('click', reset);
     render();
-    if (motion) setTimeout(() => $('[data-run]').click(), 600);
+    if (motion) setTimeout(() => $('[data-run]').click(), 600); else while (step());
   };
 
   /* ============================================================ Fourier: sampling and aliasing */
@@ -450,32 +376,33 @@
     mount(`<div class="dm">
       <div class="dm-stage"><canvas data-cv></canvas></div>
       <div class="dm-side">
-        <div class="dm-out"><span class="dm-label">What the samples say the frequency is</span><span class="dm-big" data-fa>3.0<small>Hz</small></span><span class="dm-label" data-msg></span></div>
-        ${slider('f0', 'Signal frequency', 1, 8, 0.5, 3, ' Hz')}
-        ${slider('fs', 'Sample rate', 2, 30, 0.5, 10, ' Hz')}
-        <div class="dm-mono" style="line-height:1.9">From tests.m, task 3 test signal<br>fs 10 Hz → MSE 5.7e-4<br>fs 4.5 Hz → MSE 4.6e-3<br>fs 3 Hz → MSE 2.2e-1<br>Task 4, my voice<br>fs 8 kHz → MSE 1.3e-8<br>fs 5 kHz → MSE 2.5e-5</div>
+        <div class="dm-out"><span class="dm-label">The samples say this wave has</span><span class="dm-big" data-fa>3.0<small>Hz</small></span><span class="dm-label" data-msg></span></div>
+        <p class="dm-key"><span><i style="background:#8e8e93"></i>Real wave</span><span><i style="background:var(--ch1)"></i>Samples</span><span><i style="background:var(--c)"></i>Rebuilt</span></p>
+        ${slider('f0', 'Frequency of the wave', 1, 8, 0.5, 3, ' Hz')}
+        ${slider('fs', 'Samples a second', 2, 30, 0.5, 10)}
+        <p class="dm-status">In my own tests on a test signal, the error was 0.0006 with 10 samples a second and 0.22 with only 3.</p>
       </div></div>`);
     const cv = $('[data-cv]'), g = cv.getContext('2d');
     const draw = () => {
-      const f0 = +$('#f0').value, fs = +$('#fs').value; $('#f0-o').textContent = f0 + ' Hz'; $('#fs-o').textContent = fs + ' Hz';
+      const f0 = +$('#f0').value, fs = +$('#fs').value; $('#f0-o').textContent = f0 + ' Hz'; $('#fs-o').textContent = fs;
       let fa = Math.abs(f0 - fs * Math.round(f0 / fs));
       const ok = fs > 2 * f0;
       $('[data-fa]').innerHTML = `${fa.toFixed(1)}<small>Hz</small>`;
-      $('[data-msg]').textContent = ok ? `Above the Nyquist rate of ${2 * f0} Hz, so the reconstruction matches.` : `Below ${2 * f0} Hz. The samples fit a ${fa.toFixed(1)} Hz wave just as well, and that is what comes back.`;
+      $('[data-msg]').textContent = ok ? `More than ${2 * f0} samples a second, so the wave comes back right.` : `Fewer than ${2 * f0} samples a second. A ${fa.toFixed(1)} Hz wave fits the same dots, and that is what comes back.`;
       root.style.setProperty('--c', ok ? css('--ch4') : css('--ch3'));
       const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = r.width, h = Math.max(300, r.height);
       cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
       const T = 2, mid = h / 2, A = h * 0.32, X = (t) => (t / T) * w;
-      g.strokeStyle = css('--ink-3'); g.globalAlpha = 0.6; g.lineWidth = 1.2; g.beginPath();
+      g.strokeStyle = css('--ink-3'); g.globalAlpha = 0.8; g.lineWidth = 2; g.beginPath();
       for (let px = 0; px <= w; px++) { const t = (px / w) * T; const y = mid - A * Math.sin(2 * Math.PI * f0 * t); px ? g.lineTo(px, y) : g.moveTo(px, y); } g.stroke(); g.globalAlpha = 1;
       const n = Math.floor(T * fs) + 1, sm = []; for (let k = 0; k < n + 8; k++) sm.push(Math.sin(2 * Math.PI * f0 * (k / fs)));
       // ideal sinc reconstruction from the samples
-      g.strokeStyle = ok ? css('--ch4') : css('--ch3'); g.lineWidth = 2.2; g.beginPath();
+      g.strokeStyle = ok ? css('--ch4') : css('--ch3'); g.lineWidth = 4; g.beginPath();
       for (let px = 0; px <= w; px += 2) { const t = (px / w) * T; let s = 0; for (let k = -8; k < n + 8; k++) { const tk = k / fs, u = fs * (t - tk); const v = Math.sin(2 * Math.PI * f0 * tk); s += v * (u === 0 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u)); } const y = mid - A * s; px ? g.lineTo(px, y) : g.moveTo(px, y); }
       g.stroke();
       g.fillStyle = css('--ch1'); g.strokeStyle = css('--ch1'); g.lineWidth = 1;
-      for (let k = 0; k < n; k++) { const t = k / fs, x = X(t), y = mid - A * sm[k]; g.beginPath(); g.moveTo(x, mid); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, 3.5, 0, Math.PI * 2); g.fill(); }
-      g.font = '11px JetBrains Mono, monospace'; g.fillStyle = css('--ink-3'); g.fillText('grey: real signal   dots: samples   colour: rebuilt from samples', 14, 20);
+      for (let k = 0; k < n; k++) { const t = k / fs, x = X(t), y = mid - A * sm[k]; g.beginPath(); g.moveTo(x, mid); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill(); }
+      g.font = '500 15px Instrument Sans'; g.fillStyle = css('--ink-3'); 
     };
     bindSliders(draw); window.addEventListener('resize', draw); window.addEventListener('themechange', draw);
     draw();
@@ -484,23 +411,23 @@
   /* ============================================================ FPGA / RED-V */
   demos.fpga = () => {
     mount(`<div class="dm">
-      <div class="dm-stage" style="display:grid;place-items:center;padding:1.5rem;gap:1.5rem">
-        <div data-lcd style="width:min(100%,420px);padding:14px 18px;border-radius:6px;background:#1f3b18;box-shadow:inset 0 0 0 6px #142810;font-family:var(--mono);font-size:24px;letter-spacing:.18em;color:#b8f27a;line-height:1.5;min-height:96px"><div data-r1>&nbsp;</div><div data-r2>&nbsp;</div></div>
-        <div style="display:flex;align-items:center;gap:1.4rem"><svg viewBox="0 0 70 120" width="70" data-seg></svg><div data-bits style="display:flex;gap:8px"></div></div>
+      <div class="dm-stage fp-stage">
+        <figure class="fp"><figcaption>LCD screen</figcaption><canvas data-lcd width="1164" height="300" role="img" aria-label="The LCD writes HADI and JAWAD, one letter at a time"></canvas></figure>
+        <div class="fp-row"><figure class="fp"><figcaption>Seven segment digit</figcaption><div class="fp-seg"><svg viewBox="0 0 70 120" width="70" data-seg></svg></div></figure><figure class="fp"><figcaption>The same number in 4 bits</figcaption><div data-bits class="fp-bits"></div></figure></div>
       </div>
       <div class="dm-side">
-        <div class="dm-row"><button class="dm-btn" data-replay>Replay LCD.S</button></div>
-        <div class="dm-row" data-mode><button class="dm-btn is-on" data-m="basic">sevensegment.S</button><button class="dm-btn" data-m="incdec">inc_dec</button><button class="dm-btn" data-m="reset">inc_dec_reset</button></div>
-        <div class="dm-row"><button class="dm-btn" data-inc disabled>Increment</button><button class="dm-btn" data-dec disabled>Decrement</button><button class="dm-btn" data-rst disabled>Reset</button></div>
+        <div class="dm-row"><button class="dm-btn" data-replay>Write on the screen again</button></div>
+        <div class="dm-row" data-mode><button class="dm-btn is-on" data-m="basic">Count by itself</button><button class="dm-btn" data-m="incdec">Up and down</button><button class="dm-btn" data-m="reset">With a reset</button></div>
+        <div class="dm-row"><button class="dm-btn" data-inc disabled>Up</button><button class="dm-btn" data-dec disabled>Down</button><button class="dm-btn" data-rst disabled>Reset</button></div>
         <p class="dm-status" data-status></p>
       </div></div>`);
     const segs = { a: 'M12 6h46l-6 6H18z', b: 'M60 8v46l-6-4V14z', c: 'M60 66v46l-6-6V70z', d: 'M12 114h46l-6-6H18z', e: 'M10 66v46l6-6V70z', f: 'M10 8v46l6-4V14z', g: 'M14 60l6-5h30l6 5-6 5H20z' };
     const HEX = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg', 'abcefg', 'cdefg', 'adef', 'bcdeg', 'adefg', 'aefg'];
     const sv = $('[data-seg]'); const P = {}; Object.entries(segs).forEach(([k, d]) => (P[k] = svgEl('path', { d }, sv)));
-    const bits = $('[data-bits]'); for (let i = 3; i >= 0; i--) { const b = document.createElement('i'); b.dataset.b = i; b.style.cssText = 'width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line-3)'; bits.appendChild(b); }
+    const bits = $('[data-bits]'); for (let i = 3; i >= 0; i--) { const b = document.createElement('span'); b.dataset.b = i;  bits.appendChild(b); }
     let v = 0, mode = 'basic', tmr = null;
-    const show = () => { const on = HEX[v & 15]; Object.entries(P).forEach(([k, p]) => p.setAttribute('fill', on.includes(k) ? css('--c') : css('--line-2'))); $$('[data-b]', bits).forEach((b) => { const lit = (v >> +b.dataset.b) & 1; b.style.background = lit ? css('--c') : 'transparent'; b.style.borderColor = lit ? css('--c') : css('--line-3'); }); };
-    const msg = { basic: 'Polls the mtime register in a loop and steps the 4 bit output each time it passes the threshold of 32768. No interrupts, no OS timer.', incdec: 'Same polling loop, but an input bit now chooses whether the count goes up or down.', reset: 'Adds a reset input that zeroes the count.' };
+    const show = () => { const on = HEX[v & 15]; Object.entries(P).forEach(([k, p]) => p.setAttribute('fill', on.includes(k) ? '#ff3b30' : '#3a1512')); $$('[data-b]', bits).forEach((b) => { const lit = (v >> +b.dataset.b) & 1; b.textContent = lit; b.classList.toggle('on', !!lit); }); };
+    const msg = { basic: 'The program reads the chip’s clock again and again, and adds one every 32,768 ticks. No interrupts and no operating system.', incdec: 'The same loop, but a button now chooses if the count goes up or down.', reset: 'Adds a reset input that zeroes the count.' };
     const setMode = (m) => {
       mode = m; v = 0; show(); clearInterval(tmr);
       $('[data-inc]').disabled = m === 'basic'; $('[data-dec]').disabled = m === 'basic'; $('[data-rst]').disabled = m !== 'reset';
@@ -511,12 +438,14 @@
     $('[data-inc]').addEventListener('click', () => { v = (v + 1) & 15; show(); });
     $('[data-dec]').addEventListener('click', () => { v = (v + 15) & 15; show(); });
     $('[data-rst]').addEventListener('click', () => { v = 0; show(); });
+    // a character LCD: five by seven dots for every letter
+    const GLYPH = { H: '10001100011000111111100011000110001', A: '01110100011000111111100011000110001', D: '11110100011000110001100011000111110', I: '01110001000010000100001000010001110', J: '00111000100001000010000101001001100', W: '10001100011000110101101011010101010' };
+    const lcd = (rows) => { const g = $('[data-lcd]').getContext('2d'); g.fillStyle = '#b9d62f'; g.fillRect(0, 0, 1164, 300); for (let r = 0; r < 2; r++) for (let c = 0; c < 16; c++) for (let k = 0; k < 35; k++) { const on = GLYPH[(rows[r] || '')[c]]?.[k] === '1'; g.fillStyle = on ? '#1c2a05' : 'rgba(60,80,10,.09)'; g.fillRect(36 + c * 69 + (k % 5) * 12, 30 + r * 126 + Math.floor(k / 5) * 16, 10, 14); } };
     let lt = [];
     const typeLcd = () => {
       lt.forEach(clearTimeout); lt = [];
-      const r1 = $('[data-r1]'), r2 = $('[data-r2]'); r1.innerHTML = '&nbsp;'; r2.innerHTML = '&nbsp;';
-      const go = (el, word, d0) => word.split('').forEach((ch, i) => lt.push(setTimeout(() => (el.textContent = word.slice(0, i + 1)), d0 + i * 300)));
-      go(r1, 'HADI', 300); go(r2, 'JAWAD', 300 + 4 * 300 + 500);
+      const W1 = 'HADI', W2 = 'JAWAD', show2 = (a, b) => lcd([W1.slice(0, a), W2.slice(0, b)]); if (!motion) { show2(4, 5); return; } show2(0, 0);
+      for (let i = 1; i <= 4; i++) lt.push(setTimeout(() => show2(i, 0), i * 300)); for (let i = 1; i <= 5; i++) lt.push(setTimeout(() => show2(4, i), 1700 + i * 300));
     };
     $('[data-replay]').addEventListener('click', typeLcd);
     setMode('basic'); typeLcd();
@@ -525,26 +454,26 @@
   /* ============================================================ ARM vs RISC-V (visuals/visuals.py) */
   demos.arm = () => {
     mount(`<div class="dm">
-      <div class="dm-stage" style="background-image:none;padding:1.4rem"><div data-chart style="height:100%;min-height:300px"></div></div>
+      <div class="dm-stage" style="padding:1.4rem"><div data-chart style="height:100%;min-height:300px"></div></div>
       <div class="dm-side">
-        <div class="dm-row" data-mode><button class="dm-btn is-on" data-m="tco">Total cost</button><button class="dm-btn" data-m="aes">AES 256 time</button><button class="dm-btn" data-m="tcb">Trusted code base</button></div>
+        <div class="dm-row" data-mode><button class="dm-btn is-on" data-m="tco">Total cost</button><button class="dm-btn" data-m="aes">Encryption time</button><button class="dm-btn" data-m="tcb">Code to trust</button></div>
         <div class="dm-out"><span class="dm-big" data-big></span><span class="dm-label" data-lbl></span></div>
         <p class="dm-status" data-status></p>
       </div></div>`);
     const fmt = (n) => n.toLocaleString('en-US');
-    const bars = (groups, max, unit) => `<div style="display:flex;gap:2rem;align-items:flex-end;height:260px;padding-top:1rem">${groups.map(([name, segs]) => {
+    const bars = (groups, max, unit) => `<div style="display:flex;gap:2rem;align-items:flex-end;height:360px;padding-top:.5rem">${groups.map(([name, segs]) => {
       const tot = segs.reduce((s, x) => s + x[1], 0);
       return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.6rem;height:100%;justify-content:flex-end">
         <div class="dm-mono" style="color:var(--ink)">${unit(tot)}</div>
-        <div data-col style="width:min(120px,100%);height:${Math.max(1.5, (tot / max) * 100)}%;display:flex;flex-direction:column-reverse;transform-origin:50% 100%">${segs.map(([l, v, c]) => `<div title="${l}" style="height:${(v / tot) * 100}%;background:${c};border-top:1px solid var(--bg-2)"></div>`).join('')}</div>
+        <div data-col style="width:min(170px,100%);height:${Math.max(1.5, (tot / max) * 100)}%;display:flex;flex-direction:column-reverse;transform-origin:50% 100%">${segs.map(([l, v, c]) => `<div style="height:${(v / tot) * 100}%;background:${c};border-top:2px solid #fff"></div>`).join('')}</div>
         <div style="font-weight:600;font-stretch:110%">${name}</div></div>`;
     }).join('')}</div>`;
     const V = {
       tco: () => { const arm = [['Verification', 100000, 'var(--ink-3)'], ['Licensing', 2000000, 'var(--c)'], ['Royalties', 500000, 'color-mix(in srgb,var(--c) 55%,var(--ink) 45%)']], rv = [['Verification', 150000, 'var(--ink-3)'], ['Licensing', 0, 'var(--c)'], ['Royalties', 0, 'var(--c)']];
-        return [bars([['ARM', arm], ['RISC-V', rv]], 2600000, (n) => '$' + fmt(n)) + `<p class="dm-mono" style="margin-top:1rem">grey verification · solid licensing · mixed royalties</p>`, '5.8%', 'RISC-V’s cost as a share of ARM’s', 'From the TCO model: verification costs RISC-V more ($150,000 against $100,000), but there are no licence fees or royalties.']; },
+        return [bars([['ARM', arm], ['RISC-V', rv]], 2600000, (n) => '$' + fmt(n)) + `<p class="dm-key" style="margin-top:1.2rem"><span><i style="background:var(--c)"></i>Licence</span><span><i style="background:color-mix(in srgb,var(--c) 55%,var(--ink) 45%)"></i>Royalties</span><span><i style="background:var(--ink-3)"></i>Testing the chip</span></p>`, '5.8%', 'RISC-V’s cost as a share of ARM’s', 'RISC-V costs more to test, $150,000 against $100,000, but it has no licence fee and no royalties.']; },
       aes: () => { const L = ['1 KB', '10 KB', '50 KB'], a = [4.2, 38.5, 192.1], r = [1.1, 8.2, 41.3];
-        return [`<div style="display:grid;gap:1.1rem;padding-top:1rem">${L.map((l, i) => `<div style="display:grid;grid-template-columns:4rem 1fr;gap:1rem;align-items:center"><span class="dm-mono">${l}</span><div style="display:grid;gap:4px"><div data-hb style="height:16px;width:${(a[i] / 192.1) * 100}%;background:var(--ink-3)"></div><div data-hb style="height:16px;width:${(r[i] / 192.1) * 100}%;background:var(--c)"></div><span class="dm-mono">ARM ${a[i]} ms · RISC-V ${r[i]} ms</span></div></div>`).join('')}</div>`, '4.7×', 'longer on ARM at 10 KB payloads', 'AES 256 under emulation: ARM on QEMU, RISC-V on Spike. Emulator timing, so the ratio matters more than the milliseconds.']; },
-      tcb: () => [bars([['ARM TrustZone', [['Lines', 2000000, 'var(--ink-3)']]], ['RISC-V', [['Lines', 5000, 'var(--c)']]]], 2000000, (n) => fmt(n) + ' lines') + `<p class="dm-mono" style="margin-top:1rem">The RISC-V bar is real: 5,000 is 0.25% of 2,000,000.</p>`, '400×', 'smaller trusted code base on RISC-V', 'A smaller base anyone can audit, but its security depends on the team getting it right. That trade off is why the report lands on a hybrid.'],
+        return [`<div style="display:grid;gap:1.1rem;padding-top:1rem">${L.map((l, i) => `<div style="display:grid;grid-template-columns:4rem 1fr;gap:1rem;align-items:center"><span class="dm-mono">${l}</span><div style="display:grid;gap:4px"><div data-hb style="height:26px;border-radius:0 6px 6px 0;width:${(a[i] / 192.1) * 100}%;background:var(--ink-3)"></div><div data-hb style="height:26px;border-radius:0 6px 6px 0;width:${(r[i] / 192.1) * 100}%;background:var(--c)"></div><span class="dm-mono">ARM ${a[i]} ms · RISC-V ${r[i]} ms</span></div></div>`).join('')}</div>`, '4.7×', 'longer on ARM at 10 KB payloads', 'Time to encrypt a message with AES 256, measured in emulators. Trust the ratio more than the milliseconds.']; },
+      tcb: () => [bars([['ARM TrustZone', [['Lines', 2000000, 'var(--ink-3)']]], ['RISC-V', [['Lines', 5000, 'var(--c)']]]], 2000000, (n) => fmt(n) + ' lines') + `<p class="dm-mono" style="margin-top:1rem">Drawn to scale: 5,000 lines is a sliver of 2,000,000.</p>`, '400×', 'less code to trust on RISC-V', 'A smaller base anyone can audit, but its security depends on the team getting it right. That trade off is why the report lands on a hybrid.'],
     };
     const show = (m) => {
       const [html, big, lbl, st] = V[m](); $('[data-chart]').innerHTML = html; $('[data-big]').textContent = big; $('[data-lbl]').textContent = lbl; $('[data-status]').textContent = st;
@@ -556,170 +485,123 @@
 
   /* ============================================================ 8-bit computer: one bus, one driver */
   demos.bus = () => {
-    const MODS = [['PC', 0], ['MAR', 1], ['RAM', 2], ['IR', 3], ['A', 4], ['ALU', 5], ['B', 6], ['OUT', 7]];
+    const MODS = [['PC', 0], ['MAR', 1], ['RAM', 2], ['IR', 3], ['A', 4], ['ALU', 5], ['B', 6], ['OUT', 7]], FULL = { PC: 'Counter', MAR: 'Address', RAM: 'Memory', IR: 'Instruction', A: 'Register A', ALU: 'Adder', B: 'Register B', OUT: 'Display' };
     const STEPS = [
-      ['PC', 'MAR', 3, 'Fetch: the program counter puts address 3 on the bus, the memory address register latches it.'],
-      ['RAM', 'IR', 0x1e, 'RAM drives the byte at address 3 onto the bus, the instruction register latches it: LDA 14.'],
-      ['PC', 'PC', 4, 'The program counter increments to 4. Nothing else touches the bus.'],
-      ['IR', 'MAR', 14, 'Execute: the instruction register’s low four bits, 14, go to the memory address register.'],
-      ['RAM', 'A', 0x2a, 'RAM drives the value at address 14, 42, and register A latches it.'],
+      ['PC', 'MAR', 3, 'The counter says which instruction is next. It sends the address 3.'],
+      ['RAM', 'IR', 0x1e, 'Memory sends back what is stored at address 3. It means: load the number at address 14.'],
+      ['PC', 'PC', 4, 'The counter goes up to 4, ready for the next instruction. Nothing is on the bus.'],
+      ['IR', 'MAR', 14, 'The instruction sends the address it wants, 14.'],
+      ['RAM', 'A', 0x2a, 'Memory sends the number at address 14, which is 42. Register A keeps it.'],
     ];
     mount(`<div class="dm">
-      <div class="dm-stage"><svg viewBox="0 0 620 360" data-st></svg></div>
+      <div class="dm-stage"><svg viewBox="0 0 640 400" data-st role="img" aria-label="Eight parts of the computer joined by one bus of eight wires"></svg></div>
       <div class="dm-side">
         <div class="dm-out"><span class="dm-label">On the bus</span><span class="dm-big" data-val>0</span><span class="dm-mono" data-bin>0000 0000</span></div>
-        <div class="dm-row" data-steps>${STEPS.map((s, i) => `<button class="dm-btn${i ? '' : ' is-on'}" data-i="${i}">T${i}</button>`).join('')}</div>
-        <p class="dm-status" data-status></p>
-        <p class="dm-mono">A typical instruction cycle on this kind of machine, shown for LDA 14.</p>
+        <div class="dm-row" data-steps>${STEPS.map((s, i) => `<button class="dm-btn${i ? '' : ' is-on'}" data-i="${i}">Step ${i + 1}</button>`).join('')}</div>
+        <p class="dm-say" data-status aria-live="polite"></p>
+        <p class="dm-status">These five steps load the number 42 from memory.</p>
       </div></div>`);
-    const st = $('[data-st]'), lines = [], boxes = {};
-    for (let b = 0; b < 8; b++) lines.push(svgEl('line', { x1: 30, x2: 590, y1: 158 + b * 6, y2: 158 + b * 6, 'stroke-width': 2 }, st));
+    const st = $('[data-st]'), wires = [], bits = [], boxes = {}, OFF = '#d2d2d7', OUT = '#c2410c', IN = '#0062e6';
+    for (let b = 0; b < 8; b++) wires.push(svgEl('line', { x1: 34, x2: 632, y1: 151 + b * 14, y2: 151 + b * 14, 'stroke-width': 4, 'stroke-linecap': 'round' }, st));
+    for (let b = 0; b < 8; b++) { const t = svgEl('text', { x: 14, y: 156 + b * 14, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600 }, st); bits.push(t); }
     MODS.forEach(([n, i]) => {
-      const col = i % 4, top = i < 4, x = 40 + col * 142, y = top ? 40 : 250;
-      const g = svgEl('g', {}, st);
-      const r = svgEl('rect', { x, y, width: 112, height: 64, rx: 4, fill: 'none', 'stroke-width': 1.5 }, g);
-      const t = svgEl('text', { x: x + 56, y: y + 38, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-size': 15 }, g); t.textContent = n;
-      const w = svgEl('line', { x1: x + 56, x2: x + 56, y1: top ? y + 64 : 200, y2: top ? 158 : y, 'stroke-width': 2 }, g);
-      boxes[n] = { r, t, w };
+      const col = i % 4, top = i < 4, x = 34 + col * 152, y = top ? 16 : 304, g = svgEl('g', {}, st);
+      const w = svgEl('line', { x1: x + 71, x2: x + 71, y1: top ? y + 80 : 263, y2: top ? 137 : y, 'stroke-width': 8 }, g);
+      const a = svgEl('path', { transform: `translate(${x + 71} ${top ? 120 : 284})` }, g);
+      const r = svgEl('rect', { x, y, width: 142, height: 80, rx: 14, 'stroke-width': 3 }, g);
+      const t = svgEl('text', { x: x + 71, y: y + 36, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 600 }, g); t.textContent = FULL[n];
+      const u = svgEl('text', { x: x + 71, y: y + 60, 'text-anchor': 'middle', 'font-size': 15 }, g);
+      boxes[n] = { r, t, u, w, a, top, n };
     });
     const show = (i) => {
-      const [src, dst, val, msg] = STEPS[i];
-      const c = css('--ch1'), dim = css('--line-3'), ink = css('--ink-2'), c2 = css('--ch2');
-      lines.forEach((l, b) => { const lit = (val >> (7 - b)) & 1 && src !== dst; l.setAttribute('stroke', lit ? c : dim); l.setAttribute('opacity', lit ? 1 : 0.5); });
-      Object.entries(boxes).forEach(([n, o]) => {
-        const role = n === src && n === dst ? 'self' : n === src ? 'out' : n === dst ? 'in' : '';
-        o.r.setAttribute('stroke', role === 'out' ? c : role === 'in' ? c2 : role === 'self' ? c : dim);
-        o.r.setAttribute('fill', role ? 'color-mix(in srgb, ' + (role === 'in' ? c2 : c) + ' 12%, transparent)' : 'none');
-        o.t.setAttribute('fill', role ? css('--ink') : ink);
-        o.w.setAttribute('stroke', role === 'out' ? c : role === 'in' ? c2 : dim);
+      const [src, dst, val, msg] = STEPS[i], idle = src === dst;
+      wires.forEach((l, b) => { const on = !idle && (val >> (7 - b)) & 1; l.setAttribute('stroke', on ? OUT : OFF); bits[b].textContent = idle ? '' : on ? 1 : 0; bits[b].setAttribute('fill', on ? OUT : '#5c5c61'); });
+      Object.values(boxes).forEach(({ r, t, u, w, a, top, n }) => {
+        const c = n === src ? OUT : n === dst ? IN : '', name = n === 'A' || n === 'B' ? 'one number' : n;
+        r.setAttribute('fill', c || '#fff'); r.setAttribute('stroke', c || OFF); t.setAttribute('fill', c ? '#fff' : '#1d1d1f'); u.setAttribute('fill', c ? '#fff' : '#5c5c61');
+        u.textContent = idle && n === src ? 'counts up' : n === src ? 'sends' : n === dst ? 'receives' : name; w.setAttribute('stroke', c && !idle ? c : OFF);
+        const down = (n === src) === top; a.setAttribute('d', c && !idle ? (down ? 'M-13-8h26L0 12z' : 'M-13 8h26L0-12z') : ''); a.setAttribute('fill', c || 'none');
       });
-      $('[data-val]').textContent = src === dst ? '·' : val;
-      $('[data-bin]').textContent = src === dst ? 'bus idle' : val.toString(2).padStart(8, '0').replace(/(\d{4})/, '$1 ');
-      $('[data-status]').innerHTML = `<span style="color:var(--ch1)">${src} out</span>${src !== dst ? `, <span style="color:var(--ch2)">${dst} in</span>` : ''}. ${msg}`;
+      $('[data-val]').textContent = idle ? 'Nothing' : val;
+      $('[data-bin]').textContent = idle ? '' : 'In binary: ' + val.toString(2).padStart(8, '0').replace(/(\d{4})/, '$1 ');
+      $('[data-status]').textContent = msg;
       $$('[data-steps] .dm-btn').forEach((b, k) => b.classList.toggle('is-on', k === i));
     };
     $('[data-steps]').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); b && show(+b.dataset.i); });
     show(0);
   };
 
-  /* ============================================================ Homelab: follow a request */
+  /* ============================================================ Homelab: follow a request through the machines it crossed */
   demos.route = () => {
     const SVC = {
-      Vaultwarden: 'Password vault', Nextcloud: 'Files and calendar', Joplin: 'Notes sync', Immich: 'Photo library', 'This website': 'Static site',
+      Vaultwarden: ['a saved password', 'vps'], Nextcloud: ['a file', 'vps'], Joplin: ['a note', 'vps'], Immich: ['a photo', 'vps'], 'Open WebUI': ['an answer from a local model', 'gpu'],
     };
-    mount(`<div class="dm">
-      <div class="dm-stage"><svg viewBox="0 0 640 340" data-st></svg></div>
-      <div class="dm-side">
-        <div class="dm-row" data-svc>${Object.keys(SVC).map((k, i) => `<button class="dm-btn${i ? '' : ' is-on'}" data-s="${k}">${k}</button>`).join('')}</div>
-        <div class="dm-log" data-log></div>
-        <p class="dm-status">Simplified. The laptop joins the VPS over a WireGuard tunnel, so services on either machine sit behind the same domain.</p>
-      </div></div>`);
-    const st = $('[data-st]'), ink3 = css('--ink-3'), line = css('--line-3'), ink = css('--ink-2');
-    const box = (x, y, w, h, label, sub) => { svgEl('rect', { x, y, width: w, height: h, rx: 4, fill: 'none', stroke: line, 'stroke-width': 1.5 }, st); const t = svgEl('text', { x: x + 12, y: y + 22, 'font-family': 'JetBrains Mono, monospace', 'font-size': 13, fill: ink }, st); t.textContent = label; if (sub) { const s = svgEl('text', { x: x + 12, y: y + 40, 'font-family': 'JetBrains Mono, monospace', 'font-size': 11, fill: ink3 }, st); s.textContent = sub; } };
-    box(14, 140, 100, 60, 'internet', 'https');
-    box(160, 30, 300, 290, 'VPS', 'docker network');
-    box(180, 140, 100, 56, 'nginx', 'TLS edge');
-    box(320, 140, 120, 56, 'caddy', 'reverse proxy');
-    box(500, 120, 126, 120, 'laptop', 'over WireGuard');
-    const ctr = {};
-    Object.keys(SVC).forEach((k, i) => { const y = 228 + Math.floor(i / 2) * 36, x = i % 2 ? 330 : 190; svgEl('rect', { x, y, width: 116, height: 26, rx: 3, fill: 'none', stroke: line }, st); const t = svgEl('text', { x: x + 8, y: y + 17, 'font-family': 'JetBrains Mono, monospace', 'font-size': 11, fill: ink3 }, st); t.textContent = k.toLowerCase().replace(' ', '-'); ctr[k] = [x + 58, y + 13, t]; });
-    svgEl('path', { d: 'M460 180 H500', stroke: css('--c'), 'stroke-dasharray': '4 4', 'stroke-width': 2 }, st);
-    const path = svgEl('path', { fill: 'none', stroke: css('--c'), 'stroke-width': 2.2 }, st);
-    const dot = svgEl('circle', { r: 6, fill: css('--c') }, st);
-    let raf;
-    const go = (k) => {
-      Object.values(ctr).forEach(([, , t]) => t.setAttribute('fill', ink3));
-      const [cx, cy, t] = ctr[k]; t.setAttribute('fill', css('--ink'));
-      const pts = [[114, 170], [180, 170], [280, 170], [320, 170], [440, 170], [cx + 60, cy], [cx, cy]];
-      path.setAttribute('d', `M${pts.map((p) => p.join(' ')).join(' L')}`);
-      const len = path.getTotalLength(); path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
-      const log = $('[data-log]'); log.innerHTML = '';
-      const lines = [`HTTPS request for ${k === 'This website' ? 'hadialshmaissani.com' : k}`, 'nginx: TLS terminated at the edge', `caddy: proxy to ${k.toLowerCase().replace(' ', '-')} on the docker network`, `${SVC[k]}: 200 OK`];
-      cancelAnimationFrame(raf); const t0 = performance.now(), dur = motion ? 1400 : 1;
-      const step = (now) => {
-        const p = Math.min(1, (now - t0) / dur); path.style.strokeDashoffset = len * (1 - p);
-        const pt = path.getPointAtLength(len * p); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
-        const shown = Math.min(lines.length, Math.floor(p * lines.length) + 1);
-        while (log.children.length < shown) { const k = log.children.length; const dv = document.createElement('div'); dv.innerHTML = `<span class="${k === lines.length - 1 ? 'ok' : 'dim'}">›</span> ${lines[k]}`; log.appendChild(dv); }
-        if (p < 1) raf = requestAnimationFrame(step);
-      };
+    const stop = (k, t, s) => `<div class="rt-stop" data-at="${k}"><b>${t}</b><span>${s}</span></div>`;
+    mount(`<div class="rt">
+      <p class="rt-ask">Open <span class="dm-row" data-svc>${Object.keys(SVC).map((k, i) => `<button class="dm-btn${i ? '' : ' is-on'}" data-s="${k}">${k}</button>`).join('')}</span></p>
+      <div class="rt-map" data-map>
+        <div class="rt-col">${stop('phone', 'My phone', 'anywhere in the world')}</div>
+        <div class="rt-box"><p>Rented server</p>
+          <div class="rt-row">${stop('nginx', 'nginx', 'the front door')}${stop('caddy', 'Caddy', 'picked the right app')}</div>
+          <div class="rt-row rt-apps">${Object.keys(SVC).filter((k) => SVC[k][1] === 'vps').map((k) => stop(k, k, { Vaultwarden: 'passwords', Nextcloud: 'files', Joplin: 'notes', Immich: 'photos' }[k])).join('')}</div>
+        </div>
+        <div class="rt-box"><p>Laptop at home</p>${stop('Open WebUI', 'Open WebUI', 'private AI chat')}${stop('ollama', 'Ollama', 'ran the model')}</div>
+        <svg data-wire aria-hidden="true"><path data-line/><circle data-dot r="9"/></svg>
+      </div>
+      <p class="rt-say" data-say aria-live="polite"></p>
+    </div>`);
+    const map = $('[data-map]'), line = $('[data-line]'), dot = $('[data-dot]'), say = $('[data-say]'); let raf, cur = 'Vaultwarden';
+    const at = (k) => $(`[data-at="${k}"]`);
+    const go = (k, quick) => {
+      cur = k; cancelAnimationFrame(raf);
+      const [what, where] = SVC[k], stops = ['phone', 'nginx', 'caddy', k, ...(where === 'gpu' ? ['ollama'] : [])], r0 = map.getBoundingClientRect(), stacked = r0.width < 700;
+      const words = ['The request left my phone, encrypted.', 'nginx was the front door. It read only the name and passed the request on, still encrypted.', 'Caddy held the certificate, opened the request and picked the right app.', where === 'gpu' ? 'This app was on the laptop at home, so the request went through a private WireGuard tunnel.' : `${k} ran in its own container and sent back ${what}.`, 'Ollama ran the model on the laptop’s own graphics card and sent back the answer.'];
+      const B = stops.map((x) => { const r = at(x).getBoundingClientRect(); return { l: r.left - r0.left, r: r.right - r0.left, t: r.top - r0.top, b: r.bottom - r0.top, x: (r.left + r.right) / 2 - r0.left, y: (r.top + r.bottom) / 2 - r0.top }; });
+      let d = ''; B.slice(1).forEach((q, i) => { const p = B[i]; if (stacked || q.t > p.b) { const y = (p.b + q.t) / 2; d += `M${p.x} ${p.b}V${y}H${q.x}V${q.t}`; } else { const x = q.l - 14; d += `M${p.r} ${p.y}H${x}V${q.y}H${q.l}`; } });
+      line.setAttribute('d', d); const len = line.getTotalLength(), dur = motion && !quick ? 900 * (stops.length - 1) : 1, t0 = performance.now();
+      line.style.strokeDasharray = len; const lit = (n) => { $$('[data-at]').forEach((e) => { const i = stops.indexOf(e.dataset.at); e.classList.toggle('on', i >= 0 && i <= n); e.classList.toggle('now', i === n); }); say.textContent = words[n]; };
+      let was = -1; const step = (now) => { const p = Math.min(1, (now - t0) / dur), n = Math.floor(p * (stops.length - 1) + .02), pt = line.getPointAtLength(len * p); line.style.strokeDashoffset = len * (1 - p); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); if (n !== was) { was = n; lit(n); } if (p < 1) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     };
     $('[data-svc]').addEventListener('click', (e) => { const b = e.target.closest('.dm-btn'); if (!b) return; $$('[data-svc] .dm-btn').forEach((x) => x.classList.toggle('is-on', x === b)); go(b.dataset.s); });
-    go('Vaultwarden');
+    let w = 0; new ResizeObserver(() => { const n = map.clientWidth; if (w && Math.abs(n - w) > 2) go(cur, true); w = n; }).observe(map);
+    go(cur);
   };
 
   /* ============================================================ Digital safe (safe_fsm.v, keypad_encoder.sv) */
   demos.safe = () => {
-    const CODE = [1, 2, 3, 4];
+    const CODE = [1, 2, 3, 4], TWO = ['It reads 3. The lower key wins.', 'It reads 7. The higher key wins.', 'It reads nothing and waits for one key.'];
     mount(`<div class="dm">
-      <div class="dm-stage" style="display:grid;place-items:center;padding:1.5rem">
-        <div style="display:grid;gap:1.2rem;justify-items:center">
-          <div data-disp style="display:flex;gap:10px">${[0, 1, 2, 3].map(() => `<span style="width:52px;height:70px;display:grid;place-items:center;border:1px solid var(--line-3);border-radius:4px;font-family:var(--mono);font-size:34px;color:var(--c);background:var(--bg-2)">·</span>`).join('')}</div>
-          <div data-lock class="dm-mono" style="font-size:14px;letter-spacing:.1em">LOCKED</div>
-          <div data-keys style="display:grid;grid-template-columns:repeat(3,64px);gap:10px">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '↵'].map((k) => `<button class="dm-btn" style="height:56px;font-size:18px;font-family:var(--mono)" data-k="${k}">${k}</button>`).join('')}</div>
-        </div></div>
+      <div class="dm-stage sf-stage"><div class="sf" data-sf>
+        <svg viewBox="0 0 200 330" aria-hidden="true"><g class="sf-bolts" fill="#8e8e93"><rect x="180" y="50" width="26" height="26" rx="5"/><rect x="180" y="152" width="26" height="26" rx="5"/><rect x="180" y="254" width="26" height="26" rx="5"/></g><rect x="4" y="4" width="184" height="322" rx="20" fill="#3a4252" stroke="#15181f" stroke-width="5"/><rect x="20" y="20" width="152" height="290" rx="12" fill="none" stroke="#5b657a" stroke-width="3"/>
+          <g class="sf-wheel"><circle cx="96" cy="165" r="46" fill="none" stroke="#e8eaf0" stroke-width="9"/>${[0, 60, 120].map((r) => `<path d="M96 104v122" transform="rotate(${r} 96 165)" stroke="#e8eaf0" stroke-width="9" stroke-linecap="round"/>`).join('')}<circle cx="96" cy="165" r="15" fill="#e8eaf0"/></g></svg>
+        <div class="sf-pad"><div class="sf-lcd" data-disp>${'<span></span>'.repeat(4)}</div><p data-lock>Locked</p>
+          <div class="sf-keys" data-keys>${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0'].map((k) => `<button data-k="${k}"${k === 'C' ? ' aria-label="Clear"' : ''}>${k}</button>`).join('')}</div></div>
+      </div></div>
       <div class="dm-side">
-        <p class="dm-status" data-status style="margin-top:0;border-top:0;padding-top:0">Enter the four digit code.</p>
-        <div class="dm-out"><span class="dm-label">Dual key policy, if 3 and 7 are pressed together</span></div>
-        <div class="dm-row" data-pol><button class="dm-btn is-on" data-p="0">Lowest wins</button><button class="dm-btn" data-p="1">Highest wins</button><button class="dm-btn" data-p="2">Invalid</button></div>
-        <div class="dm-mono" data-enc></div>
-        <div class="dm-mono">Testbenches: 12 single key and 66 dual key cases, all self checking.</div>
+        <p class="dm-say" data-status aria-live="polite">Type 1 2 3 4 to open it.</p>
+        <div class="dm-out" style="gap:.7rem"><span class="dm-label">What if someone presses 3 and 7 together?</span>
+        <div class="dm-row" data-pol><button class="dm-btn is-on" data-p="0">Take the lower</button><button class="dm-btn" data-p="1">Take the higher</button><button class="dm-btn" data-p="2">Ignore both</button></div>
+        <p class="dm-mono" data-enc></p></div>
+        <p class="dm-status">Every key alone and every pair of keys was tested, 78 cases in total.</p>
       </div></div>`);
-    const boxes = $$('[data-disp] span'); let ent = [], locked = true;
-    const clear = () => { ent = []; boxes.forEach((b) => { b.textContent = '·'; b.style.borderColor = ''; }); };
+    const boxes = $$('[data-disp] span'), sf = $('[data-sf]'), lcd = $('[data-disp]'); let ent = [], locked = true, wait;
+    const clear = () => { clearTimeout(wait); ent = []; lcd.className = 'sf-lcd'; boxes.forEach((b) => { b.textContent = ''; }); };
     $('[data-keys]').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
-      if (k === 'C') { clear(); $('[data-status]').textContent = 'Cleared.'; return; }
-      if (k === '↵' || ent.length >= 4) return;
+      const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k, say = $('[data-status]');
+      if (k === 'C') { clear(); say.textContent = 'Cleared. Type four digits.'; return; }
+      if (ent.length >= 4) clear();
       boxes[ent.length].textContent = k; ent.push(+k);
-      if (ent.length < 4) { $('[data-status]').textContent = `Digit ${ent.length} of 4 entered.`; return; }
-      const ok = ent.every((v, i) => v === CODE[i]);
-      boxes.forEach((x) => (x.style.borderColor = ok ? css('--ch4') : '#ff5a4f'));
-      if (ok) { locked = !locked; $('[data-lock]').textContent = locked ? 'LOCKED' : 'UNLOCKED'; $('[data-lock]').style.color = locked ? '' : css('--ch4'); }
-      $('[data-status]').textContent = ok ? `Correct code. The FSM toggles the lock: ${locked ? 'locked' : 'unlocked'}.` : 'Wrong code. err asserts and the digit count returns to 0.';
-      setTimeout(clear, 1100);
+      if (ent.length < 4) { say.textContent = ent.length === 3 ? 'One more digit.' : `${4 - ent.length} more digits.`; return; }
+      const ok = ent.every((v, i) => v === CODE[i]); lcd.classList.add(ok ? 'ok' : 'bad');
+      if (ok) { locked = !locked; $('[data-lock]').textContent = locked ? 'Locked' : 'Open'; sf.classList.toggle('open', !locked); }
+      if (!ok && window.HAS.motion) { const pad = $('[data-keys]'); pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); }
+      say.textContent = ok ? (locked ? 'Right code. The safe is locked again.' : 'Right code. The safe is open. Type it again to lock it.') : 'Wrong code. It starts again from the first digit.';
+      wait = setTimeout(clear, 1400);
     });
-    const enc = (p) => { $('[data-enc]').innerHTML = p === 2 ? 'code = BLANK<br>valid = 0' : `code = ${p === 0 ? 3 : 7}<br>valid = 1`; };
+    const enc = (p) => { $('[data-enc]').textContent = TWO[p]; };
     $('[data-pol]').addEventListener('click', (e) => { const b = e.target.closest('.dm-btn'); if (!b) return; $$('[data-pol] .dm-btn').forEach((x) => x.classList.toggle('is-on', x === b)); enc(+b.dataset.p); });
     enc(0);
-  };
-
-  /* ============================================================ SOC pipeline: noise removed per stage */
-  demos.soc = () => {
-    const STAGES = [
-      ['Read firewall CSV', 10000, 'Rows ingested from the firewall export.'],
-      ['Clean columns', 9640, 'Malformed and duplicate rows dropped, columns normalised.'],
-      ['Severity: medium or high', 2310, 'Low severity traffic never reaches a model.'],
-      ['Anomaly, action, traffic type', 412, 'High anomaly score, blocked, and a relevant protocol.'],
-      ['Unique source IPs', 37, 'One lookup per address, not per event.'],
-      ['Enrich: AbuseIPDB, VirusTotal, OTX, GeoIP', 37, 'Batched with waits between calls to respect rate limits.'],
-      ['Three agents write triage', 3, 'GPT, Gemini and DeepSeek each produce a report document.'],
-    ];
-    mount(`<div class="dm" style="grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr)">
-      <div class="dm-stage" style="background-image:none;padding:1.4rem"><div data-bars style="display:grid;gap:.7rem"></div></div>
-      <div class="dm-side">
-        <div class="dm-row"><button class="dm-btn is-on" data-run>Run the batch</button></div>
-        <div class="dm-out"><span class="dm-label">Reaching the models</span><span class="dm-big" data-pct>100%</span><span class="dm-label" data-sub>of the rows ingested</span></div>
-        <p class="dm-status" data-status>Illustrative batch. The stage order and the services match the exported n8n workflow.</p>
-      </div></div>`);
-    const bars = $('[data-bars]'); const max = Math.log10(10000);
-    bars.innerHTML = STAGES.map(([n, v]) => `<div style="display:grid;grid-template-columns:minmax(150px,16rem) 1fr 4.5rem;gap:1rem;align-items:center;font-size:13px">
-      <span style="color:var(--ink-2)">${n}</span><span style="height:12px;background:var(--line-2);position:relative"><i data-b style="position:absolute;inset:0 auto 0 0;width:0;background:var(--c)" data-w="${(Math.log10(v) / max) * 100}"></i></span><span class="dm-mono" data-n style="text-align:right">0</span></div>`).join('') + `<p class="dm-mono" style="color:var(--ink-3)">log scale</p>`;
-    let tms = [];
-    const run = () => {
-      tms.forEach(clearTimeout); tms = [];
-      $$('[data-b]', bars).forEach((b) => { b.style.transition = 'none'; b.style.width = '0'; });
-      $$('[data-n]', bars).forEach((n) => (n.textContent = '0'));
-      STAGES.forEach(([, v, msg], i) => tms.push(setTimeout(() => {
-        const b = $$('[data-b]', bars)[i]; b.style.transition = motion ? 'width .8s var(--settle)' : 'none'; b.style.width = b.dataset.w + '%';
-        $$('[data-n]', bars)[i].textContent = v.toLocaleString('en-US');
-        $('[data-status]').textContent = msg;
-        const reach = i >= 3 ? 412 : v; $('[data-pct]').textContent = ((reach / 10000) * 100).toFixed(reach < 1000 ? 1 : 0) + '%';
-      }, motion ? i * 520 : 0)));
-    };
-    $('[data-run]').addEventListener('click', run);
-    run();
   };
 
   if (demos[key]) {
