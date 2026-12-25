@@ -4,9 +4,10 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { stage } from '../../site/assets/js/stage.js';
+import { stage, product } from '../../site/assets/js/stage.js';
 import { printer } from '../../site/assets/js/print.js';
 import * as B from '../../site/assets/js/models.js';
+import * as boards from './boards.js';
 import { macbook, studio } from '../../site/assets/js/macbook.js';
 await document.fonts.load('600 40px "Instrument Sans"');
 const cv = document.getElementById('c');
@@ -15,6 +16,19 @@ const load = (u) => new Promise((ok) => new GLTFLoader().load(u, (g) => ok(g.sce
 const chat = () => { const c = document.createElement('canvas'); c.width = 740; c.height = 1580; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 740, 1580); x.fillStyle = '#111113'; x.fillRect(0, 0, 740, 190); x.fillStyle = '#fff'; x.font = '600 52px "Instrument Sans"'; x.fillText('Fire reports', 60, 130);
   const say = (t, y, me) => { x.font = '600 50px "Instrument Sans"'; const w = Math.max(...t.map((l) => x.measureText(l).width)) + 72, h = t.length * 62 + 52, X = me ? 700 - w : 40; x.beginPath(); x.roundRect(X, y, w, h, 40); x.fillStyle = me ? '#ff3b1d' : '#fff'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#111113'; x.stroke(); x.fillStyle = me ? '#fff' : '#111113'; t.forEach((l, i) => x.fillText(l, X + 36, y + 76 + i * 62)); return y + h + 34; };
   let y = 240; y = say(['Fire near the', 'pine trees'], y, 1); y = say(['Where are you?'], y); y = say(['Next to the', 'school gate'], y, 1); y = say(['Is anyone', 'inside?'], y); y = say(['No'], y, 1); say(['Help is on', 'the way'], y); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+// the light of a product photo: a dark room, one wide soft lamp above, two strips at the sides, and a sun that gives the shadow
+const bench = (st, j) => {
+  const { renderer, scene, key } = st, room = new THREE.Scene(); room.background = new THREE.Color(.1, .1, .11);
+  const lamp = (w, h, v, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v * 1.02), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
+  lamp(9, 9, 7, -10, 9, 3); lamp(7, 5, 2.3, 4, 8, -10); lamp(10, 8, .75, -6, 7, -11); lamp(3, 12, 4, 13, 4, 1); lamp(16, 3, 1.8, 0, 2.5, 13);
+  const gen = new THREE.PMREMGenerator(renderer); scene.environment = gen.fromScene(room, .02, .1, 60).texture; scene.environmentIntensity = j.fill ?? .85; gen.dispose();
+  scene.children.filter((o) => o.isDirectionalLight && o !== key).forEach((o) => scene.remove(o));
+  key.intensity = j.sun ?? 2.3; key.position.set(-5, 9, -3); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = j.expose ?? .95;
+  renderer.shadowMap.type = THREE.VSMShadowMap; key.shadow.radius = 5; key.shadow.blurSamples = 20; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .02;
+  const c = key.shadow.camera; c.left = c.bottom = -7; c.right = c.top = 7; c.updateProjectionMatrix();
+  scene.children.filter((o) => o.material?.isShadowMaterial).forEach((o) => scene.remove(o));
+  if (j.floor !== false) { const f = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: .55 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); }
+};
 window.still = async (j) => {
   const W = j.w || 1200, H = j.h || 900, dpr = j.dpr || 1;
   cv.width = W; cv.height = H; cv.style.cssText = `width:${W}px;height:${H}px`;
@@ -22,9 +36,9 @@ window.still = async (j) => {
   const st = stage(c2, { preserve: true, shadowSize: 1024, floor: j.floor !== false, env: j.env ?? .55 });
   st.renderer.setPixelRatio(dpr); st.renderer.setSize(W, H, false); st.camera.aspect = W / H;
   let o;
-  if (j.m === 'glasses') { o = await load('../../site/assets/models/3ayn-glasses.glb'); B.shadowShadow(o); }
-  else if (j.m === 'macbook') { const L = macbook(); studio(st.renderer, st.scene); st.scene.children.filter((q) => q.isDirectionalLight && q !== st.key).forEach((q) => st.scene.remove(q)); st.key.intensity = .9; st.key.position.set(-3, 10, 4); const s = B.portfolioScreen('../../site/'); await new Promise((r) => setTimeout(r, 900)); L.screen.map = s.texture; L.screen.color.setScalar(j.off ? 0 : 1); L.screen.needsUpdate = true; L.lid.rotation.x = j.lid ?? -.3; o = L.group; }
-  else if (j.m === 'globe') o = B.globe(await (await fetch('../../site/assets/data/land-dots.json')).json());
+  if (j.m === 'glasses') { o = await load('../../site/assets/models/3ayn-glasses.glb'); product(st, { ground: j.floor !== false }); o.traverse((m) => { if (m.isMesh) m.castShadow = true; }); }
+  else if (boards[j.m]) { o = boards[j.m](); bench(st, j); }
+  else if (j.m === 'macbook') { const L = macbook(); studio(st.renderer, st.scene); const s = B.portfolioScreen('../../site/'); await new Promise((r) => setTimeout(r, 900)); L.screen.map = s.texture; L.screen.color.setScalar(j.off ? 0 : 1); L.screen.needsUpdate = true; L.lid.rotation.x = j.lid ?? -.3; o = L.group; }
   else if (j.m === 'phone') { o = B.builders.phone(chat()); o.children[1].userData.raw = 1; }
   else o = B.builders[j.m](...(j.args || []));
   const g = new THREE.Group(); g.add(o); st.scene.add(g);
@@ -44,6 +58,15 @@ window.still = async (j) => {
   }
   if (j.plain) st.renderer.render(st.scene, st.camera); else printer(st.renderer, j.print || {}).render(st.scene, st.camera);
   const url = c2.toDataURL('image/png'); st.renderer.dispose(); st.renderer.forceContextLoss(); return url;
+};
+// the wide picture of the room for the 3ayn demo. The marks are where things are, in parts of the picture
+window.pano = (w, h) => {
+  const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; const st = stage(c2, { preserve: true, floor: false, env: .5 }), { renderer, scene, key } = st; renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+  bench(st, { floor: false, fill: .62, sun: 0, expose: 1.0 }); const g = boards.room(); scene.add(g); scene.background = new THREE.Color(0xe4ded3);
+  key.intensity = 2.1; key.color.set(0xfff2dc); key.position.set(3.2, 5.4, 3.4); key.target.position.set(0, 0, -1.6); scene.add(key.target); key.shadow.mapSize.set(4096, 4096); const k = key.shadow.camera; k.left = k.bottom = -6; k.right = k.top = 6; k.updateProjectionMatrix(); key.shadow.radius = 4;
+  scene.add(new THREE.HemisphereLight(0xfdf8ef, 0xb99a78, 1.15));
+  const cam = new THREE.PerspectiveCamera(41, w / h, .1, 50); cam.position.set(0, 1.45, 2.35); cam.lookAt(0, 1.12, -2); cam.updateMatrixWorld(); renderer.render(scene, cam);
+  const marks = Object.fromEntries(Object.entries(g.userData.marks).map(([n, p]) => { const v = new THREE.Vector3(...p).project(cam); return [n, [(v.x + 1) / 2, (1 - v.y) / 2].map((q) => +q.toFixed(3))]; })); return { url: c2.toDataURL('image/png'), marks };
 };
 window.ready = true;
 </script>

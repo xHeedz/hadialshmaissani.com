@@ -52,10 +52,11 @@
   /* nav: dark over dark sections, hides on the way down */
   const nav = $('[data-nav]');
   const darks = $$('[data-tone="dark"]').filter((el) => !el.closest('.tile-card, .ring-card, .cards'));
+  const stage = $('[data-hero]'); // the top of Home: black in dark mode only
   let last = scrollY;
   const onScroll = () => {
     const y = scrollY;
-    const over = darks.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 26 && r.bottom >= 26; });
+    const over = darks.concat(stage && doc.classList.contains('theme-dark') ? stage : []).some((el) => { const r = el.getBoundingClientRect(); return r.top <= 26 && r.bottom >= 26; });
     nav.classList.toggle('dark', over);
     if (!nav.classList.contains('nav-static') && !$('.find.open', nav)) nav.classList.toggle('hide', y > last && y > 400 && innerWidth > 860);
     last = y;
@@ -131,7 +132,7 @@
   const start = () => {
     if (!motion) return;
 
-    // home hero: the chip turns while the name gives way to the intro
+    // home hero: the laptop turns while the name gives way to the intro
     const hero = $('[data-hero]');
     if (hero) {
       $('[data-hero-copy]').classList.add('in');
@@ -140,17 +141,15 @@
         .fromTo('[data-hero-after]', { y: 50, clipPath: 'inset(0% 0% 100% 0%)' }, { y: 0, clipPath: 'inset(0% 0% -10% 0%)', ease: 'power2.out', duration: 0.2 }, 0.76)
         .to({}, { duration: 0.04 });
 
-      // below the hero the page fades from black to its own colour instead of cutting
+      // dark mode: below the hero the page fades from black to its own colour instead of cutting
       const intro = $('[data-intro]');
       let fade = null;
       makeFade = () => {
         if (fade) { fade.scrollTrigger && fade.scrollTrigger.kill(); fade.kill(); }
-        body.style.backgroundColor = ''; intro.style.removeProperty('--ink'); intro.style.removeProperty('--ink-3'); intro.style.removeProperty('--line');
-        const cs = getComputedStyle(doc), v = (n) => cs.getPropertyValue(n).trim();
-        fade = gs.timeline({ scrollTrigger: { trigger: intro, start: 'top bottom', end: 'top 30%', scrub: true } })
-          .fromTo(body, { backgroundColor: '#000000' }, { backgroundColor: v('--paper'), ease: 'none', duration: 1 }, 0)
-          .fromTo(intro, { '--ink': '#f5f5f7', '--ink-3': '#a1a1a6', '--line': '#3a3a3c' }, { '--ink': v('--ink'), '--ink-3': v('--ink-3'), '--line': v('--line'), ease: 'none', duration: 1 }, 0)
-          .fromTo('[data-hero-after] > *', { opacity: 1 }, { opacity: 0, ease: 'none', duration: 0.45, immediateRender: false }, 0);
+        body.style.backgroundColor = '';
+        fade = gs.timeline({ scrollTrigger: { trigger: intro, start: 'top bottom', end: 'top 30%', scrub: true } });
+        if (doc.classList.contains('theme-dark')) fade.fromTo(body, { backgroundColor: '#000000' }, { backgroundColor: getComputedStyle(doc).getPropertyValue('--paper').trim(), ease: 'none', duration: 1 }, 0);
+        fade.fromTo('[data-hero-after] > *', { opacity: 1 }, { opacity: 0, ease: 'none', duration: 0.45, immediateRender: false }, 0);
         ST.refresh();
       };
       if (intro) makeFade();
@@ -181,7 +180,9 @@
     }
 
     // project pages: diagrams draw themselves in
+    io($$('[data-edu]'), (el) => el.classList.add('in'), '0px 0px -20% 0px');
     io($$('[data-dg]'), (el) => el.classList.add('in'), '0px 0px -20% 0px');
+    io($$('[data-chart]'), (el) => el.classList.add('in'), '0px 0px -15% 0px');
 
     // courses: course blocks drop into their terms
     io($$('[data-cmap]'), (el) => el.classList.add('in'), '0px 0px -8% 0px');
@@ -346,11 +347,12 @@
     const pick = (b) => {
       const k = b.dataset.filter;
       $$('[data-filter]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
-      flip(() => cards.forEach((c) => c.classList.toggle('out', !(k === 'all' || c.dataset.cat === k))));
+      let kept = []; try { kept = (JSON.parse(localStorage.getItem('saved')) || []).map((x) => x[0]); } catch (e) { /* storage off */ }
+      flip(() => cards.forEach((c) => c.classList.toggle('out', !(k === 'all' || c.dataset.cat === k || (k === 'saved' && kept.includes(c.dataset.slug))))));
       ST && ST.refresh();
     };
     $$('[data-filter]').forEach((b) => b.addEventListener('click', () => pick(b)));
-    // projects.html#hw opens on that filter
+    // /projects#hw opens on that filter
     const fromHash = () => { const b = $(`[data-filter="${location.hash.slice(1).replace(/[^a-z]/g, '')}"]`); if (b && location.hash) { pick(b); const y = $('.work-tools').getBoundingClientRect().top + scrollY - 80; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); } };
     addEventListener('hashchange', fromHash); setTimeout(fromHash, 80);
     const setView = (v, animate) => {
@@ -410,6 +412,13 @@
     b.classList.add('ok'); b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.4 3.4L13 5" pathLength="1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Copied';
     setTimeout(() => { b.classList.remove('ok'); b.textContent = 'Copy'; }, 1600);
   }));
+
+  /* charts: the value under the pointer */
+  if ($('[data-tip]')) {
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true'); body.appendChild(tip);
+    const at = (e) => { const el = e.target.closest?.('[data-tip]'); if (!el) { tip.classList.remove('on'); return; } tip.textContent = el.dataset.tip; const w = tip.offsetWidth; tip.style.transform = `translate(${Math.max(8, Math.min(innerWidth - w - 8, e.clientX - w / 2))}px, ${Math.max(8, e.clientY - tip.offsetHeight - 16)}px)`; tip.classList.add('on'); };
+    document.addEventListener('pointermove', at); document.addEventListener('pointerdown', at); addEventListener('scroll', () => tip.classList.remove('on'), { passive: true });
+  }
 
   const hover = matchMedia('(hover: hover)').matches;
   /* the main button leans toward the cursor */

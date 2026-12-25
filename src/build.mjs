@@ -6,12 +6,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from './content.mjs';
 import { diagrams } from './diagrams.mjs';
+import { figures, labPics } from './figures.mjs';
+import { charts } from './charts.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(root, '../site');
 // cache key for css and js: changes only when those files change, so rebuilds without asset edits leave the HTML untouched
 const assetDir = path.join(out, 'assets');
-const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js'].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js', 'js/macbook.js', 'js/mark.js', 'js/covers.js', 'css/demos.css', ...fs.readdirSync(path.join(assetDir, 'js/demos')).map((f) => `js/demos/${f}`)].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+// modules imported by other modules get the version too, or a visitor could run a new scene with an old model
+const IMPORTS = JSON.stringify({ imports: { three: './assets/vendor/three/three.module.js', 'three/addons/': './assets/vendor/three/addons/', ...Object.fromEntries(['stage', 'models', 'macbook', 'print', 'mark', 'traffic-demo'].map((m) => [`./assets/js/${m}.js`, `./assets/js/${m}.js?v=${V}`])) } });
 
 // visible text never shows a hyphen; names that need one are kept
 const KEEP = ['RISC-V', 'RED-V', 'NCA-GENL', 'NCA-AIIO', 'Cortex-M'];
@@ -33,13 +37,14 @@ const sorted = [...all].sort((a, b) => b.sort - a.sort);
 const featured = all.filter((p) => p.featured).sort((a, b) => a.featured - b.featured);
 const work = (n) => `assets/img/work/${n}.jpg`;
 // width over height of a jpg, read from its header, so a gallery picture gets a frame of its own shape
-const shape = (n) => { const b = fs.readFileSync(path.join(out, work(n))); let i = 2; while (b[i + 1] < 0xc0 || b[i + 1] > 0xc3) i += 2 + b.readUInt16BE(i + 2); return b.readUInt16BE(i + 7) / b.readUInt16BE(i + 5); };
+const shape = (n, file = work(n)) => { const b = fs.readFileSync(path.join(out, file)); let i = 2; while (b[i + 1] < 0xc0 || b[i + 1] > 0xc3) i += 2 + b.readUInt16BE(i + 2); return b.readUInt16BE(i + 7) / b.readUInt16BE(i + 5); };
 const renderSrc = (p) => `assets/img/render/${p.render || p.slug}.webp`;
 // the first colour holds until the words end; `side` on a project turns the gradient sideways on wide heroes, so the words stay on it there too
 const gradient = (p, dir = '180deg') => p.grad ? `linear-gradient(${dir}, ${p.grad[0]} 32%, ${p.grad[1]} 56%, ${p.grad[2]} 78%, ${p.grad[3]})` : p.bg;
 const paint = (p) => `--tile:${gradient(p, 'var(--dir,180deg)')};--flat:${p.bg}`;
 const tileClass = (p) => `${p.grad ? ' grain' : ''}${p.fill ? ' fill' : ''}${/^#0[0-9a-f]0[0-9a-f]0[0-9a-f]$/.test(p.bg) ? ' tile-black' : ''}`;
-const thumb = (p, w, h) => `<img src="${renderSrc(p)}" alt="" loading="lazy" width="${w}" height="${h}" style="background:${gradient(p)}">`;
+const small = (p) => renderSrc(p).replace('render/', 'render/s/');
+const thumb = (p, w, h) => `<img src="${small(p)}" alt="" loading="lazy" width="${w}" height="${h}" style="background:${gradient(p)}">`;
 const tone = (p) => (p.dark ? 'dark' : 'light');
 const titleHtml = (p) => esc(p.title);
 
@@ -74,6 +79,10 @@ const scene = (p, mode, eager) => `<div class="scene" data-scene="${p.scene}" da
 // a screen with a looping recording from the project demo
 const screen = (name, label) => `<figure class="screen"><div class="screen-glass"><video data-loop muted playsinline loop preload="none" poster="assets/video/${name}.jpg" aria-label="${esc(label)}"><source src="assets/video/${name}.mp4" type="video/mp4"></video></div><div class="screen-base" aria-hidden="true"></div></figure>`;
 
+// on Home every project moves: some covers are drawn by covers.js, some are live scenes
+const MOVING = { 'fire-reporting': 'fire', bytemed: 'bytemed' };
+const moving = (p) => MOVING[p.slug] ? `<div class="cover" data-cover="${MOVING[p.slug]}">${renderImg(p)}</div>` : p.slug === 'gantry' ? `<div class="scene" data-scene="gantry" data-mode="view"><img class="under" src="assets/img/render/gantry-sun.webp" alt="" width="1200" height="900" loading="lazy">${renderImg(p)}<canvas aria-hidden="true"></canvas></div>` : p.scene ? scene(p, 'view') : renderImg(p);
+
 function heroMedia(p, where) {
   if (p.scene === 'traffic') return road;
   if (p.scene) return scene(p, 'view', where === 'page');
@@ -95,20 +104,20 @@ function featureTile(p) {
     </div>`;
   return `<section class="tile tile-xl${tileClass(p)}${drive ? ' tile-drive' : p.behind ? ' tile-behind' : ''}"${drive ? ' data-drive' : ''} data-tone="${tone(p)}" style="${paint(p)}">
     ${p.behind ? `<span class="giant" aria-hidden="true">${titleHtml(p)}</span>` : ''}${copy}
-    <div class="tile-media">${heroMedia(p, 'feature')}</div>
+    <div class="tile-media">${drive ? road : moving(p)}</div>
     ${drive ? readout() : ''}
   </section>`;
 }
 
-function cardTile(p) {
-  return `<article class="tile tile-card${tileClass(p)}" data-tone="${tone(p)}" data-cat="${p.cat}" style="${paint(p)}">
+function cardTile(p, home = false) {
+  return `<article class="tile tile-card${tileClass(p)}" data-tone="${tone(p)}" data-cat="${p.cat}" data-slug="${p.slug}" style="${paint(p)}">
     <div class="tile-copy">
       <h3 class="tile-title"><a href="${p.file}">${titleHtml(p)}</a></h3>
       <p class="tile-tag">${esc(p.tagline)}</p>
       <p class="tile-meta">${esc(p.result)}, ${esc(p.year)}</p>
     </div>
     ${heart(p)}
-    <div class="tile-media">${renderImg(p)}</div>
+    <div class="tile-media">${home ? moving(p) : renderImg(p)}</div>
   </article>`;
 }
 
@@ -172,16 +181,17 @@ function head({ title, desc = C.site.description, page, file, three = false, acc
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=${V}">${page === 'home' || page === 'about' ? `
 <script type="application/ld+json">${JSON.stringify(LD)}</script>` : ''}
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=${V}">
-<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"href_matches":"/work.html"}}]},"eagerness":"moderate"}]}</script>
-${three ? `<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>\n` : ''}<script>(function(d){d.classList.add('js');addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
+<link rel="stylesheet" href="assets/css/site.css?v=${V}">${isProject ? `\n<link rel="stylesheet" href="assets/css/demos.css?v=${V}">` : ''}
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
+<script type="importmap">${IMPORTS}</script>
+<script>${page === 'nf' ? '' : `if(location.hostname==='${new URL(C.site.url).hostname}'&&/\\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(index)?\\.html$/,'')+location.search+location.hash);`}(function(d){d.classList.add('js');addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(localStorage.getItem('theme')==='dark')d.classList.add('theme-dark');var g=sessionStorage.getItem('go');if(g){d.classList.add('go-'+g);sessionStorage.removeItem('go')}}catch(e){}})(document.documentElement);</script>
 </head>
 <body data-page="${page}" id="top"${accent ? ` style="--accent:${accent[0]};--accent-l:${accent[0]};--accent-d:${accent[1]}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav${isProject ? ' nav-static' : ''}" data-nav>
   <div class="nav-in wrap">
     <a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><path d="${MARK.over}"/><path d="${MARK.under}"/></svg>Hadi Shmaissani</a>
-    <nav class="nav-links" aria-label="Main">${NAV.map(([h, l]) => `<a href="${h}"${file === h || (h === 'projects.html' && isProject) ? ' class="on" aria-current="page"' : ''}>${l}${h === 'contact.html' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}</nav>
+    <nav class="nav-links" aria-label="Main">${NAV.map(([h, l]) => `<a href="${h}"${file === h || (h === 'projects.html' && isProject) ? ' class="on" aria-current="page"' : ''}>${l}${h === 'projects.html' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}</nav>
     <span class="nav-title" data-nav-title aria-hidden="true">${esc(isProject ? '' : title || '')}</span>
     <div class="nav-tools">${searchBox('top')}${themeSwitch()}</div>
   </div>
@@ -194,7 +204,7 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><re
 const DOCK = [['index.html', 'Home', 'home'], ['projects.html', 'Projects', 'projects'], ['about.html', 'About', 'about'], ['skills.html', 'Skills', 'skills'], ['contact.html', 'Contact', 'contact']];
 const HOLD = { 'projects.html': Object.entries(C.categories).map(([k, l]) => [`projects.html#${k}`, l]), 'about.html': [['about.html#experience', 'Experience'], ['about.html#awards-and-honors', 'Awards'], ['about.html#certificates', 'Certificates']], 'skills.html': [['courses.html', 'Courses'], ['skills.html', 'Skills']], 'contact.html': [[`mailto:${C.site.email}`, 'Email me'], [C.site.phoneHref, 'Call'], [C.site.linkedin, 'LinkedIn']] };
 
-function foot({ scripts = [], three = false, traffic = false, hardware = false, page, file = '' }) {
+function foot({ scripts = [], three = false, traffic = false, hardware = false, covers = false, page, file = '' }) {
   const s = ['assets/vendor/gsap.min.js', 'assets/vendor/ScrollTrigger.min.js', 'assets/vendor/lenis.min.js', 'assets/js/site.js', 'assets/js/ui.js', 'assets/js/fx.js', ...scripts];
   const at = page === 'project' ? 'projects.html' : page === 'courses' ? 'skills.html' : file;
   return `</main>
@@ -202,7 +212,7 @@ function foot({ scripts = [], three = false, traffic = false, hardware = false, 
   <div class="foot-in wrap">
     <a class="foot-name" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><path d="${MARK.over}"/><path d="${MARK.under}"/></svg>${C.site.name}</a>
     <nav class="foot-pages" aria-label="Footer">${NAV.map(([h, l]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
-    <div class="foot-out"><a href="mailto:${C.site.email}">Email</a><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a>${ready('cv.pdf') ? '<a href="cv.pdf" target="_blank" rel="noopener">CV</a>' : ''}</div>
+    ${page === 'contact' ? '' : `<div class="foot-out"><a href="mailto:${C.site.email}">Email</a><a href="${C.site.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${C.site.github}" target="_blank" rel="noopener">GitHub</a>${ready('cv.pdf') ? '<a href="cv.pdf" target="_blank" rel="noopener">CV</a>' : ''}</div>`}
     <a class="foot-top" href="#top" data-jump>Back to top</a>
   </div>
 </footer>
@@ -212,10 +222,10 @@ function foot({ scripts = [], three = false, traffic = false, hardware = false, 
     <div class="dock-list" data-find-list hidden></div>
     <div class="dock-foot"><input type="search" placeholder="Projects, skills, courses" aria-label="Search the site" autocomplete="off" spellcheck="false" data-dock-search>${themeSwitch()}</div>
   </div>
-  <div class="dock-bar"><span class="dock-pill" aria-hidden="true"></span>${DOCK.map(([h, l, i]) => `<a href="${h}" class="dock-i${h === at ? ' on' : ''}"${h === file ? ' aria-current="page"' : ''} data-hold='${JSON.stringify(HOLD[h] || [])}'>${ICON[i]}<span>${l}</span>${i === 'contact' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}<button type="button" class="dock-i dock-more" data-dock-more aria-expanded="false" aria-controls="dock-menu" aria-label="Search and menu">${ICON.search}</button></div>
+  <div class="dock-bar"><span class="dock-pill" aria-hidden="true"></span>${DOCK.map(([h, l, i]) => `<a href="${h}" class="dock-i${h === at ? ' on' : ''}"${h === file ? ' aria-current="page"' : ''} data-hold='${JSON.stringify(HOLD[h] || [])}'>${ICON[i]}<span>${l}</span>${i === 'projects' ? '<b class="saved-n" data-saved-n hidden></b>' : ''}</a>`).join('')}<button type="button" class="dock-i dock-more" data-dock-more aria-expanded="false" aria-controls="dock-menu" aria-label="Search and menu">${ICON.search}</button></div>
 </nav>
 ${s.map((x) => `<script src="${x}?v=${V}" defer></script>`).join('\n')}
-${three ? `<script type="module" src="assets/js/scenes.js?v=${V}"></script>\n` : ''}${traffic ? `<script type="module" src="assets/js/traffic.js?v=${V}"></script>\n` : ''}${hardware ? `<script type="module" src="assets/js/viewer.js?v=${V}"></script>\n` : ''}</body>
+${three ? `<script type="module" src="assets/js/scenes.js?v=${V}"></script>\n` : ''}${traffic ? `<script type="module" src="assets/js/traffic.js?v=${V}"></script>\n` : ''}${covers ? `<script type="module" src="assets/js/covers.js?v=${V}"></script>\n` : ''}${hardware ? `<script type="module" src="assets/js/viewer.js?v=${V}"></script>\n` : ''}</body>
 </html>`;
 }
 
@@ -229,10 +239,10 @@ const pageHead = (title, sub = '', extra = '', cls = '') => `<header class="page
 function home() {
   const grid = featured.slice(4);
   return head({ page: 'home', file: 'index.html', three: true }) + `
-<section class="hero" data-tone="dark" data-hero>
+<section class="hero" data-hero>
   <div class="hero-pin">
     <div class="hero-copy" data-hero-copy>
-      <h1 class="hero-name" aria-label="Hadi Shmaissani">${((n) => 'HADI SHMAISSANI'.split(' ').map((w) => `<span class="hw" aria-hidden="true">${[...w].map((c) => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' '))(0)}</h1>
+      <h1 class="hero-name" aria-label="Hadi Shmaissani">${((n) => 'HADI SHMAISSANI'.split(' ').map((w) => `<span class="hn" aria-hidden="true">${[...w].map((c) => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' '))(0)}</h1>
       <p class="hero-role">Electrical and Computer Engineering at the American University of Beirut</p>
     </div>
     <div class="scene hero-scene" data-scene="laptop" data-mode="hero"><img class="render" src="assets/img/render/hero.webp" alt="" width="1200" height="900" loading="eager"><canvas aria-hidden="true"></canvas></div>
@@ -258,12 +268,12 @@ function home() {
 <section class="showcase" aria-labelledby="sel">
   <h2 class="sr" id="sel">Selected projects</h2>
   ${featured.slice(0, 4).map(featureTile).join('\n  ')}
-  <div class="cards">${grid.map(cardTile).join('')}</div>
+  <div class="cards">${grid.map((p) => cardTile(p, true)).join('')}</div>
   <p class="showcase-more">${btn(`See all ${all.length} projects`, 'projects.html', 'solid')}</p>
 </section>
 
 ${block('What I’m working on', rows(C.now), 'now-sec')}
-` + foot({ three: true, traffic: true, page: 'home', file: 'index.html' });
+` + foot({ three: true, traffic: true, covers: true, page: 'home', file: 'index.html' });
 }
 
 /* ------------------------------------------------------------ work */
@@ -278,10 +288,11 @@ ${pageHead('Projects', 'Research, hackathon builds, coursework and personal proj
   <div class="filters" data-glide role="group" aria-label="Filter projects">
     <button type="button" class="chip on" data-filter="all" aria-pressed="true">All <sup>${all.length}</sup></button>
     ${Object.entries(C.categories).map(([k, l]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="false">${l} <sup>${counts[k]}</sup></button>`).join('')}
+    <button type="button" class="chip" data-filter="saved" data-saved-chip aria-pressed="false" hidden>Saved <sup data-saved-n></sup></button>
   </div>
   <div class="seg" data-glide role="group" aria-label="Layout"><button type="button" class="on" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
 </div>
-<section class="showcase showcase-work"><div class="cards" data-grid>${sorted.map(cardTile).join('')}</div></section>
+<section class="showcase showcase-work"><div class="cards" data-grid>${sorted.map((p) => cardTile(p)).join('')}</div></section>
 ${block('Smaller builds', rows(C.smaller.map(([t, d, w]) => [w, t, d])))}
 ` + foot({ page: 'work', file: 'projects.html' });
 }
@@ -293,7 +304,7 @@ const xray = () => {
   return `<figure class="xray" data-xray tabindex="0"><img src="assets/img/render/chip-top.webp" alt="The chip package from above" width="1200" height="900" loading="lazy"><div class="xray-in" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">${`<g transform="translate(337 187) scale(5.26)"><rect class="bg" x="-1.5" y="-1.5" width="103" height="103" rx="2"/>${B.map(([x, y, w, h, a, b]) => `<rect x="${x + .4}" y="${y + .4}" width="${w - .8}" height="${h - .8}"/>${Array.from({ length: Math.floor((h - 13) / 2.2) }, (_, i) => `<path d="M${x + 2.5} ${(y + 11.5 + i * 2.2).toFixed(1)}h${w - 5}" stroke-dasharray="${(1.5 + (i * 7 + x) % 5).toFixed(1)} ${(.8 + (i * 3 + y) % 2).toFixed(1)}"/>`).join('')}<text x="${x + 2.5}" y="${y + 5.4}">${a}</text>${b ? `<text class="s" x="${x + 2.5}" y="${y + 9}">${b}</text>` : ''}`).join('')}</g>`}</svg></div><figcaption>The blocks inside the core, two lanes side by side. A sketch, not the real layout.</figcaption></figure>`;
 };
 // a filmed clip: plays by itself while on screen, with the browser's own controls
-const film = ([name, label]) => `<video data-loop controls muted playsinline loop preload="none" poster="assets/video/${name}.jpg" aria-label="${esc(label)}"><source src="assets/video/${name}.mp4" type="video/mp4"></video>`;
+const film = ([name, label]) => `<video data-loop controls muted playsinline loop preload="none" poster="assets/video/${name}.jpg" aria-label="${esc(label)}">${ready(`assets/video/${name}-s.mp4`) ? `<source src="assets/video/${name}-s.mp4" type="video/mp4" media="(max-width: 700px)">` : ''}<source src="assets/video/${name}.mp4" type="video/mp4"></video>`;
 // the 3ayn hardware, drawn live by viewer.js
 const viewer = (parts) => `<section class="hw wrap" id="hardware">
     <h2 class="sec-title">The hardware, in 3D</h2>
@@ -306,6 +317,19 @@ const viewer = (parts) => `<section class="hw wrap" id="hardware">
       </div>
     </div>
   </section>`;
+// one entry of "In depth": text, or a picture, chart, table, list of labs or chat that sits between two texts
+const table = ({ title, head, rows }) => `<figure class="d-table"><figcaption>${esc(title)}</figcaption><table><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td data-h="${esc(head[i])}">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table></figure>`;
+const labs = (groups) => groups.map(([t, sub, list]) => `<section class="labs"><h3>${esc(t)}</h3><p>${esc(sub)}</p><ol>${list.map(([n, name, pic, what, how]) => `<li>${labPics[pic]()}<div><p class="lab-n">${esc(n)}</p><h4>${esc(name)}</h4><p>${esc(what)}</p><p class="lab-how">${esc(how)}</p></div></li>`).join('')}</ol></section>`).join('');
+const phone = ({ title, lines }) => `<figure class="d-chat"><div>${lines.map(([who, t]) => `<p class="${who === 'me' ? 'me' : ''}">${esc(t).replace(/\n/g, '<br>')}</p>`).join('')}</div><figcaption>${esc(title)}</figcaption></figure>`;
+const depthItem = (d) => {
+  if (d.fig) return `<figure class="dg-fig" data-dg><div class="dg-scroll">${figures[d.fig]()}</div><figcaption>${esc(d.cap)}</figcaption></figure>`;
+  if (d.chart) return `<div class="charts">${charts[d.chart]}</div>`;
+  if (d.table) return table(d.table);
+  if (d.labs) return labs(d.labs);
+  if (d.phone) return phone(d.phone);
+  const [h, body] = d;
+  return `<div class="depth-row"><h3>${esc(h)}</h3><div class="depth-body">${Array.isArray(body) ? `<ul>${body.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : `<p>${esc(body)}</p>`}</div></div>`;
+};
 function project(p) {
   const next = sorted[(sorted.indexOf(p) + 1) % sorted.length];
   const drive = p.scene === 'traffic', live = !!p.scene && !drive;
@@ -316,7 +340,7 @@ function project(p) {
   if (p.video) shots.push(['video', p.video, p.videoCaption || p.title]);
   const local = [['#overview', 'Overview'], ...((C.details[p.slug] || []).length ? [['#depth', 'In depth']] : []), ...(p.hardware ? [['#hardware', 'Hardware']] : []), ...(shots.length ? [['#shots', 'Gallery']] : []), ...(p.demo ? [['#try', 'Try it']] : []), ['#specs', 'Specs']];
   const primary = p.links[0];
-  const specs = [['Year', esc(p.year[0].toUpperCase() + p.year.slice(1))], ['Role', esc(p.role)], ...(p.team ? [['Team', esc(p.team)]] : []), ['Context', esc(p.context)], ['Outcome', esc(p.result)], ['Built with', `<span class="pills">${p.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`]];
+  const specs = [['Year', esc(p.year[0].toUpperCase() + p.year.slice(1))], ...(p.role ? [['Role', esc(p.role)]] : []), ...(p.team ? [['Team', esc(p.team)]] : []), ['Context', esc(p.context)], ['Outcome', esc(p.result)], ['Built with', `<span class="pills">${p.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`]];
   if (p.links.length) specs.push(['Links', p.links.map(([l, h]) => `<a href="${h}"${attrs(h)}>${esc(l)}</a>`).join('<br>')]);
 
   return head({ title: p.title, page: 'project', file: p.file, desc: `${p.title}. ${p.summary}`, three: live, accent: [readable(p.accent, '#f5f5f7'), p.accentD], og: p.slug }) + `
@@ -349,7 +373,7 @@ function project(p) {
   ${(C.details[p.slug] || []).length ? `<section class="p-depth wrap" id="depth">
     <h2 class="sec-title">In depth</h2>
     ${p.xray ? xray() : ''}${diagrams[p.slug] ? `<figure class="dg-fig" data-dg><div class="dg-scroll">${diagrams[p.slug][1]()}</div><figcaption>${esc(diagrams[p.slug][0])}</figcaption></figure>` : ''}
-    <div class="depth">${C.details[p.slug].map(([h, body]) => `<div class="depth-row"><h3>${esc(h)}</h3><div class="depth-body">${Array.isArray(body) ? `<ul>${body.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : `<p>${esc(body)}</p>`}</div></div>`).join('')}</div>
+    <div class="depth">${C.details[p.slug].map(depthItem).join('')}</div>
   </section>` : ''}
 
   ${p.hardware ? viewer(p.hardware) : ''}
@@ -357,7 +381,7 @@ function project(p) {
   ${p.stats ? `<section class="p-stats wrap"><dl class="figures">${p.stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd data-count>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
 
   ${shots.length ? `<section class="p-shots" id="shots" aria-label="Gallery">
-    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot${k === 'film' ? ' film' : k === 'img' && shape(n) > 1.3 ? ' long' : ''}" style="--ar:${k === 'video' ? 9 : k === 'film' ? '1.778' : shape(n).toFixed(3)}">${k === 'video' ? screen(n, c) : k === 'film' ? `<div class="shot-film">${film([n, c])}</div>` : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
+    <div class="shots${shots.length === 1 ? ' one' : ''}" data-shots>${shots.map(([k, n, c]) => `<figure class="shot${k === 'film' ? (shape(n, `assets/video/${n}.jpg`) > 1 ? ' film' : ' film tall') : k === 'img' && shape(n) > 1.3 && !n.startsWith('render-') ? ' long' : ''}" style="--ar:${k === 'video' ? 9 : shape(n, k === 'film' ? `assets/video/${n}.jpg` : undefined).toFixed(3)}">${k === 'video' ? screen(n, c) : k === 'film' ? `<div class="shot-film">${film([n, c])}</div>` : `<div class="shot-img sk-wait" data-zoom tabindex="0" role="button" aria-label="Enlarge: ${esc(c)}"><img src="${work(n)}" alt="${esc(c)}" loading="lazy" decoding="async"></div>`}<figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
     ${shots.length > 1 ? `<div class="shots-nav wrap"><button type="button" class="round" data-shots-prev aria-label="Previous image">‹</button><button type="button" class="round" data-shots-next aria-label="Next image">›</button></div>` : ''}
   </section>` : ''}
 
@@ -380,24 +404,36 @@ function project(p) {
     </a>
   </nav>
 </article>
-<aside class="drawer" id="drawer" data-drawer aria-label="All projects" hidden><div class="drawer-in"><div class="drawer-top"><h2>All projects</h2><button type="button" class="round" data-drawer-close aria-label="Close">${ICON.close}</button></div><ul>${sorted.map((x) => `<li><a href="${x.file}"${x === p ? ' aria-current="page"' : ''}>${thumb(x, 56, 42)}<span>${esc(x.title)}<small>${esc(x.result)}, ${esc(x.year)}</small></span></a></li>`).join('')}</ul></div></aside>` + foot({ scripts: p.demo ? ['assets/js/demos.js'] : [], three: live, traffic: drive, hardware: !!p.hardware, page: 'project', file: p.file });
+<aside class="drawer" id="drawer" data-drawer aria-label="All projects" hidden><div class="drawer-in"><div class="drawer-top"><h2>All projects</h2><button type="button" class="round" data-drawer-close aria-label="Close">${ICON.close}</button></div><ul>${sorted.map((x) => `<li><a href="${x.file}"${x === p ? ' aria-current="page"' : ''}>${thumb(x, 56, 42)}<span>${esc(x.title)}<small>${esc(x.result)}, ${esc(x.year)}</small></span></a></li>`).join('')}</ul></div></aside>` + foot({ scripts: p.demo ? ['assets/js/demos.js', `assets/js/demos/${p.demo.key}.js`].filter((f) => fs.existsSync(path.join(out, f))) : [], three: live, traffic: drive, hardware: !!p.hardware, page: 'project', file: p.file });
 }
 
 /* ------------------------------------------------------------ about */
+// Education drawn on one time line: school first, then the degree term by term, with a line for today.
+function educationMap() {
+  const start = Date.UTC(2024, 8, 1), end = Date.UTC(2028, 5, 1), at = (t) => (((t - start) / (end - start)) * 100).toFixed(2);
+  const years = [2025, 2026, 2027, 2028].map((y) => `<span style="--x:${at(Date.UTC(y, 0, 1))}%">${y}</span>`).join('');
+  return `<section class="edu wrap" id="education" data-edu data-from="${start}" data-to="${end}" style="--now:${at(Date.now())}%">
+  <h2 class="sec-title">Education</h2>
+  <div class="edu-map">
+    <div class="edu-axis" aria-hidden="true"><span class="edu-early">School</span><div>${years}<i class="edu-today">Today</i></div></div>
+    <ol>${C.education.map((e) => `<li class="edu-${e.kind}"><div class="edu-t"><h3>${esc(e.title)}</h3><p>${esc(e.place)}</p>${e.note ? `<p class="edu-n">${esc(e.note)}</p>` : ''}</div><div class="edu-track"><div class="edu-bar" style="${e.kind === 'school' ? '' : `--a:${at(Date.UTC(...e.from))}%;--b:${at(Date.UTC(...e.to))}%`}"><span>${esc(e.when)}</span></div></div></li>`).join('')}</ol>
+  </div>
+</section>`;
+}
 function aboutPage() {
   const A = C.about;
   return head({ title: 'About', page: 'about', file: 'about.html', og: 'about', desc: 'About Hadi Shmaissani: education, experience, research, clubs, awards and certificates.' }) + `
 <section class="about wrap">
-  <figure class="portrait" data-parallax><img src="assets/img/portrait.jpg" alt="Hadi Shmaissani" width="720" height="900" loading="eager" onerror="this.parentNode.classList.add('none')"><span aria-hidden="true">HS</span></figure>
   <div class="about-text">
-    <h1 class="page-title">About</h1>
+    <h1 class="about-line">${esc(A.line)}</h1>
     ${A.bio.map((t) => `<p>${esc(t)}</p>`).join('')}
+    <dl class="about-facts">${A.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     <div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}${btn('Get in touch', 'contact.html', ready('cv.pdf') ? '' : 'solid')}</div>
   </div>
+  <figure class="portrait" data-parallax><img src="assets/img/portrait.jpg" alt="Hadi Shmaissani" width="720" height="900" loading="eager" onerror="this.parentNode.classList.add('none')"><span aria-hidden="true">HS</span></figure>
 </section>
-<section class="wrap"><dl class="facts">${A.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
-<section class="wrap about-nums"><dl class="figures"><div><dt>Research groups</dt><dd data-count>3</dd></div><div><dt>Clubs and organizations</dt><dd data-count>${A.orgs.length}</dd></div><div><dt>Certificates</dt><dd data-count>${A.certificates.length}</dd></div><div><dt>Projects</dt><dd data-count>${all.length}</dd></div></dl></section>
-${block('Education', rows(C.education))}
+<nav class="wrap about-nums" aria-label="In numbers"><ul>${[[3, 'research groups', '#experience'], [A.orgs.length, 'clubs and organizations', '#clubs-and-organizations'], [A.certificates.length, 'certificates', '#certificates'], [all.length, 'projects', 'projects.html']].map(([n, l, h]) => `<li><a href="${h}"><b data-count>${n}</b><span>${l}</span></a></li>`).join('')}</ul></nav>
+${educationMap()}
 ${block('Experience', `<ol class="tl" data-timeline><span class="tl-fill" aria-hidden="true"></span>${C.experience.map(([role, org, when, det]) => `<li><span class="tl-dot" aria-hidden="true"></span><p class="tl-when">${esc(when)}</p><h3 class="tl-role">${esc(role)}</h3><p class="tl-org">${esc(org)}</p>${det ? `<p class="tl-det">${esc(det)}</p>` : ''}</li>`).join('')}</ol>`)}
 ${block('Clubs and organizations', `<ul class="orgs">${A.orgs.map(([org, role, det]) => `<li><strong>${esc(org)}</strong><div><span>${esc(role)}</span>${det ? `<small>${esc(det)}</small>` : ''}</div></li>`).join('')}</ul>`)}
 ${block('Awards and honors', `<ul class="awards">${C.honors.map(([y, t, by, h0]) => { const h = ready(h0) ? h0 : null; const m = t.match(/^(\d+(st|nd|rd|th))\b/); const big = m ? m[1] : y.replace(' to now', ''); return `<li>${h ? `<a href="${h}"${attrs(h)}>` : '<div>'}<span class="aw-big">${esc(big)}</span><span class="aw-t">${esc(m ? t.slice(m[0].length).replace(/^[ ,]+/, '').replace(/^place, /, '') : t)}</span><span class="aw-by">${esc(by)}${m || / to /.test(y) ? `, ${esc(y)}` : ''}</span>${h ? '</a>' : '</div>'}</li>`; }).join('')}</ul>`)}
@@ -446,7 +482,7 @@ ${pageHead('Courses', 'My courses by term. Open one for a short description.')}
 <section class="wrap"><dl class="figures figures-left">${C.coursesMeta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <dl class="facts">${C.tracks.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
 ${(() => {
-  const total = 173, done = 120; // 103 on the August 2026 transcript, plus the 17 of fall 2026
+  const total = 173, done = C.terms.filter(([, st]) => st !== 'In progress').reduce((a, [, , l]) => a + l.reduce((b, c) => b + (Number(c[2]) || 0), 0), 0);
   const now = C.terms.filter(([, st]) => st === 'In progress').reduce((a, [, , l]) => a + l.reduce((b, c) => b + (Number(c[2]) || 0), 0), 0);
   const left = total - done - now;
   const pct = (n) => ((n / total) * 100).toFixed(2);
@@ -459,13 +495,13 @@ ${(() => {
 ${(() => {
   const catOf = (code) => (/^(EECE|CMPS|VIPP)/.test(code) ? 'ece' : /^(MATH|STAT)/.test(code) ? 'math' : /^(PHYS|CHEM)/.test(code) ? 'sci' : 'gen');
   const cols = [...C.terms].reverse().map(([name, status, list]) => ({ label: name, state: status === 'In progress' ? 'now' : 'done', items: list.map(([code, t, cr, c]) => ({ code, t, cat: c })) }))
-    .concat(C.plan.map(([name, , list]) => ({ label: name, state: 'plan', items: list.map(([code, t]) => ({ code: code || 'Elective', t, cat: code ? catOf(code) : (/Hardware/.test(t) ? 'ece' : 'gen') })) })));
+    .concat(C.plan.map(([name, , list]) => ({ label: name, state: 'plan', items: list.map(([code, t]) => ({ code: code || (/Hardware/.test(t) ? 'Hardware' : 'Elective'), t, cat: code ? catOf(code) : (/Hardware/.test(t) ? 'ece' : 'gen') })) })));
   let n = 0;
   return `<section class="wrap cmap-sec">
   <h2 class="sec-title">Curriculum map</h2>
   <p class="page-sub">One block for each course, from transfer credits to graduation.</p>
   <p class="cmap-legend"><span><i class="cat-ece"></i>ECE</span><span><i class="cat-math"></i>Math</span><span><i class="cat-sci"></i>Science</span><span><i class="cat-gen"></i>General</span>${cols.some((c) => c.state === 'now') ? '<span><i class="lg-now"></i>This term</span>' : ''}<span><i class="lg-plan"></i>Planned</span></p>
-  <div class="cmap" data-cmap>${cols.map((col) => `<div class="cm-col cm-${col.state}"><div class="cm-stack">${col.items.map((it) => `<span class="cm-b cat-${it.cat}" style="--d:${(n++ * 0.012).toFixed(3)}s" title="${esc(it.code + ', ' + it.t)}"><b>${esc(it.code)}</b></span>`).join('')}</div><p class="cm-term">${esc(col.label.replace('Transferred', 'Transfer'))}</p></div>`).join('')}</div>
+  <div class="cmap" data-cmap>${cols.map((col) => `<div class="cm-col cm-${col.state}"><div class="cm-stack">${col.items.map((it) => `<span class="cm-b cat-${it.cat}${it.code.length > 9 ? ' long' : ''}" style="--d:${(n++ * 0.012).toFixed(3)}s" title="${esc(it.code + ', ' + it.t)}"><b>${esc(it.code)}</b></span>`).join('')}</div><p class="cm-term">${esc(col.label.replace('Transferred', 'Transfer'))}</p></div>`).join('')}</div>
 </section>`;
 })()}
 <section class="wrap plan">
@@ -492,36 +528,25 @@ function journeyPage() {
 }
 
 /* ------------------------------------------------------------ contact */
+const WAY = {
+  linkedin: I('<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 10.8v5.7M8 7.5v.1M12 16.5v-5.7M12 13.3c0-1.5 1-2.5 2.2-2.5s2.1.9 2.1 2.5v3.2"/>'),
+  github: I('<path d="M9.3 20.5v-3.2c-3 .7-3.7-1.4-3.7-1.4M14.7 20.5v-3.7c0-1-.3-1.6-.7-2 2.7-.3 5-1.3 5-5.2 0-1.2-.4-2.2-1.1-3 .1-.4.5-1.5-.1-3 0 0-1.1-.2-3 1.1a10.6 10.6 0 0 0-5.6 0c-1.9-1.3-3-1.1-3-1.1-.6 1.5-.2 2.6-.1 3a4.3 4.3 0 0 0-1.1 3c0 3.9 2.3 4.9 5 5.2-.4.4-.6.9-.7 1.5"/>'),
+  phone: I('<path d="M8.2 3.8 10 8 7.8 9.7a12 12 0 0 0 6.5 6.5L16 14l4.2 1.8v3a1.7 1.7 0 0 1-1.9 1.7C10.5 19.9 4.1 13.5 3.5 5.7a1.7 1.7 0 0 1 1.7-1.9Z"/>'),
+  gmail: ICON.contact,
+};
 function contactPage() {
-  const copy = (e) => `<button class="btn sm" type="button" data-copy="${e}">Copy</button>`;
+  const [user, host] = C.site.email.split('@');
+  const letters = (t) => [...t].map((c) => `<i>${c}</i>`).join('');
+  const ways = [['linkedin', 'LinkedIn', C.site.name, C.site.linkedin], ['github', 'GitHub', C.site.github.split('/').pop(), C.site.github], ['phone', 'Phone', C.site.phone, C.site.phoneHref], ['gmail', 'Gmail', C.site.email2, `mailto:${C.site.email2}`]];
   return head({ title: 'Contact', page: 'contact', file: 'contact.html', three: true, og: 'contact', desc: 'Contact Hadi Shmaissani. Open to summer 2027 internships and research.' }) + `
-${pageHead('Contact', 'Open to summer 2027 internships and research. I reply within a day.')}
-<section class="postcard" data-compose data-to="${C.site.email}" aria-label="Write to me">
-  <div class="pc-write">
-    <div class="filters" data-glide role="group" aria-label="Topic">${['Internship', 'Research', 'A project', 'Something else'].map((t, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-topic="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
-    <label class="sr" for="c-msg">Message</label><textarea class="pc-field pc-msg" id="c-msg" rows="6" placeholder="Hi Hadi," data-cmsg></textarea>
-    <label class="sr" for="c-name">Your name</label><input class="pc-field" id="c-name" type="text" placeholder="Your name" autocomplete="name" data-cname>
-    <div class="c-saved" data-saved hidden><p>Projects you saved go in the message</p><ul></ul></div>
-    <div class="actions"><button class="btn solid send" type="button" data-csend><span>Open in your email app</span></button><button class="btn hold" type="button" data-hold-clear hidden><span>Hold to clear</span></button><p class="send-note" role="status" data-send-note></p></div>
-  </div>
-  <div class="pc-side">
-    <div class="stamp-wrap"><div class="stamp"><div class="stamp-in">
-      <div class="scene globe-scene" data-scene="globe" data-mode="view"><img class="render" src="assets/img/render/globe.webp" alt="" width="1200" height="900"><canvas aria-hidden="true"></canvas></div>
-      <p><b>Beirut to Barcelona</b><span>2027</span></p>
-    </div></div></div>
-    <div class="postmark" data-postmark aria-hidden="true"><svg viewBox="0 0 320 180"><defs><path id="pm" d="M90 28a62 62 0 1 1-.1 0"/></defs><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="90" cy="90" r="78"/><circle cx="90" cy="90" r="48"/><path d="M176 58q18-12 36 0t36 0 36 0 32 0M178 80q18-12 36 0t36 0 36 0 30 0M178 102q18-12 36 0t36 0 36 0 30 0M176 124q18-12 36 0t36 0 36 0 32 0"/></g><text class="pm-t"><textPath href="#pm" startOffset="4%">BEIRUT, LEBANON</textPath></text><text class="pm-d" x="90" y="86" text-anchor="middle" data-pm-day></text><text class="pm-d" x="90" y="108" text-anchor="middle" data-pm-year></text></svg></div>
-    <address class="pc-to"><p>Hadi Shmaissani</p><p>Beirut, Lebanon</p><p data-clock>Local time in Beirut</p><p>Barcelona from spring 2027</p></address>
-  </div>
+<section class="reach wrap">
+  <header class="reach-top"><h1>Contact</h1><p>Open to summer 2027 internships and research. I reply within a day.</p></header>
+  <div class="reach-mail"><a class="mail" href="mailto:${C.site.email}" aria-label="${C.site.email}" data-mail><span aria-hidden="true">${letters(user)}<i class="at">@</i></span><span aria-hidden="true">${letters(host)}</span></a>
+    <button class="btn solid" type="button" data-copy="${C.site.email}">Copy</button></div>
+  <ul class="reach-list">${ways.map(([k, l, t, h]) => `<li><a href="${h}"${h.startsWith('https') ? ' target="_blank" rel="noopener"' : ''}>${WAY[k]}<span>${l}</span><strong>${esc(t)}</strong></a></li>`).join('')}</ul>
+  ${ready('cv.pdf') || ready('portfolio.pdf') ? `<div class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</div>` : ''}
 </section>
-<section class="wrap contact">
-  <dl class="c-list">
-    ${[C.site.email, C.site.email2].map((e, i) => `<div${i ? '' : ' class="c-first"'}><dt>${i ? 'Gmail' : 'Email'}</dt><dd><a href="mailto:${e}">${e}</a>${copy(e)}</dd></div>`).join('')}
-    <div><dt>Phone</dt><dd><a href="${C.site.phoneHref}">${C.site.phone}</a></dd></div>
-    <div><dt>LinkedIn</dt><dd><a href="${C.site.linkedin}" target="_blank" rel="noopener">Hadi Shmaissani</a></dd></div>
-    <div><dt>GitHub</dt><dd><a href="${C.site.github}" target="_blank" rel="noopener">xHeedz</a></dd></div>
-    ${ready('cv.pdf') || ready('portfolio.pdf') ? `<div><dt>Documents</dt><dd class="actions">${btn('Download CV', 'cv.pdf', 'solid')}${btn('Portfolio PDF', 'portfolio.pdf')}</dd></div>` : ''}
-  </dl>
-</section>
+<div class="earth" data-scene="globe" role="img" aria-label="A globe with a line from Beirut, where I am now, to Barcelona, where I study from spring 2027"><canvas aria-hidden="true"></canvas><p class="pin" data-pin><span class="pin-in"><b>Beirut</b><small data-clock>now</small></span></p><p class="pin left" data-pin><span class="pin-in"><b>Barcelona</b><small>from spring 2027</small></span></p></div>
 ` + foot({ page: 'contact', file: 'contact.html', three: true });
 }
 
@@ -535,15 +560,17 @@ const pages = { 'index.html': home(), 'projects.html': workPage(), 'work.html': 
 all.forEach((p) => (pages[p.file] = project(p)));
 // RISC-V stays on one line inside headings and leads
 const keepWhole = (h) => h.replace(/<(?:h[1-3]\b[^>]*|p class="lead")>[\s\S]*?<\/(?:h[1-3]|p)>/g, (t) => t.replace(/RISC-V(?![^<]*>)/g, '<span class="nb">RISC-V</span>'));
-for (const [f, h] of Object.entries(pages)) fs.writeFileSync(path.join(out, f), keepWhole(h));
+// addresses go out without .html: GitHub Pages answers /projects with projects.html, and the old addresses still open
+const clean = (h) => h.replace(/(["'/=])([\w-]+)\.html(?=["'#])/g, (_, q, n) => (n !== 'index' ? q + n : q === '/' ? q : `${q}./`));
+for (const [f, h] of Object.entries(pages)) fs.writeFileSync(path.join(out, f), clean(keepWhole(h)));
 // what the search field looks through
-const find = [...sorted.map((p) => ({ t: nod(p.title), s: nod(p.tagline), h: p.file, k: 'Project', i: renderSrc(p), b: p.bg, q: nod([p.stack.join(' '), p.context, C.categories[p.cat]].join(' ')).toLowerCase() })),
+const find = [...sorted.map((p) => ({ t: nod(p.title), s: nod(p.tagline), h: p.file, k: 'Project', i: small(p), b: p.bg, q: nod([p.stack.join(' '), p.context, C.categories[p.cat]].join(' ')).toLowerCase() })),
   ...C.skills.flatMap(([g, l]) => l.map(([sk, u]) => ({ t: nod(sk), s: nod(g), h: 'skills.html', k: 'Skill', q: u.map((x) => nod(P[x].title)).join(' ').toLowerCase() }))),
   ...C.terms.flatMap(([, , l]) => l.map(([code, t]) => ({ t: nod(t), s: code, h: 'courses.html', k: 'Course', q: '' }))),
   ...[['index.html', 'Home'], ...NAV].map(([h, l]) => ({ t: l, s: '', h, k: 'Page', q: '' }))];
 fs.writeFileSync(path.join(out, 'assets/img/favicon.svg'), FAVICON);
-fs.writeFileSync(path.join(out, 'assets/data/search.json'), JSON.stringify(find));
+fs.writeFileSync(path.join(out, 'assets/data/search.json'), clean(JSON.stringify(find)));
 const indexed = ['index.html', 'projects.html', 'about.html', 'skills.html', 'courses.html', 'contact.html', ...all.map((p) => p.file)];
-fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((f) => `  <url><loc>${C.site.url}/${f === 'index.html' ? '' : f}</loc><priority>${f === 'index.html' ? '1.0' : f.startsWith('project-') ? '0.7' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((f) => `  <url><loc>${C.site.url}/${f === 'index.html' ? '' : f.replace('.html', '')}</loc><priority>${f === 'index.html' ? '1.0' : f.startsWith('project-') ? '0.7' : '0.8'}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${C.site.url}/sitemap.xml\n`);
 console.log(`built ${Object.keys(pages).length} pages`);
