@@ -84,7 +84,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 
 ## Open items
 
-- Waiting on Hadi: certifications list, CV and portfolio PDFs, direct LinkedIn article links, a sharper portrait.
+- Waiting on Hadi: certifications list, CV and portfolio PDFs, direct LinkedIn article links. No sharper portrait for now, and no real photos of Smart Lab, the 8 bit computer or the science fair builds exist (26 December 2026): do not ask again.
 - Decisions pending: phone number public or not; self hosted visitor stats; a web CV page; grades per course; home project order and cuts.
 - Keep the GPA and honor list wording on Home, About and Courses current each term.
 - Still missing from `site/`: `cv.pdf`, `portfolio.pdf`, and every file in `site/certs/` except `harvard-team-byte.pdf`. The build hides their links until the files are added.

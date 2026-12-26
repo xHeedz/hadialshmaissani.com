@@ -70,7 +70,7 @@ export const projects = [
     stack: ['n8n', 'Twilio', 'Meta WhatsApp Cloud API', 'Java', 'Python', 'FastAPI', 'Docker', 'Gemini'],
     links: [['GitHub', 'https://github.com/xHeedz/HackathonAI4Purpose-2026'], ['Dispatch pipeline', 'https://github.com/rayentabet/emergency-dispatch'], ['Certificate', 'certs/ai4purpose-first-place.jpg']],
     cover: 'img',
-    gallery: [['fire-chat', 'The bot asks one short question at a time, and accepts a letter as an answer.'], ['fire-stations', 'The dispatch report: fire stations nearby, how long each one takes, and which one lacks the right equipment.']],
+    gallery: [['fire-chat', 'The bot asks one short question at a time, and accepts a letter as an answer.'], ['fire-stations', 'The dispatch report: fire stations nearby, how long each one takes, and which one lacks the right equipment.'], ['fire-stage', 'Three of us presenting the system on stage at AUB.'], ['fire-award', 'Receiving our certificates at the AI4Purpose hackathon.']],
     demo: { key: 'severity', title: 'How serious is this emergency?', hint: 'Change the answers. The score uses the same weights as the real bot.' },
     team: 'Hackabytes, five people',
   },
