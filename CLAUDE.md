@@ -88,4 +88,4 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 - Decisions pending: phone number public or not; self hosted visitor stats; a web CV page; grades per course; home project order and cuts.
 - Keep the GPA and honor list wording on Home, About and Courses current each term.
 - Still missing from `site/`: `portfolio.pdf`. The one from August 2026 is out of date (ROS2, MediaPipe and other wrong claims): never publish it, Hadi will make a new one. The build hides the link until then.
-- `site/cv.pdf` is the CV of 26 December 2026 exactly as Hadi sent it, phone number included (Hadi's choice). The birth date and candidate number on `certs/delf-b1.jpeg` are covered: keep it that way.
+- `site/cv.pdf` is the copy of the 26 December 2026 CV that Hadi approved for the site. Never commit another version of it: this repository is public, and so is its history. The birth date and candidate number on `certs/delf-b1.jpeg` are covered: keep it that way.
