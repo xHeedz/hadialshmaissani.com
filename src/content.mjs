@@ -524,7 +524,7 @@ export const courseLink = (code) => ({ EECE: ECE, MATH: PDF('mathematics'), STAT
 export const plan = [
   ['Spring 2027', 'Exchange at UAB Barcelona', [['EECE 693', 'Deep Learning'], ['EECE 692', 'Advanced Artificial Vision'], ['EECE 698', 'Autonomous Navigation'], ['EECE 421', 'Computer Architecture'], ['PSYC 226', 'Intelligence and Cognitive Processes']]],
   ['Summer 2027', 'AUB', [['ARAB 251 AW', 'Special Topics in Arabic Language and Literature'], ['EECE 500', 'Approved Experience']]],
-  ['Fall 2027', '17 credits', [['EECE 660', 'System Analysis and Design'], ['EECE 501', 'Final Year Project I'], ['', 'Hardware course', 'To be chosen'], ['INDE 410', 'Engineering Ethics'], ['PHIL 200B', 'Volunteering Rotations'], ['CHEM 203', 'Chemistry Laboratory'], ['VIPP 401A', 'Vertically Integrated Project']]],
+  ['Fall 2027', 'AUB', [['EECE 660', 'System Analysis and Design'], ['EECE 501', 'Final Year Project I'], ['', 'Hardware course', 'To be chosen'], ['INDE 410', 'Engineering Ethics'], ['PHIL 200B', 'Volunteering Rotations'], ['CHEM 203', 'Chemistry Laboratory'], ['VIPP 401A', 'Vertically Integrated Project']]],
   ['Spring 2028', 'AUB', [['EECE 380', 'Engineering Electromagnetics'], ['EECE 311', 'Electronic Circuits'], ['EECE 461', 'Instrumentation'], ['EECE 430L', 'Web, Mobile, and Application Development Lab'], ['EECE 410L', 'System Integration Laboratory'], ['EECE 502', 'Final Year Project II'], ['HIST 252', 'The Middle Ages in Europe']]],
 ];
 
