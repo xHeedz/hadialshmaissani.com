@@ -7,7 +7,7 @@ export const FLAT = Math.cos(TILT), RISE = Math.sin(TILT); // a metre across the
 const CELL = [6.8, 4.6]; // metres of sheet around a car, along and across
 // kind: length in metres, and the middle and the height of the roof, where the score is written
 export const KIND = {
-  coupe: { len: 4.34, roof: [1.02, .84] }, sedan: { len: 5.01, roof: [-.3, 1.48] }, hatch: { len: 4.22, roof: [-.62, 1.48] }, suv: { len: 4.96, roof: [-1.62, 1.76] },
+  coupe: { len: 4.34, roof: [1.32, .76] }, sedan: { len: 5.01, roof: [-.3, 1.48] }, hatch: { len: 4.22, roof: [-.62, 1.48] }, suv: { len: 4.96, roof: [-1.62, 1.76] },
   jeep: { len: 4.86, roof: [1.3, 1.24] }, muscle: { len: 4.87, roof: [-.45, 1.34] }, city: { len: 3.59, roof: [-.4, 1.6] },
 };
 // name: kind, paint, the ink of the score on its roof, and how metallic the paint is
