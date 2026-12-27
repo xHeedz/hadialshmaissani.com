@@ -1,0 +1,16 @@
+The car models of the driver index road
+
+Every model comes from the set "Realistic Cars" by vinish.dev, https://vinish.dev/free-3d-models/
+Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+
+coupe.bin   "Rear-Engine Sports Coupe" by vinish.dev, CC BY 4.0
+sedan.bin   "Executive Sedan" by vinish.dev, CC BY 4.0
+hatch.bin   "Hot Hatchback" by vinish.dev, CC BY 4.0
+suv.bin     "Luxury SUV" by vinish.dev, CC BY 4.0
+jeep.bin    "Boxy Off-Roader" by vinish.dev, CC BY 4.0
+muscle.bin  "Muscle Coupe" by vinish.dev, CC BY 4.0
+city.bin    "Retro City Car" by vinish.dev, CC BY 4.0
+
+Each file is a changed copy: parts the road never shows and the number plates were removed, the rest was simplified,
+repainted and given baked light. The changes are made by tools/cars/pack.mjs and tools/cars/sources.mjs in
+https://github.com/xHeedz/hadialshmaissani.com

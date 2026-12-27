@@ -3,7 +3,7 @@
 const LABELS = [['Speed', 'km/h'], ['Acceleration', 'm/s²'], ['Gap ahead', 'm'], ['Lane position', 'm']];
 const SPAN = 24; // seconds shown in the chart
 
-export default function demo(root, { simulation, picture, under, loaded, MODEL, rgb, NAMES, clamp }) {
+export default function demo(root, { simulation, picture, under, loaded, models, MODEL, rgb, NAMES, clamp }) {
   const motion = document.documentElement.classList.contains('motion');
   const max = (k) => Math.round(100 * MODEL[k].w);
   const why = [`Up to ${max('speed')} points. It grows with the square of the speed.`, `Up to ${max('accel')} points, for pressing the gas or the brake hard.`, `Up to ${max('gap')} points, for being close in metres and in seconds.`, `Up to ${max('drift')} points, for driving away from the middle of the lane.`];
@@ -59,7 +59,7 @@ export default function demo(root, { simulation, picture, under, loaded, MODEL, 
   cv.addEventListener('pointermove', (e) => { cv.style.cursor = hit(e) ? 'pointer' : ''; });
 
   /* ---------------- drawing */
-  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ppm = H / 15.8; CW = ch.clientWidth; CH = ch.clientHeight; ch.width = Math.round(CW * dpr); ch.height = Math.round(CH * dpr); };
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ppm = H / 13.9; CW = ch.clientWidth; CH = ch.clientHeight; ch.width = Math.round(CW * dpr); ch.height = Math.round(CH * dpr); };
   const chart = () => {
     const L = S.focus.hist, x = (t) => CW - 34 - (S.clock - t) / SPAN * (CW - 34), y = (v) => 6 + (1 - v / 100) * (CH - 12); h.setTransform(dpr, 0, 0, dpr, 0, 0); h.clearRect(0, 0, CW, CH);
     h.font = `500 13px ${font}`; h.textBaseline = 'middle'; h.fillStyle = '#5c5c61'; h.strokeStyle = '#c9c9cf'; h.lineWidth = 1;
@@ -82,7 +82,7 @@ export default function demo(root, { simulation, picture, under, loaded, MODEL, 
 
   auto(1); advance(SPAN); size(); render();
   new ResizeObserver(() => { size(); render(); }).observe(root);
-  document.fonts && document.fonts.ready.then(render); loaded.then(render);
+  document.fonts && document.fonts.ready.then(render); loaded.then(render); models().then(render);
   if (!motion) { $('[data-hint]').textContent = 'You drive. Each press moves half a second.'; return; }
   const frame = (now) => {
     if (!seen) { last = null; return; }

@@ -13,9 +13,9 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(root, '../site');
 // cache key for css and js: changes only when those files change, so rebuilds without asset edits leave the HTML untouched
 const assetDir = path.join(out, 'assets');
-const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/traffic-cars.js', 'img/render/cars.webp', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js', 'js/macbook.js', 'js/mark.js', 'js/covers.js', 'css/demos.css', ...fs.readdirSync(path.join(assetDir, 'js/demos')).map((f) => `js/demos/${f}`)].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
+const V = crypto.createHash('md5').update(['css/site.css', 'js/site.js', 'js/demos.js', 'js/scenes.js', 'js/models.js', 'js/stage.js', 'js/traffic.js', 'js/traffic-demo.js', 'js/traffic-cars.js', 'js/traffic-3d.js', ...fs.readdirSync(path.join(assetDir, 'models/cars')).map((f) => `models/cars/${f}`), 'img/render/cars.webp', 'js/print.js', 'js/fx.js', 'js/ui.js', 'js/viewer.js', 'js/macbook.js', 'js/mark.js', 'js/covers.js', 'css/demos.css', ...fs.readdirSync(path.join(assetDir, 'js/demos')).map((f) => `js/demos/${f}`)].map((f) => fs.readFileSync(path.join(assetDir, f))).join('')).digest('hex').slice(0, 8);
 // modules imported by other modules get the version too, or a visitor could run a new scene with an old model
-const IMPORTS = JSON.stringify({ imports: { three: './assets/vendor/three/three.module.js', 'three/addons/': './assets/vendor/three/addons/', ...Object.fromEntries(['stage', 'models', 'macbook', 'print', 'mark', 'traffic-demo', 'traffic-cars'].map((m) => [`./assets/js/${m}.js`, `./assets/js/${m}.js?v=${V}`])) } });
+const IMPORTS = JSON.stringify({ imports: { three: './assets/vendor/three/three.module.js', 'three/addons/': './assets/vendor/three/addons/', ...Object.fromEntries(['stage', 'models', 'macbook', 'print', 'mark', 'traffic-demo', 'traffic-cars', 'traffic-3d'].map((m) => [`./assets/js/${m}.js`, `./assets/js/${m}.js?v=${V}`])) } });
 
 // visible text never shows a hyphen; names that need one are kept
 const KEEP = ['RISC-V', 'RED-V', 'NCA-GENL', 'NCA-AIIO', 'Cortex-M'];
@@ -341,6 +341,7 @@ function project(p) {
   const local = [['#overview', 'Overview'], ...((C.details[p.slug] || []).length ? [['#depth', 'In depth']] : []), ...(p.hardware ? [['#hardware', 'Hardware']] : []), ...(shots.length ? [['#shots', 'Gallery']] : []), ...(p.demo ? [['#try', 'Try it']] : []), ['#specs', 'Specs']];
   const primary = p.links[0];
   const specs = [['Year', esc(p.year[0].toUpperCase() + p.year.slice(1))], ...(p.role ? [['Role', esc(p.role)]] : []), ...(p.team ? [['Team', esc(p.team)]] : []), ['Context', esc(p.context)], ['Outcome', esc(p.result)], ['Built with', `<span class="pills">${p.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</span>`]];
+  if (p.credits) specs.push([p.credits[0], `${esc(p.credits[1])} <a href="${p.credits[2]}">Licence</a>`]);
   if (p.links.length) specs.push(['Links', p.links.map(([l, h]) => `<a href="${h}"${attrs(h)}>${esc(l)}</a>`).join('<br>')]);
 
   return head({ title: p.title, page: 'project', file: p.file, desc: `${p.title}. ${p.summary}`, three: live, accent: [readable(p.accent, '#f5f5f7'), p.accentD], og: p.slug }) + `

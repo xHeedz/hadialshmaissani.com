@@ -1,4 +1,4 @@
-"""Renders the cars of the driver index road into one sheet, site/assets/img/render/cars.webp (plan: site/assets/js/traffic-cars.js).
+"""Draws the models of the driver index road (site/assets/models/cars) into one sheet, site/assets/img/render/cars.webp (plan: site/assets/js/traffic-cars.js).
 usage: python3 tools/render/cars.py      needs playwright and Pillow. Then run render.py driver-index"""
 import base64, functools, http.server, io, os, threading
 from PIL import Image

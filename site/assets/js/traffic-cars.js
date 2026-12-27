@@ -1,25 +1,25 @@
-// The cars of the driver index road. tools/render/cars.py models them, lights them and writes one sheet, img/render/cars.webp;
-// traffic.js cuts them out of it. This file is the plan of that sheet, read by both.
+// The cars of the driver index road: their kinds, their paint, and the plan of the sheet img/render/cars.webp.
+// traffic-3d.js draws them live from their models. tools/render/cars.py draws the same models once into the sheet,
+// which traffic.js uses until the models have arrived, and where there is no WebGL.
 export const PPM = 64;       // pixels per metre on the sheet
-export const TILT = .5;      // the camera leans back this much (radians) from straight above
+export const TILT = .72;     // the camera leans back this much (radians) from straight above
 export const FLAT = Math.cos(TILT), RISE = Math.sin(TILT); // a metre across the road, and a metre of height, on screen
-const CELL = [6.3, 3.6], LONG = [10.4, 5.2]; // metres of sheet around a car and a lorry, along and across
+const CELL = [6.8, 4.6]; // metres of sheet around a car, along and across
 // kind: length in metres, and the middle and the height of the roof, where the score is written
 export const KIND = {
-  sedan: { len: 4.7, roof: [-.32, 1.44] }, coupe: { len: 4.5, roof: [-.42, 1.27] }, hatch: { len: 4.1, roof: [-.5, 1.5] },
-  suv: { len: 4.7, roof: [-.5, 1.72] }, van: { len: 5.2, roof: [-.7, 1.98] }, lorry: { len: 8.2, roof: [-1.05, 2.6], cell: LONG },
+  coupe: { len: 4.34, roof: [1.32, .76] }, sedan: { len: 5.01, roof: [-.3, 1.48] }, hatch: { len: 4.22, roof: [-.62, 1.48] }, suv: { len: 4.96, roof: [-1.62, 1.76] },
+  jeep: { len: 4.86, roof: [1.3, 1.24] }, muscle: { len: 4.87, roof: [-.45, 1.34] }, city: { len: 3.59, roof: [-.4, 1.6] },
 };
-// name: kind, paint, and the ink of the score on its roof
+// name: kind, paint, the ink of the score on its roof, and how metallic the paint is
 export const CARS = {
-  white: ['coupe', '#f6f7f9', '#111216'], red: ['hatch', '#d3202a', '#fff'], blue: ['sedan', '#1f5fd6', '#fff'], silver: ['sedan', '#b9bfc8', '#111216'],
-  orange: ['hatch', '#f0701a', '#111216'], green: ['suv', '#1f6b52', '#fff'], sand: ['suv', '#cdbb98', '#111216'], sky: ['sedan', '#7db9ea', '#111216'],
-  navy: ['coupe', '#28407c', '#fff'], van: ['van', '#e9ebee', '#111216'], lorry: ['lorry', '#2f6fd0', '#111216'],
+  white: ['coupe', '#f3f4f6', '#111216', 0], blue: ['sedan', '#174bb8', '#fff'], silver: ['sedan', '#a3aab4', '#111216', .55], navy: ['suv', '#1c2f5e', '#fff', .4],
+  green: ['suv', '#17523f', '#fff'], red: ['hatch', '#c4141d', '#fff'], sky: ['hatch', '#5fa3dc', '#111216'], sand: ['jeep', '#b9a578', '#111216', 0], orange: ['muscle', '#e35a0c', '#fff'], mint: ['city', '#7fcdb0', '#111216', 0],
 };
 // where every picture is: the painted cars, then for each kind its shadow and its lamps when lit
 export const CELLS = {}; export const SHEET = { w: 0, h: 0 };
 {
   let x = 0, y = 0, row = 0; const WIDE = 2040;
-  const put = (key, kind) => { const [w, h] = (KIND[kind].cell || CELL).map((m) => Math.ceil(m * PPM)); if (x + w > WIDE) { x = 0; y += row; row = 0; } CELLS[key] = { x, y, w, h }; x += w; row = Math.max(row, h); SHEET.w = Math.max(SHEET.w, x); SHEET.h = y + row; };
-  Object.entries(CARS).forEach(([n, [k]]) => put(n, k));
-  Object.keys(KIND).forEach((k) => ['shadow', 'brake', 'left', 'right'].forEach((l) => put(`${k}-${l}`, k)));
+  const put = (key) => { const [w, h] = CELL.map((m) => Math.ceil(m * PPM)); if (x + w > WIDE) { x = 0; y += row; row = 0; } CELLS[key] = { x, y, w, h }; x += w; row = Math.max(row, h); SHEET.w = Math.max(SHEET.w, x); SHEET.h = y + row; };
+  Object.keys(CARS).forEach((n) => put(n));
+  Object.keys(KIND).forEach((k) => ['shadow', 'brake', 'left', 'right'].forEach((l) => put(`${k}-${l}`)));
 }

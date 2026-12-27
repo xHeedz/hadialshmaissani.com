@@ -1,148 +1,22 @@
 <!doctype html><meta charset="utf-8"><title>cars</title>
-<script type="importmap">{"imports":{"three":"../../site/assets/vendor/three/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"../../site/assets/vendor/three/three.module.js","three/addons/":"../../site/assets/vendor/three/addons/"}}</script>
 <canvas id="sheet"></canvas>
 <script type="module">
-// Every car is two smooth shells, the body and the cabin, cut so fine that each triangle can be paint, glass, lamp or gap.
-import * as THREE from 'three';
-import { PPM, TILT, KIND, CARS, CELLS, SHEET } from '../../site/assets/js/traffic-cars.js';
-const SS = 3, { abs, min, max, pow, sin, cos, sign, PI, hypot } = Math;
-const smooth = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-// a smooth line through points [x, y]
-const line = (P) => (x) => { if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * smooth(P[i - 1][0], P[i][0], x); return P[P.length - 1][1]; };
-
-// w: half width, top: height of bonnet, belt and boot along the car, roof: the cabin, axles, glass: [rear glass foot, roof back, roof front, windscreen foot]
-const SHAPE = {
-  sedan: { w: .91, nose: 5, top: [[-2.35, .84], [-2.1, 1.0], [-1.3, 1.02], [.9, .98], [1.7, .87], [2.2, .7], [2.35, .58]], glass: [-1.72, -1.0, .32, 1.12], h: 1.44, axles: [-1.42, 1.42], r: .335, pillars: [-.38] },
-  coupe: { w: .94, nose: 4.2, top: [[-2.25, .82], [-2.0, .99], [-1.2, .96], [.7, .9], [1.6, .8], [2.1, .62], [2.25, .5]], glass: [-1.86, -.86, .1, 1.02], h: 1.27, axles: [-1.33, 1.36], r: .35, pillars: [-.62], stripe: 0 },
-  hatch: { w: .87, nose: 5, top: [[-2.05, .9], [-1.9, 1.02], [-1.3, 1.02], [.9, .98], [1.5, .88], [1.9, .72], [2.05, .6]], glass: [-1.95, -1.62, .38, 1.16], h: 1.5, axles: [-1.24, 1.28], r: .32, pillars: [-.4, -1.28] },
-  suv: { w: .96, nose: 6, top: [[-2.35, 1.05], [-2.2, 1.14], [-1.3, 1.14], [.95, 1.12], [1.8, 1.04], [2.2, .9], [2.35, .74]], glass: [-2.2, -1.88, .3, 1.06], h: 1.72, axles: [-1.4, 1.42], r: .39, pillars: [-.44, -1.44], rails: 1 },
-  van: { w: .98, nose: 7, top: [[-2.6, 1.1], [-2.45, 1.18], [1.3, 1.18], [1.9, 1.08], [2.4, .88], [2.6, .68]], glass: [-2.56, -2.42, .98, 1.86], h: 1.98, axles: [-1.6, 1.68], r: .35, pillars: [.2], blind: .12 },
-};
-const seg = (v, c, w) => abs(v - c) < w;
-
-function car(kind, paint) {
-  const s = SHAPE[kind], L = KIND[kind].len, g = new THREE.Group(), y0 = .2;
-  const M = {
-    paint: new THREE.MeshPhysicalMaterial({ color: paint, metalness: .12, roughness: .42, clearcoat: 1, clearcoatRoughness: .04 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: '#141d29', roughness: .05, envMapIntensity: .85 }),
-    gap: new THREE.MeshStandardMaterial({ color: '#07080a', roughness: .9 }),
-    trim: new THREE.MeshStandardMaterial({ color: '#16181c', roughness: .6 }),
-    head: new THREE.MeshPhysicalMaterial({ color: '#e9f1fa', roughness: .12, clearcoat: 1, emissive: '#cfe2ff', emissiveIntensity: .35 }),
-    tail: new THREE.MeshPhysicalMaterial({ color: '#a80d16', roughness: .2, clearcoat: 1, emissive: '#7a0008', emissiveIntensity: .5 }),
-    plate: new THREE.MeshStandardMaterial({ color: '#f1f1ee', roughness: .5 }),
-  };
-  const names = Object.keys(M);
-  const top = line(s.top), half = (x) => s.w * pow(max(0, 1 - pow(abs(x) / (L / 2), x > 0 ? s.nose : s.nose + 2)), 1 / 2.6) * (1 - .05 * smooth(.6, L / 2, abs(x)));
-  const shell = (nx, ny, at, kindOf) => {
-    const P = [], groups = names.map(() => []); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) P.push(...at(i / nx, j / ny));
-    const c = (i, k) => P[i * 3 + k];
-    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const a = i * (ny + 1) + j, b = a + ny + 1; const m = kindOf((c(a, 0) + c(b + 1, 0)) / 2, (c(a, 1) + c(b + 1, 1)) / 2, (c(a, 2) + c(b + 1, 2)) / 2); if (m === null) continue; groups[names.indexOf(m)].push(a, a + 1, b, b, a + 1, b + 1); }
-    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); let n = 0; const I = []; groups.forEach((q, k) => { if (!q.length) return; G.addGroup(n, q.length, k); n += q.length; for (const v of q) I.push(v); });
-    // normals from the whole surface, holes included, so an edge between two materials stays smooth
-    const all = []; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const a = i * (ny + 1) + j, b = a + ny + 1; all.push(a, a + 1, b, b, a + 1, b + 1); }
-    G.setIndex(all); G.computeVertexNormals(); G.setIndex(I); const m = new THREE.Mesh(G, names.map((k) => M[k])); names.forEach((k) => { M[k].side = THREE.DoubleSide; }); g.add(m); return m;
-  };
-  const end = (u) => -L / 2 * cos(PI * u); // more slices near nose and tail
-  const [gr, rb, rf, gf] = s.glass, belt = (x) => top(x) - .02;
-  /* the body */
-  shell(520, 260, (u, v) => {
-    const x = end(u), a = PI * v, H = top(x), W = half(x), cz = cos(a), cy = sin(a);
-    const shut = pow(max(0, 1 - pow(abs(x) / (L / 2), 14)), .5), bulge = 1 + .035 * sin(PI * min(1, cy * 1.2)) , z = W * sign(cz) * pow(abs(cz), .3) * bulge;
-    // a raised line on each side of the bonnet, and a soft shoulder
-    const crease = x > gf - .1 ? .022 * Math.exp(-pow((abs(z) - W * .56) / .07, 2)) * smooth(gf - .1, gf + .3, x) * smooth(L / 2, L / 2 - .5, x) : 0;
-    return [x, y0 + (H - y0) * pow(cy, .42) * (.6 + .4 * shut) + crease - .05 * pow(abs(z) / s.w, 2.5) , z];
-  }, (x, y, z) => {
-    const az = abs(z), f = L / 2 - x, r = x + L / 2, W = half(x), side = az > W * .86;
-    for (const a of s.axles) if (side && y < top(x) - .16 && hypot(x - a, y - s.r) < s.r + .045) return null;
-    if (y < .3) return 'trim';
-    // lamps wrap round the corners
-    const hy = top(x);
-    if (f < .52 && f > .05 && az > s.w * .56 + f * .22 && y > hy - .2 - f * .06 && y < hy - .012) return 'head';
-    if (r < .3 && r > .02 && az > s.w * .5 + r * .5 && y > hy - .24 && y < hy - .02) return 'tail';
-    if (f < .12 && az < s.w * .5 && y < .52 && y > .32) return 'gap';
-    if (r < .07 && az < .27 && y > .55 && y < .68) return 'plate';
-    // seams: bonnet, boot, doors
-    const w = .009, lid = s.w * .82;
-    if (x > gf - .04 && f > .2) { if (seg(az, lid - .1 * smooth(gf, L / 2, x), w) && y > hy - .2) return 'gap'; if (seg(f, .24 + az * az * .16, w) && az < lid - .08) return 'gap'; }
-    if (kind === 'sedan' || kind === 'coupe') { if (x < gr + .02 && r > .14 && seg(az, lid - .06, w) && y > hy - .16) return 'gap'; if (seg(r, .15, w) && az < lid - .06) return 'gap'; }
-    if (side && y > .34 && y < hy - .02) { const doors = [s.pillars[0], gf - .22, ...(kind === 'coupe' ? [] : [s.pillars[0] - .98])]; if (doors.some((d) => seg(x, d, w))) return 'gap'; if ([s.pillars[0] + .2, ...(kind === 'coupe' ? [] : [s.pillars[0] - .78])].some((d) => seg(x, d, .1)) && seg(y, hy - .2, .016)) return 'trim'; }
-    if (x > gf - .1 && x < gf + .025 && az < s.w * .7) return 'gap'; // wipers' well
-    return 'paint';
-  });
-  /* the cabin */
-  const cab = (x) => { const a = smooth(gr, rb, x), b = 1 - smooth(rf, gf, x); return pow(min(a, b), x < rb ? .8 : .86); }, foot = (x) => s.w * (.9 - .1 * smooth(rf, gf, x) - .09 * smooth(rb + .3, gr, x));
-  const tall = kind === 'van' || kind === 'suv';
-  shell(460, 240, (u, v) => {
-    const x = gr + (gf - gr) * (.5 - .5 * cos(PI * u)), a = PI * v, B = belt(x) - .06, R = B + (s.h - B) * cab(x), cz = cos(a), cy = sin(a), k = pow(cy, .5);
-    const z = foot(x) * sign(cz) * pow(abs(cz), .34) * (1 - (tall ? .1 : .19) * k * (R - B) / (s.h - B)); return [x, B + (R - B) * k + .06 * (1 - pow(z / s.w, 2)) * cab(x), z];
-  }, (x, y, z) => {
-    const az = abs(z), up = (y - belt(x)) / (s.h - belt(x)), edge = foot(x) * (tall ? .87 : .77);
-    // the roof, with round corners
-    const mx = (rf + rb) / 2, hx = (rf - rb) / 2 + (tall ? .08 : .1), q = pow(pow(abs(x - mx) / hx, 7) + pow(az / (edge * 1.0), 7), 1 / 7);
-    const seamy = az < edge && seg(az, edge - .05, .008) && q < .97;
-    if (s.rails && seg(az, edge - .11, .022) && x > rb + .1 && x < rf - .15) return 'trim';
-    if (q < 1) { if (kind === 'coupe' && x > rf - .78 && x < rf - .02 && az < edge - .12) return 'glass'; if (seamy) return 'gap'; return 'paint'; }
-    // front and rear glass between their posts
-    const wind = x > rf, back = x < rb;
-    if (wind || back) { const post = foot(x) * (wind ? .86 : .84) * (1 - (tall ? .1 : .19) * max(0, up)); if (az < post - .03) return 'glass'; if (az < post + .035) return 'paint'; }
-    if (up < .06) return 'trim';
-    if (up > .9) return 'paint';
-    if (s.blind !== undefined && x < s.blind) return 'paint';
-    if (s.pillars.some((p) => seg(x, p, .035))) return 'trim';
-    if (x < gr + .36 && !tall) return 'paint';
-    return 'glass';
-  });
-  // under the arches, wheels, mirrors
-  const add = (geo, mat, x, y, z, set) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); set && set(m); g.add(m); return m; };
-  add(new THREE.BoxGeometry(L - 1, .36, s.w * 1.6), M.gap, 0, .4, 0);
-  const tyre = new THREE.MeshStandardMaterial({ color: '#0f1012', roughness: .85 }), rim = new THREE.MeshStandardMaterial({ color: '#c3c8cf', roughness: .28, metalness: .85 });
-  for (const a of s.axles) for (const e of [-1, 1]) { const z = e * (half(a) - .13);
-    add(new THREE.CylinderGeometry(s.r, s.r, .23, 48), tyre, a, s.r, z, (m) => { m.rotation.x = PI / 2; });
-    add(new THREE.TorusGeometry(s.r - .07, .028, 12, 48), rim, a, s.r, z + e * .11); for (let i = 0; i < 5; i++) add(new THREE.BoxGeometry(.055, s.r * 1.45, .03), rim, a, s.r, z + e * .112, (m) => { m.rotation.z = i * PI / 5; }); }
-  for (const e of [-1, 1]) { const m = add(new THREE.SphereGeometry(1, 32, 20), M.paint, gf - .36, belt(gf - .4) + .03, e * (s.w + .05)); m.scale.set(.085, .075, .125); m.rotation.y = e * .25; add(new THREE.BoxGeometry(.09, .07, .34), M.paint, gf - .36, belt(gf - .4) - .01, e * (s.w - .12)); }
-  // the lamps that light up, as thin plates just outside the body
-  const bulb = (x, y, z, a, b, c) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), M.gap); m.scale.set(a, b, c); m.position.set(x, y, z); return m; }, lit = { brake: [], left: [], right: [] }, ty = top(-L / 2 + .1);
-  for (const e of [-1, 1]) { lit.brake.push(bulb(-L / 2 + .1, ty - .08, e * s.w * .72, .07, .1, .2)); const o = e > 0 ? lit.right : lit.left; o.push(bulb(-L / 2 + .2, ty - .1, e * s.w * .93, .1, .07, .07), bulb(L / 2 - .28, top(L / 2 - .28) - .07, e * s.w * .9, .13, .06, .07), bulb(gf - .34, belt(gf - .4) + .1, e * (s.w + .2), .05, .04, .04)); }
-  if (kind !== 'van') lit.brake.push(bulb(rb - .1, s.h - .1, 0, .03, .03, .2));
-  return { g, lit };
-}
-
-function lorry(paint) {
-  const g = new THREE.Group(), std = (o) => new THREE.MeshPhysicalMaterial(o), P = std({ color: paint, roughness: .4, clearcoat: 1, clearcoatRoughness: .06 }), box = std({ color: '#d3d7dc', roughness: .55 }), dark = std({ color: '#121418', roughness: .8 }), glass = std({ color: '#0b0f15', roughness: .06, clearcoat: 1 }), steel = std({ color: '#aeb4bc', roughness: .4, metalness: .7 });
-  const rb = (w, h, d, r, mat, x, y, z = 0) => { const s = new THREE.Shape(), a = w / 2 - r, b = d / 2 - r; s.moveTo(-a, -b - r); s.lineTo(a, -b - r); s.absarc(a, -b, r, -PI / 2, 0); s.lineTo(a + r, b); s.absarc(a, b, r, 0, PI / 2); s.lineTo(-a, b + r); s.absarc(-a, b, r, PI / 2, PI); s.lineTo(-a - r, -b); s.absarc(-a, -b, r, PI, 1.5 * PI); const e = min(.05, r * .6), G = new THREE.ExtrudeGeometry(s, { depth: h - 2 * e, bevelSize: e, bevelThickness: e, bevelOffset: -e, bevelSegments: 5, curveSegments: 16 }); G.rotateX(-PI / 2); const m = new THREE.Mesh(G, mat); m.position.set(x, y + e, z); g.add(m); return m; };
-  const F = 4.1;
-  rb(7.6, .3, 1.5, .05, dark, -.2, .55); rb(5.75, 1.75, 2.3, .06, box, -F + 2.95, .85);
-  // the ribs of the box and its frame
-  for (let i = 0; i <= 8; i++) rb(.035, .02, 2.24, .008, steel, -F + .22 + i * .683, 2.595); for (const e of [-1, 1]) { rb(5.7, .05, .05, .02, steel, -F + 2.95, 2.57, e * 1.12); rb(5.7, .16, .05, .02, dark, -F + 2.95, .8, e * 1.13); }
-  rb(5.0, .42, .012, .004, P, -F + 2.95, 1.5, 1.153);
-  rb(1.95, 1.5, 2.2, .3, P, F - 1.02, .55); rb(1.5, .6, 2.02, .28, P, F - 1.22, 1.85); rb(.5, .55, 1.86, .12, glass, F - .33, 1.6); rb(.8, .45, 2.215, .05, glass, F - .95, 1.55); rb(.3, .12, 1.9, .05, dark, F - .52, 2.16);
-  for (const e of [-1, 1]) { rb(.1, .34, .16, .04, dark, F - .4, 1.6, e * 1.28); rb(.08, .16, .34, .03, std({ color: '#e9f1fa', roughness: .1, emissive: '#cfe2ff', emissiveIntensity: .4 }), F - .06, .8, e * .84); rb(.06, .16, .3, .02, std({ color: '#a80d16', emissive: '#7a0008', emissiveIntensity: .5 }), -F + .06, .8, e * .9);
-    for (const a of [-2.35, 2.75]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .3, 40), std({ color: '#0f1012', roughness: .85 })); m.rotation.x = PI / 2; m.position.set(a, .46, e * .98); g.add(m); const r = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .32, 32), steel); r.rotation.x = PI / 2; r.position.copy(m.position); g.add(r); } }
-  const bulb = (x, y, z, a, b, c) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), dark); m.scale.set(a, b, c); m.position.set(x, y, z); return m; };
-  return { g, lit: { brake: [-1, 1].map((e) => bulb(-F + .02, .9, e * .9, .1, .12, .2)), left: [bulb(-F + .1, .9, -1.1, .12, .1, .08), bulb(F - .2, .95, -1.08, .14, .1, .08)], right: [bulb(-F + .1, .9, 1.13, .12, .1, .08), bulb(F - .2, .95, 1.1, .14, .1, .08)] } };
-}
-
-/* ---------------- a daylight sky with a wide soft light overhead, and a low sun from the far left */
-const SUN = new THREE.Vector3(-.5, 1.35, -.62);
-const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.12; R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene();
-{ const e = new THREE.Scene(), ball = new THREE.Mesh(new THREE.SphereGeometry(20, 64, 40), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=p.y;vec3 sky=mix(vec3(1.05,1.08,1.12),vec3(.2,.32,.52),smoothstep(0.,.75,h));vec3 c=h<0.?vec3(.07):sky;c*=1.+.55*p.x*step(0.,h);c+=vec3(4.2)*smoothstep(.09,.05,abs(p.z+.66))*smoothstep(.75,.5,abs(p.x+.1))*step(.1,h);c+=vec3(1.3)*smoothstep(.16,.08,abs(p.z-.1))*step(.5,h);gl_FragColor=vec4(c,1.);}' })); e.add(ball); const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(e, .015).texture; scene.environmentIntensity = .72; }
-const sun = new THREE.DirectionalLight('#fff3e0', 2.5); sun.position.copy(SUN).multiplyScalar(10); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 40 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 3; scene.add(sun);
-const cv = document.getElementById('sheet'), ctx = cv.getContext('2d'); cv.width = SHEET.w; cv.height = SHEET.h; ctx.imageSmoothingQuality = 'high';
-const shoot = (key, blur = 0, alpha = 1) => {
-  const { x, y, w, h } = CELLS[key], cam = new THREE.OrthographicCamera(-w / 2 / PPM, w / 2 / PPM, h / 2 / PPM, -h / 2 / PPM, .1, 60); cam.up.set(0, 0, -1); cam.position.set(0, 20 * cos(TILT), 20 * sin(TILT)); cam.lookAt(0, 0, 0);
-  R.setSize(w * SS, h * SS, false); R.render(scene, cam); ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.globalAlpha = alpha; if (blur) ctx.filter = `blur(${blur}px)`; ctx.drawImage(R.domElement, x, y, w, h); ctx.restore();
-};
-const make = (kind, paint) => (kind === 'lorry' ? lorry(paint) : car(kind, paint));
-for (const [name, [kind, paint]] of Object.entries(CARS)) { const { g } = make(kind, paint); g.traverse((m) => { m.castShadow = m.receiveShadow = true; }); scene.add(g); R.toneMappingExposure = name === 'white' ? 1.42 : 1.12; shoot(name); scene.remove(g); }
+// The live cars of the road, each drawn once, standing still, into the sheet that stands in for them.
+import { cars3d } from '../../site/assets/js/traffic-3d.js';
+import { PPM, KIND, CARS, CELLS, SHEET } from '../../site/assets/js/traffic-cars.js';
+const SS = 2, cv = document.getElementById('sheet'), g = cv.getContext('2d'), cars = await cars3d(); cv.width = SHEET.w; cv.height = SHEET.h;
+const shot = (key, o, show) => { const c = CELLS[key], w = c.w * SS, h = c.h * SS, was = cars.show(show), t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d').drawImage(cars.draw([{ x: c.w / PPM / 2, y: 0, yaw: 0, ...o }], w, h, PPM * SS, h / 2), 0, 0); cars.show(was); return t; };
+const put = (key, t) => { const c = CELLS[key]; g.imageSmoothingQuality = 'high'; g.drawImage(t, c.x, c.y, c.w, c.h); };
+for (const [n, [kind]] of Object.entries(CARS)) put(n, shot(n, { car: n, kind }, 'cars'));
 for (const kind of Object.keys(KIND)) {
-  const { g, lit } = make(kind, '#fff'), was = new Map(), black = new THREE.MeshBasicMaterial({ color: 0, side: THREE.DoubleSide }), hide = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); R.shadowMap.enabled = false;
-  g.traverse((m) => { if (m.isMesh) was.set(m, m.material); }); const all = (mat) => was.forEach((_, m) => { m.material = mat; });
-  // lamps: only what the car itself does not cover
-  all(hide); scene.add(g); for (const [k, list] of Object.entries(lit)) { const mat = new THREE.MeshBasicMaterial({ color: k === 'brake' ? '#ff2a22' : '#ffa51f', toneMapped: false }); list.forEach((b) => { b.material = mat; g.add(b); }); shoot(`${kind}-${k}`, 1.2); shoot(`${kind}-${k}`); list.forEach((b) => g.remove(b)); }
-  // shadow: the car pressed flat along the light, then a soft dark patch under it
-  all(black); const flat = new THREE.Group(); scene.remove(g); flat.add(g); flat.matrixAutoUpdate = false; scene.add(flat); const press = (a, b) => { flat.matrix.set(1, a, 0, 0, 0, 0, 0, 0, 0, b, 1, 0, 0, 0, 0, 1); flat.matrixWorldNeedsUpdate = true; };
-  press(-SUN.x / SUN.y, -SUN.z / SUN.y); shoot(`${kind}-shadow`, 3, .62); press(0, 0); shoot(`${kind}-shadow`, 11, .55); scene.remove(flat); R.shadowMap.enabled = true;
+  put(`${kind}-shadow`, shot(`${kind}-shadow`, { car: 'navy', kind }, 'ground'));
+  // a lamp: only the pixels that change when it is lit
+  for (const [k, o] of [['brake', { brake: 1 }], ['left', { left: 1 }], ['right', { right: 1 }]]) {
+    const key = `${kind}-${k}`, off = shot(key, { car: 'navy', kind }, 'cars'), on = shot(key, { car: 'navy', kind, ...o }, 'cars'), a = off.getContext('2d').getImageData(0, 0, off.width, off.height), b = on.getContext('2d').getImageData(0, 0, on.width, on.height);
+    for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) < 6) b.data[i + 3] = 0;
+    on.getContext('2d').putImageData(b, 0, 0); put(key, on);
+  }
 }
 document.title = 'done';
 </script>
