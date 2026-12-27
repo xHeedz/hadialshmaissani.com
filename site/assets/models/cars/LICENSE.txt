@@ -1,0 +1,20 @@
+The car models of the driver index road
+
+Each .bin file is a changed copy of a model made by someone else: parts the road never shows were removed, the rest was
+simplified, repainted and given baked light, and logos and number plates were left out. The changes are made by
+tools/cars/pack.mjs and tools/cars/sources.mjs in https://github.com/xHeedz/hadialshmaissani.com
+
+sport.bin (the wheels of sedan.bin come from it too)
+  Car Concept, model and textures by Eric Chadwick, (C) 2024 Darmstadt Graphics Group GmbH
+  Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+  Original: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+
+sedan.bin
+  aiSim Archer, (C) 2026 aiMotive
+  Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/
+  Original: https://github.com/asam-ev/OpenMATERIAL-3D/tree/538aa89044ac44478e4786786c50ec831acd93d3/examples/external_examples/aiSimArcher
+
+classic.bin
+  ASAM OpenMATERIAL 3D example vehicle, (C) 2024 BMW AG, (C) 2024 Persival GmbH
+  Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/
+  Original: https://github.com/asam-ev/OpenMATERIAL-3D/tree/538aa89044ac44478e4786786c50ec831acd93d3/examples/vehicle_example

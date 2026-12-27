@@ -1,5 +1,6 @@
 // The driver aggressiveness scene: a small traffic simulation in metres and seconds, seen from above by a camera that leans back a little.
-// The cars are pictures of 3D models (traffic-cars.js); the road is drawn once as a long strip and slides under them.
+// The cars are 3D models drawn live (traffic-3d.js), or pictures of the same models (traffic-cars.js) where that cannot run;
+// the road is drawn once as a long strip and slides under them.
 // One car changes temper. Its index comes from its own simulated speed, acceleration, gap and drift,
 // with the fall 2026 formula of the research model: 100 (0.35 v² + 0.15 a + 0.40 g² + 0.10 l), where g² is half distance
 // (nothing from 50 m) and half time (nothing from 3 s) to the car ahead. MODEL is the only place in the scripts with the numbers.
@@ -10,7 +11,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const LANES = [-5.4, -1.8, 1.8, 5.4], PERIOD = 208, LANE_KMH = [96, 86, 76, 66];
 const ROAD = '#1f2126', MARK = '#f5f5f7';
 // who drives where, lane by lane from the fastest to the slowest
-const WHO = ['blue', 'silver', 'navy', 'orange', 'green', 'sky', 'red', 'sand', 'navy', 'sand', 'silver', 'blue', 'sky', 'lorry', 'red', 'van'];
+const WHO = ['blue', 'silver', 'navy', 'orange', 'green', 'sky', 'red', 'sand', 'navy', 'sand', 'silver', 'blue', 'sky', 'green', 'red', 'silver'];
 export const NAMES = ['Conservative', 'Normal', 'Aggressive'];
 export const rgb = (v) => { const S = [[0, [52, 211, 120]], [34, [52, 211, 120]], [44, [255, 196, 46]], [62, [255, 176, 32]], [74, [255, 76, 56]], [100, [255, 45, 45]]]; let i = 1; while (i < S.length - 1 && v > S[i][0]) i++; const [a, p] = S[i - 1], [b, q] = S[i], t = clamp((v - a) / (b - a)); return `rgb(${p.map((c, k) => Math.round(lerp(c, q[k], t))).join(' ')})`; };
 
@@ -82,6 +83,9 @@ export function simulation({ mixed = false } = {}) {
     S.lead = me.lead; S.gap = me.gap;
     cars.forEach((c) => { c.v = Math.max(8, c.v + c.a * dt); if (c.lead && c.gap < .9) c.v = Math.min(c.v, Math.max(6, c.lead.v - (.9 - c.gap) * 4)); c.z -= c.v * dt; });
     S.travelled += me.v * dt;
+    // for the picture: how far the wheels have turned, and how the body answers to steering and braking.
+    // At their real speed the spokes would jump from frame to frame and seem to stand still, so they turn at a quarter of it
+    cars.forEach((c) => { const side = (c.vx - (c.vx0 || 0)) / dt; c.vx0 = c.vx; c.side = (c.side || 0) + (side - (c.side || 0)) * Math.min(1, dt * 9); c.dive = (c.dive || 0) + (c.a - (c.dive || 0)) * Math.min(1, dt * 6); c.turn = ((c.turn || 0) + c.v * dt * .25 / .36) % (Math.PI * 2); });
     const at = S.focus || me; cars.forEach((o) => { if (o !== at) o.z = at.z + wrap(o.z - at.z); });
     cars.forEach((c) => { const g = c.gap; c.ai += (score(c, g) - c.ai) * Math.min(1, dt * (c === me ? 3.2 : 2)); c.brake += ((c.a < -.7 ? 1 : 0) - c.brake) * Math.min(1, dt * 9); });
     const T0 = S.trail, end = T0[T0.length - 1];
@@ -95,6 +99,10 @@ export function simulation({ mixed = false } = {}) {
 const sheet = typeof Image === 'undefined' ? null : new Image();
 export const loaded = sheet ? new Promise((ok) => { sheet.onload = () => (sheet.decode ? sheet.decode().then(ok, ok) : ok()); sheet.onerror = ok; const at = new URL('../img/render/cars.webp', import.meta.url); at.search = new URL(import.meta.url).search; sheet.src = at.href; }) : Promise.resolve();
 const cut = (g, key, alpha = 1) => { if (!sheet.naturalWidth || alpha <= 0) return; const c = CELLS[key], w = c.w / PPM, h = c.h / PPM; g.globalAlpha = alpha; g.drawImage(sheet, c.x, c.y, c.w, c.h, -w / 2, -h / 2, w, h); g.globalAlpha = 1; };
+
+// the live cars arrive after the page is up; until then, and where there is no WebGL, the pictures stand in for them
+let three = null, asked = null;
+export const models = () => (asked ||= import('./traffic-3d.js').then((m) => m.cars3d()).then((r) => (three = r)).catch(() => null));
 
 /* ------------------------------------------------ the road, drawn once: a strip STRIP metres long that repeats */
 const STRIP = 72, EDGE = 7.5, RAIL = 8.35, BIG = (c) => (c.kind === 'lorry' ? 1 : 1.1); // cars are drawn a tenth larger than life
@@ -112,8 +120,7 @@ function strip(ppm, H, cy, res) {
   g.imageSmoothingEnabled = true; { const s = Math.max(1, k * .024), w = cv.width / Math.max(1, Math.round(cv.width / (256 * s * 2.4))); for (let x = 0; x < cv.width; x += w) for (let y = 0; y < cv.height; y += 256 * s) g.drawImage(n, x, y, w, 256 * s); }
   // the middle of a lane is stained, the two wheel tracks are polished
   LANES.forEach((l) => { band(l - .5, l + .5, grad(l - .5, l + .5, [[0, 'rgba(12,13,16,0)'], [.5, 'rgba(12,13,16,.3)'], [1, 'rgba(12,13,16,0)']])); [-.82, .82].forEach((t) => band(l + t - .42, l + t + .42, grad(l + t - .42, l + t + .42, [[0, 'rgba(190,196,210,0)'], [.5, 'rgba(190,196,210,.075)'], [1, 'rgba(190,196,210,0)']]))); });
-  // repairs: two newer patches, sealed cracks, the marks of hard braking
-  [[8, -3.45, 9, 3.2], [47, 3.75, 6.5, 3.2]].forEach(([x, z, w, d]) => { g.fillStyle = 'rgba(16,17,20,.2)'; g.fillRect(x * sx, Y(z), w * sx, d * FLAT * k); g.strokeStyle = 'rgba(10,11,13,.35)'; g.lineWidth = .06 * k; g.strokeRect(x * sx, Y(z), w * sx, d * FLAT * k); });
+  // sealed cracks, the marks of hard braking
   g.lineJoin = g.lineCap = 'round'; [[20, -7.2, 26, 7.3], [61, -7.3, 57, 2.2], [36, 1, 45, 6.9]].forEach(([x0, z0, x1, z1]) => { g.strokeStyle = 'rgba(10,11,13,.4)'; g.lineWidth = .055 * k; g.beginPath(); for (let i = 0; i <= 22; i++) { const t = i / 22; g.lineTo((x0 + (x1 - x0) * t + (rnd() - .5) * .7) * sx, Y(z0 + (z1 - z0) * t)); } g.stroke(); });
   thrice(() => [[30, LANES[1], 15], [63, LANES[2], 17], [2, LANES[0], 10]].forEach(([x, l, w]) => [-.78, .78].forEach((t) => { const f = g.createLinearGradient(x * sx, 0, (x + w) * sx, 0); f.addColorStop(0, 'rgba(8,8,10,0)'); f.addColorStop(.7, 'rgba(8,8,10,.42)'); f.addColorStop(1, 'rgba(8,8,10,.1)'); g.fillStyle = f; g.fillRect(x * sx, Y(l + t - .1), w * sx, .2 * FLAT * k); })));
   // paint, a little worn, with a reflector between the dashes
@@ -121,16 +128,15 @@ function strip(ppm, H, cy, res) {
   [-EDGE, EDGE].forEach((x) => worn(0, x, STRIP, .16)); [-3.6, 0, 3.6].forEach((l) => { for (let x = 0; x < STRIP; x += 9) { worn(x, l, 3, .15); g.fillStyle = 'rgba(8,8,10,.6)'; g.fillRect((x + 5.92) * sx, Y(l - .07), .2 * k, .2 * k); g.fillStyle = '#e9ecf2'; g.fillRect((x + 5.92) * sx, Y(l - .07), .16 * k, .13 * k); } });
   // rumble strips outside the lines
   g.fillStyle = 'rgba(8,8,10,.28)'; for (let x = 0; x < STRIP; x += .6) [-EDGE - .62, EDGE + .28].forEach((z) => g.fillRect(x * sx, Y(z), .2 * sx, .34 * FLAT * k));
-  // the lamp post on the far side: its long shadow on the first lanes
-  const post = 18, hx = .37, hz = .459; thrice(() => { g.strokeStyle = 'rgba(6,7,10,.34)'; g.lineWidth = .2 * k; g.lineCap = 'butt'; [post, post + 36].forEach((x) => { g.beginPath(); g.moveTo(x * sx, Y(-RAIL)); g.lineTo((x + hx * 9.5) * sx, Y(-RAIL + hz * 9.5)); g.lineTo((x + hx * 9.5 + .3) * sx, Y(-RAIL + hz * 9.5 + 2)); g.stroke(); }); });
-  // far side: a concrete wall, its shadow on the road, ground behind it
-  g.fillStyle = '#25272b'; g.fillRect(0, 0, cv.width, Math.max(0, Y(-RAIL - .3, .85))); band(-RAIL, -RAIL + .46, grad(-RAIL, -RAIL + .46, [[0, 'rgba(6,7,10,.6)'], [.8, 'rgba(6,7,10,.45)'], [1, 'rgba(6,7,10,0)']]));
-  band(-RAIL - .3, -RAIL, '#c3c5c8', .85); band(-RAIL, -RAIL, '#74777d', .85, .3); band(-RAIL, -RAIL + .12, '#8b8e94', .3, 0);
+  const post = 18;
+  // far side: a concrete wall, dirt along its foot, ground behind it
+  g.fillStyle = '#25272b'; g.fillRect(0, 0, cv.width, Math.max(0, Y(-RAIL - .3, .85))); band(-RAIL, -RAIL + .46, grad(-RAIL, -RAIL + .46, [[0, 'rgba(6,7,10,.5)'], [.3, 'rgba(6,7,10,.2)'], [1, 'rgba(6,7,10,0)']]));
+  band(-RAIL - .3, -RAIL, '#c3c5c8', .85); band(-RAIL, -RAIL, '#96999e', .85, .3); band(-RAIL, -RAIL + .12, '#a9acb1', .3, 0);
   g.fillStyle = 'rgba(20,22,26,.55)'; for (let x = 0; x < STRIP; x += 6) g.fillRect(x * sx, Y(-RAIL - .3, .85), Math.max(1, .05 * k), Y(-RAIL + .12) - Y(-RAIL - .3, .85));
   thrice(() => [post, post + 36].forEach((x) => { const l = g.createLinearGradient((x - .12) * sx, 0, (x + .12) * sx, 0); l.addColorStop(0, '#e4e6ea'); l.addColorStop(1, '#7c8087'); g.fillStyle = l; g.fillRect((x - .11) * sx, 0, .22 * sx, Y(-RAIL - .15, .85)); }));
   // near side: gravel, and a steel rail on posts
-  { const y = Y(RAIL + .1); g.fillStyle = '#3b3c3b'; g.fillRect(0, y, cv.width, cv.height - y); for (let i = 0; i < 1500; i++) { g.fillStyle = rnd() > .5 ? 'rgba(150,148,140,.3)' : 'rgba(12,12,12,.3)'; const s = (.03 + rnd() * .07) * k; g.fillRect(rnd() * cv.width, y + rnd() * (cv.height - y), s * 1.5, s); } }
-  band(RAIL + .2, RAIL + .55, 'rgba(6,7,10,.45)'); for (let x = 1; x < STRIP; x += 4) { g.fillStyle = '#6d7177'; g.fillRect(x * sx, Y(RAIL + .06, .72), .13 * k, Y(RAIL + .06) - Y(RAIL + .06, .72)); }
+  { const y = Y(RAIL + .1); g.fillStyle = '#3b3c3b'; g.fillRect(0, y, cv.width, cv.height - y); for (let i = 0; i < 5200; i++) { g.fillStyle = rnd() > .5 ? 'rgba(150,148,140,.22)' : 'rgba(12,12,12,.28)'; const s = (.02 + rnd() * .035) * k; g.fillRect(rnd() * cv.width, y + rnd() * (cv.height - y), s * 1.5, s); } }
+  band(RAIL - .32, RAIL - .14, 'rgba(6,7,10,.4)'); for (let x = 1; x < STRIP; x += 4) { g.fillStyle = '#6d7177'; g.fillRect(x * sx, Y(RAIL + .06, .72), .13 * k, Y(RAIL + .06) - Y(RAIL + .06, .72)); }
   { const a = Y(RAIL, .78), b = Y(RAIL, .4), l = g.createLinearGradient(0, a, 0, b + .06 * k); [[0, '#eef0f3'], [.22, '#aeb3ba'], [.42, '#777c84'], [.55, '#d4d8dd'], [.8, '#8d929a'], [1, '#5b5f66']].forEach(([t, c]) => l.addColorStop(t, c)); g.fillStyle = l; g.fillRect(0, a, cv.width, b - a + .06 * k); g.fillStyle = 'rgba(20,22,26,.5)'; for (let x = 3; x < STRIP; x += 4) g.fillRect(x * sx, a, Math.max(1, .03 * k), b - a + .06 * k); }
   return cv;
 }
@@ -155,9 +161,9 @@ export function picture(g, S, W, H, { ppm = 24, at = .32, cy = H / 2, labels = t
   const seen = cars.filter((c) => X(c.z) > -6 * ppm && X(c.z) < W + 6 * ppm).sort((a, b) => a.x - b.x);
   seen.forEach((c) => { if (c !== F) zone(c, false); }); zone(F, true);
   // each car turns on the ground, which the leaning camera sees a little flatter
-  const place = (c, draw) => { g.save(); g.translate(X(c.z), Y(c.x)); g.scale(ppm * BIG(c), ppm * BIG(c) * FLAT); g.rotate(c.vx ? clamp(c.vx / c.v * 1.6, -.22, .22) : 0); g.scale(1, 1 / FLAT); draw(); g.restore(); };
+  const live = three && three.ok() ? three : null, yaw = (c) => (c.vx ? clamp(c.vx / c.v * 1.6, -.22, .22) : 0), place = (c, draw) => { g.save(); g.translate(X(c.z), Y(c.x)); g.scale(ppm * BIG(c), ppm * BIG(c) * FLAT); g.rotate(yaw(c)); g.scale(1, 1 / FLAT); draw(); g.restore(); };
   seen.forEach((c) => place(c, () => {
-    cut(g, `${c.kind}-shadow`);
+    if (!live) cut(g, `${c.kind}-shadow`);
     if (c.brake > .05) { const x = -c.len / 2 - .5, f = g.createRadialGradient(x, 0, 0, x, 0, 1.5); f.addColorStop(0, `rgb(255 40 30 / ${.42 * c.brake})`); f.addColorStop(1, 'rgb(255 40 30 / 0)'); g.fillStyle = f; g.fillRect(x - 1.5, -1.5, 3, 3); }
   }));
   // the measured gap
@@ -168,8 +174,12 @@ export function picture(g, S, W, H, { ppm = 24, at = .32, cy = H / 2, labels = t
     if (x1 - x0 > w + 10) { g.beginPath(); g.roundRect(mid - w / 2, y - fs * .8, w, fs * 1.6, fs * .8); g.fill(); g.fillStyle = ROAD; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, mid, y + fs * .06); } g.globalAlpha = 1;
   }
   const fs = clamp(.6 * ppm, 11, 16); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (live) {
+    const blink = S.clock * 1.6 % 1 < .55 ? 1 : 0; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(live.draw(seen.map((c) => ({ car: c.car, kind: c.kind, x: X(c.z) / ppm, y: c.x, yaw: yaw(c), size: BIG(c), turn: c.turn, steer: clamp((c.side || 0) * .07 + yaw(c) * .5, -.45, .45), roll: clamp((c.side || 0) * -.009, -.07, .07), pitch: clamp((c.dive || 0) * .006, -.035, .025), brake: c.brake, left: c.signal < 0 ? blink : 0, right: c.signal > 0 ? blink : 0 })), Math.round(W * res), Math.round(H * res), ppm * res, cy * res), 0, 0); g.restore();
+  }
   seen.forEach((c) => {
-    place(c, () => { cut(g, c.car); cut(g, `${c.kind}-brake`, c.brake > .15 ? c.brake : 0); if (c.signal && S.clock * 1.6 % 1 < .55) cut(g, `${c.kind}-${c.signal < 0 ? 'left' : 'right'}`); });
+    if (!live) place(c, () => { cut(g, c.car); cut(g, `${c.kind}-brake`, c.brake > .15 ? c.brake : 0); if (c.signal && S.clock * 1.6 % 1 < .55) cut(g, `${c.kind}-${c.signal < 0 ? 'left' : 'right'}`); });
     if (!labels || (c === me && !S.numbers)) return; const [x, h] = KIND[c.kind].roof; g.font = `600 ${fs}px ${font}`; g.fillStyle = CARS[c.car][2]; g.fillText(Math.round(c.ai), X(c.z) + x * BIG(c) * ppm, Y(c.x) - h * RISE * BIG(c) * ppm + fs * .06);
   });
 }
@@ -180,7 +190,7 @@ export const under = (S, x, y, W, { ppm, at, cy }) => { const F = S.focus || S.m
 function mount(cv) {
   const box = cv.closest('[data-drive]'), motion = document.documentElement.classList.contains('motion'), g = cv.getContext('2d'); if (!g || !g.roundRect) return;
   const S = simulation(), font = getComputedStyle(document.body).fontFamily; let W = 0, H = 0, dpr = 1, ppm = 20, slow = 0;
-  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ppm = Math.max(12.5, H / 15.8); };
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ppm = Math.max(13, H / 13.9); };
   const paint = () => { if (!W) return; g.setTransform(dpr, 0, 0, dpr, 0, 0); picture(g, S, W, H, { ppm, at: 0, cy: H / 2, font }); };
   // the camera rides with the traffic, not with the white car: the car pulls ahead when it speeds up and drops back when it brakes.
   // A calm driver sits at the back of the picture, an aggressive one works through to the front
@@ -203,6 +213,8 @@ function mount(cv) {
   const HOLD = [7, 6, 14];
   btns.forEach((b, i) => b.addEventListener('click', () => { auto = false; set(i); if (!motion) { for (let k = 0; k < 420; k++) step(1 / 60); paint(); readout(k0 += 1); } })); let k0 = 0;
   size(); slow = S.me.v; S.pan = spot(); set(1); box.classList.add('live'); loaded.then(paint);
+  // the models are fetched when the road comes near the screen
+  new IntersectionObserver((en, me) => { if (!en.some((e) => e.isIntersecting)) return; me.disconnect(); models().then(paint); }, { rootMargin: '900px' }).observe(cv);
   new ResizeObserver(() => { size(); paint(); }).observe(cv);
   if (!motion) { set(2); for (let k = 0; k < 700; k++) step(1 / 60); paint(); readout(0); return; }
   paint(); readout(0);
@@ -218,5 +230,5 @@ function mount(cv) {
 if (typeof document !== 'undefined') {
   document.querySelectorAll('[data-traffic]').forEach(mount);
   const demo = document.querySelector('[data-demo="index"]');
-  if (demo) import('./traffic-demo.js').then((m) => m.default(demo, { simulation, picture, under, loaded, MODEL, rgb, NAMES, clamp }));
+  if (demo) import('./traffic-demo.js').then((m) => m.default(demo, { simulation, picture, under, loaded, models, MODEL, rgb, NAMES, clamp }));
 }
