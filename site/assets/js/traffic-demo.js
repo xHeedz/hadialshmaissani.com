@@ -3,7 +3,7 @@
 const LABELS = [['Speed', 'km/h'], ['Acceleration', 'm/s²'], ['Gap ahead', 'm'], ['Lane position', 'm']];
 const SPAN = 24; // seconds shown in the chart
 
-export default function demo(root, { simulation, picture, MODEL, rgb, NAMES, clamp }) {
+export default function demo(root, { simulation, picture, under, loaded, MODEL, rgb, NAMES, clamp }) {
   const motion = document.documentElement.classList.contains('motion');
   const max = (k) => Math.round(100 * MODEL[k].w);
   const why = [`Up to ${max('speed')} points. It grows with the square of the speed.`, `Up to ${max('accel')} points, for pressing the gas or the brake hard.`, `Up to ${max('gap')} points, for being close in metres and in seconds.`, `Up to ${max('drift')} points, for driving away from the middle of the lane.`];
@@ -54,12 +54,12 @@ export default function demo(root, { simulation, picture, MODEL, rgb, NAMES, cla
   /* ---------------- which car is being read */
   const look = (c) => { if (S.focus === c) return; const was = S.focus.z + S.pan; S.focus = c; S.pan = was - c.z; if (S.pan > 104) S.pan -= 208; if (S.pan < -104) S.pan += 208; picked = c !== me; $('[data-back]').hidden = !picked; $('[data-who]').textContent = picked ? 'The car you picked' : 'White car'; shown = -1; if (!motion) { S.pan = 0; render(); } };
   $('[data-back]').addEventListener('click', () => look(me));
-  const hit = (e) => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, eye = S.focus.z + S.pan; let best = null, d = 1e9; S.cars.forEach((c) => { const dx = (x - (W * AT() + (eye - c.z) * ppm)) / ppm, dy = (y - (H / 2 + c.x * ppm)) / ppm, q = Math.hypot(dx * .7, dy * 1.3); if (Math.abs(dx) < 3.4 && Math.abs(dy) < 1.7 && q < d) { d = q; best = c; } }); return best; };
+  const hit = (e) => { const r = cv.getBoundingClientRect(); return under(S, e.clientX - r.left, e.clientY - r.top, W, { ppm, at: AT(), cy: H / 2 }); };
   cv.addEventListener('click', (e) => { const c = hit(e); if (c) look(c); });
   cv.addEventListener('pointermove', (e) => { cv.style.cursor = hit(e) ? 'pointer' : ''; });
 
   /* ---------------- drawing */
-  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ppm = H / 16.6; CW = ch.clientWidth; CH = ch.clientHeight; ch.width = Math.round(CW * dpr); ch.height = Math.round(CH * dpr); };
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ppm = H / 15.8; CW = ch.clientWidth; CH = ch.clientHeight; ch.width = Math.round(CW * dpr); ch.height = Math.round(CH * dpr); };
   const chart = () => {
     const L = S.focus.hist, x = (t) => CW - 34 - (S.clock - t) / SPAN * (CW - 34), y = (v) => 6 + (1 - v / 100) * (CH - 12); h.setTransform(dpr, 0, 0, dpr, 0, 0); h.clearRect(0, 0, CW, CH);
     h.font = `500 13px ${font}`; h.textBaseline = 'middle'; h.fillStyle = '#5c5c61'; h.strokeStyle = '#c9c9cf'; h.lineWidth = 1;
@@ -82,7 +82,7 @@ export default function demo(root, { simulation, picture, MODEL, rgb, NAMES, cla
 
   auto(1); advance(SPAN); size(); render();
   new ResizeObserver(() => { size(); render(); }).observe(root);
-  document.fonts && document.fonts.ready.then(render);
+  document.fonts && document.fonts.ready.then(render); loaded.then(render);
   if (!motion) { $('[data-hint]').textContent = 'You drive. Each press moves half a second.'; return; }
   const frame = (now) => {
     if (!seen) { last = null; return; }
