@@ -30,7 +30,7 @@ const patch = (m) => { m.onBeforeCompile = (s) => {
     .replace('#include <color_fragment>', `float part = floor(vTint.a * 255. / 16. + .5); bool painted = part == 1.; diffuseColor.rgb = pow(vTint.rgb, vec3(2.2)); if (painted) diffuseColor.rgb = vPaint.rgb;`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = painted ? .42 : vSurf.r;')
     .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = painted ? vPaint.a : vSurf.g;')
-    .replace('#include <emissivemap_fragment>', `if (part == 2.) totalEmissiveRadiance = vec3(1., .03, .02) * (.22 + 2.6 * vLamps.x); if (part == 3.) totalEmissiveRadiance = vec3(1., .36, .02) * 2.6 * vLamps.y; if (part == 4.) totalEmissiveRadiance = vec3(1., .36, .02) * 2.6 * vLamps.z; if (part == 5.) totalEmissiveRadiance = vec3(.9, .95, 1.) * .55;`)
+    .replace('#include <emissivemap_fragment>', `if (part == 2.) totalEmissiveRadiance = vec3(1., .015, .01) * (.12 + .95 * vLamps.x); if (part == 3.) totalEmissiveRadiance = vec3(1., .36, .02) * 2.6 * vLamps.y; if (part == 4.) totalEmissiveRadiance = vec3(1., .36, .02) * 2.6 * vLamps.z; if (part == 5.) totalEmissiveRadiance = vec3(.9, .95, 1.) * .55;`)
     .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat = painted ? 1. : 0.;')
     .replace('#include <aomap_fragment>', `float open = vSurf.b, sunlit = vSurf.a; reflectedLight.directDiffuse *= sunlit; reflectedLight.directSpecular *= sunlit; reflectedLight.indirectDiffuse *= open; float shut = smoothstep(.12, .75, open); reflectedLight.indirectSpecular *= shut; clearcoatSpecularDirect *= sunlit; clearcoatSpecularIndirect *= shut;`);
 }; return m; };
@@ -48,17 +48,16 @@ export async function cars3d(kinds = Object.keys(KIND)) {
   const canvas = document.createElement('canvas'); let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (_) { return null; }
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.setClearColor(0, 0); renderer.setPixelRatio(1);
-  const models = await Promise.all(kinds.map(read)), scene = new THREE.Scene(); scene.environment = sky(renderer); scene.environmentIntensity = .8;
-  const sun = new THREE.DirectionalLight('#fff3e2', 2.3); sun.position.set(...models[0].meta.sun).multiplyScalar(20); scene.add(sun);
+  const models = await Promise.all(kinds.map(read)), scene = new THREE.Scene(); scene.environment = sky(renderer); scene.environmentIntensity = .95;
+  const sun = new THREE.DirectionalLight('#fff3e2', 2.1); sun.position.set(...models[0].meta.sun).multiplyScalar(20); scene.add(sun);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 120); cam.position.set(0, FLAT, RISE).multiplyScalar(60); cam.up.set(0, RISE, -FLAT); cam.lookAt(0, 0, 0);
   const solid = patch(new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: .03 }));
-  const glass = new THREE.MeshPhysicalMaterial({ color: '#0a0d11', roughness: .03, metalness: 0, transparent: true, opacity: .78, ior: 2.1, depthWrite: false });
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#0a0d11', roughness: .03, metalness: 0, transparent: true, opacity: .6, ior: 1.9, depthWrite: false });
   const kit = {}, M = new THREE.Matrix4(), B = new THREE.Matrix4(), T = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), V = new THREE.Vector3(), scale = new THREE.Vector3();
   models.forEach(({ meta, geo, shade }, i) => {
     const mesh = (g, m, n, order) => { const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; o.count = 0; o.renderOrder = order; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(o); return o; };
     const k = (kit[kinds[i]] = { meta, reach: {} }), extra = (g, n) => ['paint', 'lamps'].map((name) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; });
     k.body = mesh(geo.body, solid, MAX, 1); [k.paint, k.lamps] = extra(geo.body, MAX);
-    if (meta.rims) { const from = models[kinds.indexOf(meta.rims)]; if (from) { geo.wheel = from.geo.wheel.clone(); k.rim = from.meta.wheels[0][3]; } }
     if (geo.wheel) { k.wheel = mesh(geo.wheel, solid, MAX * 4, 1); extra(geo.wheel, MAX * 4); }
     if (geo.glass) k.glass = mesh(geo.glass, glass, MAX, 3);
     const t = new THREE.DataTexture(shade, meta.shade.w, meta.shade.h, THREE.RGFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
@@ -81,7 +80,7 @@ export async function cars3d(kinds = Object.keys(KIND)) {
       B.compose(V.set(0, .35, 0), Q.setFromEuler(E.set(c.roll || 0, 0, c.pitch || 0)), one).multiply(T.makeTranslation(0, -.35, 0)).premultiply(M);
       k.body.setMatrixAt(i, T.copy(B).scale(V.setScalar(k.body.geometry.userData.reach))); if (k.glass) k.glass.setMatrixAt(i, T.copy(B).scale(V.setScalar(k.glass.geometry.userData.reach)));
       k.paint.setXYZW(i, ...paints[c.car]); k.lamps.setXYZW(i, c.brake || 0, c.left || 0, c.right || 0, 1);
-      if (k.wheel) k.meta.wheels.forEach(([x, y, z, radius], j) => { const r = k.wheel.geometry.userData.reach * (k.rim ? radius / k.rim : 1), far = z < 0 ? -1 : 1; E.set(0, x > 0 ? -(c.steer || 0) : 0, -(c.turn || 0) * far, 'YXZ'); B.compose(V.set(x, y, z), Q.setFromEuler(E), scale.set(r, r, r)); E.order = 'XYZ'; if (far < 0) B.multiply(T.makeRotationY(Math.PI)); k.wheel.setMatrixAt(i * 4 + j, B.premultiply(M)); });
+      if (k.wheel) k.meta.wheels.forEach(([x, y, z, radius], j) => { const r = k.wheel.geometry.userData.reach * radius / k.meta.radius, far = z < 0 ? -1 : 1; E.set(0, x > 0 ? -(c.steer || 0) : 0, -(c.turn || 0) * far, 'YXZ'); B.compose(V.set(x, y, z), Q.setFromEuler(E), scale.set(r, r, r)); E.order = 'XYZ'; if (far < 0) B.multiply(T.makeRotationY(Math.PI)); k.wheel.setMatrixAt(i * 4 + j, B.premultiply(M)); });
     }
     for (const key in kit) { const k = kit[key], c = n[key]; k.body.count = k.shade.count = c; if (k.glass) k.glass.count = c; if (k.wheel) k.wheel.count = c * 4; [k.body, k.shade, k.glass, k.wheel].forEach((o) => o && (o.instanceMatrix.needsUpdate = true)); k.paint.needsUpdate = k.lamps.needsUpdate = true; }
     renderer.render(scene, cam); return canvas;

@@ -11,7 +11,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const LANES = [-5.4, -1.8, 1.8, 5.4], PERIOD = 208, LANE_KMH = [96, 86, 76, 66];
 const ROAD = '#1f2126', MARK = '#f5f5f7';
 // who drives where, lane by lane from the fastest to the slowest
-const WHO = ['blue', 'silver', 'navy', 'orange', 'green', 'sky', 'red', 'sand', 'navy', 'sand', 'silver', 'blue', 'sky', 'green', 'red', 'silver'];
+const WHO = ['blue', 'orange', 'navy', 'red', 'green', 'sky', 'silver', 'sand', 'mint', 'red', 'navy', 'silver', 'sand', 'blue', 'mint', 'green'];
 export const NAMES = ['Conservative', 'Normal', 'Aggressive'];
 export const rgb = (v) => { const S = [[0, [52, 211, 120]], [34, [52, 211, 120]], [44, [255, 196, 46]], [62, [255, 176, 32]], [74, [255, 76, 56]], [100, [255, 45, 45]]]; let i = 1; while (i < S.length - 1 && v > S[i][0]) i++; const [a, p] = S[i - 1], [b, q] = S[i], t = clamp((v - a) / (b - a)); return `rgb(${p.map((c, k) => Math.round(lerp(c, q[k], t))).join(' ')})`; };
 
@@ -84,8 +84,8 @@ export function simulation({ mixed = false } = {}) {
     cars.forEach((c) => { c.v = Math.max(8, c.v + c.a * dt); if (c.lead && c.gap < .9) c.v = Math.min(c.v, Math.max(6, c.lead.v - (.9 - c.gap) * 4)); c.z -= c.v * dt; });
     S.travelled += me.v * dt;
     // for the picture: how far the wheels have turned, and how the body answers to steering and braking.
-    // At their real speed the spokes would jump from frame to frame and seem to stand still, so they turn at a quarter of it
-    cars.forEach((c) => { const side = (c.vx - (c.vx0 || 0)) / dt; c.vx0 = c.vx; c.side = (c.side || 0) + (side - (c.side || 0)) * Math.min(1, dt * 9); c.dive = (c.dive || 0) + (c.a - (c.dive || 0)) * Math.min(1, dt * 6); c.turn = ((c.turn || 0) + c.v * dt * .25 / .36) % (Math.PI * 2); });
+    // At their real speed the spokes would jump from frame to frame and seem to stand still, so they turn at a sixth of it
+    cars.forEach((c) => { const side = (c.vx - (c.vx0 || 0)) / dt; c.vx0 = c.vx; c.side = (c.side || 0) + (side - (c.side || 0)) * Math.min(1, dt * 9); c.dive = (c.dive || 0) + (c.a - (c.dive || 0)) * Math.min(1, dt * 6); c.turn = ((c.turn || 0) + c.v * dt * .16 / .34) % (Math.PI * 2); });
     const at = S.focus || me; cars.forEach((o) => { if (o !== at) o.z = at.z + wrap(o.z - at.z); });
     cars.forEach((c) => { const g = c.gap; c.ai += (score(c, g) - c.ai) * Math.min(1, dt * (c === me ? 3.2 : 2)); c.brake += ((c.a < -.7 ? 1 : 0) - c.brake) * Math.min(1, dt * 9); });
     const T0 = S.trail, end = T0[T0.length - 1];
@@ -161,7 +161,7 @@ export function picture(g, S, W, H, { ppm = 24, at = .32, cy = H / 2, labels = t
   const seen = cars.filter((c) => X(c.z) > -6 * ppm && X(c.z) < W + 6 * ppm).sort((a, b) => a.x - b.x);
   seen.forEach((c) => { if (c !== F) zone(c, false); }); zone(F, true);
   // each car turns on the ground, which the leaning camera sees a little flatter
-  const live = three && three.ok() ? three : null, yaw = (c) => (c.vx ? clamp(c.vx / c.v * 1.6, -.22, .22) : 0), place = (c, draw) => { g.save(); g.translate(X(c.z), Y(c.x)); g.scale(ppm * BIG(c), ppm * BIG(c) * FLAT); g.rotate(yaw(c)); g.scale(1, 1 / FLAT); draw(); g.restore(); };
+  const live = three && three.ok() ? three : null, yaw = (c) => (c.vx ? clamp(c.vx / c.v * 1.3, -.16, .16) : 0), place = (c, draw) => { g.save(); g.translate(X(c.z), Y(c.x)); g.scale(ppm * BIG(c), ppm * BIG(c) * FLAT); g.rotate(yaw(c)); g.scale(1, 1 / FLAT); draw(); g.restore(); };
   seen.forEach((c) => place(c, () => {
     if (!live) cut(g, `${c.kind}-shadow`);
     if (c.brake > .05) { const x = -c.len / 2 - .5, f = g.createRadialGradient(x, 0, 0, x, 0, 1.5); f.addColorStop(0, `rgb(255 40 30 / ${.42 * c.brake})`); f.addColorStop(1, 'rgb(255 40 30 / 0)'); g.fillStyle = f; g.fillRect(x - 1.5, -1.5, 3, 3); }
@@ -175,8 +175,9 @@ export function picture(g, S, W, H, { ppm = 24, at = .32, cy = H / 2, labels = t
   }
   const fs = clamp(.6 * ppm, 11, 16); g.textAlign = 'center'; g.textBaseline = 'middle';
   if (live) {
-    const blink = S.clock * 1.6 % 1 < .55 ? 1 : 0; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-    g.drawImage(live.draw(seen.map((c) => ({ car: c.car, kind: c.kind, x: X(c.z) / ppm, y: c.x, yaw: yaw(c), size: BIG(c), turn: c.turn, steer: clamp((c.side || 0) * .07 + yaw(c) * .5, -.45, .45), roll: clamp((c.side || 0) * -.009, -.07, .07), pitch: clamp((c.dive || 0) * .006, -.035, .025), brake: c.brake, left: c.signal < 0 ? blink : 0, right: c.signal > 0 ? blink : 0 })), Math.round(W * res), Math.round(H * res), ppm * res, cy * res), 0, 0); g.restore();
+    // drawn larger than shown, so the fine lines between the panels do not flicker
+    const blink = S.clock * 1.6 % 1 < .55 ? 1 : 0, w = Math.round(W * res), h = Math.round(H * res), fine = clamp(Math.sqrt(5e6 / (w * h)), 1, 1.5), k = res * Math.round(w * fine) / w; g.save(); g.imageSmoothingQuality = 'high'; g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(live.draw(seen.map((c) => ({ car: c.car, kind: c.kind, x: X(c.z) / ppm, y: c.x, yaw: yaw(c), size: BIG(c), turn: c.turn, steer: clamp((c.side || 0) * .035 + yaw(c) * .25, -.16, .16), roll: clamp((c.side || 0) * -.006, -.035, .035), pitch: clamp((c.dive || 0) * .004, -.02, .014), brake: c.brake, left: c.signal < 0 ? blink : 0, right: c.signal > 0 ? blink : 0 })), Math.round(w * fine), Math.round(h * fine), ppm * k, cy * k), 0, 0, w, h); g.restore();
   }
   seen.forEach((c) => {
     if (!live) place(c, () => { cut(g, c.car); cut(g, `${c.kind}-brake`, c.brake > .15 ? c.brake : 0); if (c.signal && S.clock * 1.6 % 1 < .55) cut(g, `${c.kind}-${c.signal < 0 ? 'left' : 'right'}`); });

@@ -4,16 +4,16 @@
 export const PPM = 64;       // pixels per metre on the sheet
 export const TILT = .72;     // the camera leans back this much (radians) from straight above
 export const FLAT = Math.cos(TILT), RISE = Math.sin(TILT); // a metre across the road, and a metre of height, on screen
-const CELL = [6.6, 4]; // metres of sheet around a car, along and across
+const CELL = [6.8, 4.6]; // metres of sheet around a car, along and across
 // kind: length in metres, and the middle and the height of the roof, where the score is written
 export const KIND = {
-  sport: { len: 4.6, roof: [-.62, 1.2] }, sedan: { len: 4.58, roof: [-.55, 1.5] }, classic: { len: 3.82, roof: [-.12, 1.28] },
+  coupe: { len: 4.34, roof: [1.02, .84] }, sedan: { len: 5.01, roof: [-.3, 1.48] }, hatch: { len: 4.22, roof: [-.62, 1.48] }, suv: { len: 4.96, roof: [-1.62, 1.76] },
+  jeep: { len: 4.86, roof: [1.3, 1.24] }, muscle: { len: 4.87, roof: [-.45, 1.34] }, city: { len: 3.59, roof: [-.4, 1.6] },
 };
 // name: kind, paint, the ink of the score on its roof, and how metallic the paint is
 export const CARS = {
-  white: ['sport', '#f4f5f7', '#fff', 0], blue: ['sedan', '#1b56cf', '#fff'], silver: ['sedan', '#a9b0ba', '#111216', .55], red: ['classic', '#c8161f', '#fff'],
-  orange: ['sport', '#e8620f', '#fff'], green: ['sedan', '#175c46', '#fff'], sand: ['classic', '#c9b48c', '#fff'], sky: ['classic', '#6fb0e6', '#fff'],
-  navy: ['sedan', '#1d3266', '#fff', .4],
+  white: ['coupe', '#f3f4f6', '#111216', 0], blue: ['sedan', '#174bb8', '#fff'], silver: ['sedan', '#a3aab4', '#111216', .55], navy: ['suv', '#1c2f5e', '#fff', .4],
+  green: ['suv', '#17523f', '#fff'], red: ['hatch', '#c4141d', '#fff'], sky: ['hatch', '#5fa3dc', '#111216'], sand: ['jeep', '#b9a578', '#111216', 0], orange: ['muscle', '#e35a0c', '#fff'], mint: ['city', '#7fcdb0', '#111216', 0],
 };
 // where every picture is: the painted cars, then for each kind its shadow and its lamps when lit
 export const CELLS = {}; export const SHEET = { w: 0, h: 0 };

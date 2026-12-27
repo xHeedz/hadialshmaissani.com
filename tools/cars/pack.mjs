@@ -45,7 +45,7 @@ async function pack(name) {
       const flip = M[0] * (M[5] * M[10] - M[6] * M[9]) - M[4] * (M[1] * M[10] - M[2] * M[9]) + M[8] * (M[1] * M[6] - M[2] * M[5]) < 0;
       const g = wheel ? (parts['wheel:' + wheel] ||= new Group()) : parts[surf.glass ? 'glass' : 'body'], s = surfaceOf(surf);
       for (let t = 0; t < n; t += 3) { const tri = [0, flip ? 2 : 1, flip ? 1 : 2].map((o) => { const i = ix ? ix.getScalar(t + o) : t + o; return [R(matMul(M, pa.getElement(i, e))), norm(R(matMul(M, na.getElement(i, e), 0)))]; });
-        const f = cross(tri[1][0].map((v, i) => v - tri[0][0][i]), tri[2][0].map((v, i) => v - tri[0][0][i])); if (Math.hypot(...f) < 1e-10) continue; tri.forEach(([p, q]) => g.add(p, q, s)); }
+        const f = cross(tri[1][0].map((v, i) => v - tri[0][0][i]), tri[2][0].map((v, i) => v - tri[0][0][i])); if (Math.hypot(...f) < 1e-10) continue; const at = surf.sides && tri[0][0][2] > 0 ? surfaceOf({ ...surf, lamp: surf.lamp + 1 }) : s; tri.forEach(([p, q]) => g.add(p, q, at)); }
     }
     node.listChildren().forEach((c) => walk(c, names));
   };
@@ -70,7 +70,8 @@ async function pack(name) {
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const p = [((i + .5) / GW * 2 - 1) * box[0], .004, ((j + .5) / GH * 2 - 1) * box[1]]; let a = 0, w = 0; for (const [d, s] of sky) { w += d[1]; a += d[1] * s.lit(p, .01); } let q = 0; for (const [, s] of suns) q += s.lit(p, .01); shade[(j * GW + i) * 2] = 255 * (1 - a / w); shade[(j * GW + i) * 2 + 1] = 255 * (1 - q / suns.length); }
 
   const chunks = [], meta = { name, length: +(half[0] * 2).toFixed(3), width: +(half[2] * 2).toFixed(3), height: +((hi[1] - mid[1]) * k).toFixed(3), sun: SUN.map((v) => +v.toFixed(4)), shade: { w: GW, h: GH, box: box.map((v) => +v.toFixed(3)) }, wheels: wheels.map((w) => [...w.c, w.r].map((v) => +v.toFixed(4))), parts: {} }; let at = 0; const push = (b) => { const s = [at, b.length]; chunks.push(b); at += b.length; const pad = (4 - at % 4) % 4; if (pad) { chunks.push(Buffer.alloc(pad)); at += pad; } return s; };
-  // a wheel from the near side serves for all four
+  // a wheel from the near side serves for all four, so it must be round about its own axle: one that was modelled turned to a side wobbles
+  for (const w of wheels) { const P = parts[w.q].P; let z0 = 9, z1 = -9; for (let i = 0; i < P.length; i += 3) if (Math.hypot(P[i] - w.c[0], P[i + 1] - w.c[1]) > w.r * .97) { z0 = Math.min(z0, P[i + 2]); z1 = Math.max(z1, P[i + 2]); } w.tread = z1 - z0; if (Math.abs(w.tread - w.w) > .12 || w.w > .42) throw new Error(`${name}: wheel ${w.q} is not straight (${w.w.toFixed(2)} m wide)`); }
   const near = wheels.filter((w) => w.c[2] > 0).sort((a, b) => b.c[0] - a.c[0])[src.wheelFrom || 0];
   const emit = (label, g, budget, err, centre) => {
     let I = Uint32Array.from(g.I); const mark = seenBy.get(g);
@@ -86,7 +87,7 @@ async function pack(name) {
     meta.parts[label] = { verts: count, tris: I.length / 3, reach, pos: enc(PB, 8), nor: enc(NB, 4), col: enc(CB, 4), srf: enc(SB, 4), idx: push(Buffer.from(ENC.encodeIndexBuffer(new Uint8Array(I.buffer, I.byteOffset, I.byteLength), I.length, 4))) };
     console.log(' ', label, before, '->', I.length / 3, 'triangles, error', e.toFixed(5));
   };
-  const B = src.budget || {}; emit('body', parts.body, B.body || 30000, .004); if (parts.glass.I.length) emit('glass', parts.glass, B.glass || 1600, .004); if (src.rims) meta.rims = src.rims; else if (near) emit('wheel', parts[near.q], B.wheel || 4500, .006, near.c);
+  const B = src.budget || {}; emit('body', parts.body, B.body || 26000, .004); if (parts.glass.I.length) emit('glass', parts.glass, B.glass || 1600, .004); if (near) meta.radius = +near.r.toFixed(4); if (near) emit('wheel', parts[near.q], B.wheel || 3800, .006, near.c);
   meta.shade.at = push(shade); const j = Buffer.from(JSON.stringify(meta)), head = Buffer.alloc(4); head.writeUInt32LE(j.length); const pad = Buffer.alloc((4 - (j.length % 4)) % 4, 32); head.writeUInt32LE(j.length + pad.length);
   fs.mkdirSync(OUT, { recursive: true }); const all = Buffer.concat([head, j, pad, ...chunks]); fs.writeFileSync(`${OUT}/${name}.bin`, all); console.log(name, meta.length, 'x', meta.width, 'x', meta.height, 'm,', wheels.length, 'wheels', JSON.stringify(meta.wheels), Math.round(all.length / 1024), 'KB');
 }
