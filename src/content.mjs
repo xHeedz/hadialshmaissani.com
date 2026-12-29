@@ -314,7 +314,7 @@ export const projects = [
     slug: 'club-websites', file: 'project-club-websites.html', title: 'Club Websites', cat: 'sys', year: '2026', sort: 2026.55,
     result: 'Live', context: 'Engineering Student Society and AI Mission, AUB', role: 'Design and build',
     summary: 'The ESS website, its daily word game and the AIM AI Weekend website.',
-    overview: 'Two sites for AUB student groups. I built the ESS site on WordPress with Divi, with a members only card page behind login, and handed it over in October 2026. The AIM AI Weekend site was built static first and loads into AUB Sites from Netlify.',
+    overview: 'Two sites for AUB student groups. I built the ESS site on WordPress with Divi, with a members only card page behind login, and I still maintain it. The AIM AI Weekend site was built static first and loads into AUB Sites from Netlify.',
     points: [
       'A members only Member Card page behind per user login, with access granted by AUB IT.',
       'A blueprint style home redesign built inside a Divi code module, with no plugin upload or FTP.',
@@ -449,7 +449,7 @@ export const about = {
   facts: [
     ['Based in', 'Ashrafieh, Beirut'],
     ['Next', 'Exchange at UAB Barcelona, spring 2027'],
-    ['Languages', 'Arabic (native), English (fluent), French (DELF B1), Spanish (beginner)'],
+    ['Languages', 'Arabic (native), English (native level), French (DELF B1), Spanish (beginner)'],
   ],
   orgs: [
     ['Engineering Student Society', 'Web Development Officer, sub cabinet', 'Member since 2024, officer since August 2026. Built the ESS website, its members only card page and a blueprint style home redesign.'],
@@ -460,7 +460,7 @@ export const about = {
     ['Bridging the Gap', 'Outreach volunteer', 'Control systems workshops for Grades 10 to 12, with Prof. Naseem Daher. I built and tested the circuit and robotic car kits.'],
     ['AI Mission, MSFEA', 'Web', 'Built the AI Weekend website.'],
     ['MSFEA Pipeline Initiative', 'Volunteer', 'Three days at the High School Engineering and Design Day, a summer camp run with IEEE WIE, August 2026.'],
-    ['AUB Honor Society', 'Member', 'Member since 2024.'],
+    ['AUB Honor Society', 'Member', 'Member since 2025.'],
   ],
   certificates: [
     ['1st place, AI4Purpose Hackathon', '2026', 'certs/ai4purpose-first-place.jpg'],
@@ -831,7 +831,7 @@ export const details = {
     ['Team', 'Built with Carla Jaffal for EECE 490.'],
   ],
   'club-websites': [
-    ['Engineering Student Society', ['Built the ESS website on WordPress with the Divi theme on AUB Sites, with a home page in ivory, navy and teal that looks like a blueprint.', 'A Member Card page that only members can open. It lists 37 partners in 7 categories, on a card that turns over.', 'Every event from 2023 to 2027 on one page, with a filter for the year.', 'AUB Sites allows no plugins and no file uploads, so everything is built in the editor or in custom code.', 'Handed over to a friend in October 2026.']],
+    ['Engineering Student Society', ['Built the ESS website on WordPress with the Divi theme on AUB Sites, with a home page in ivory, navy and teal that looks like a blueprint.', 'A Member Card page that only members can open. It lists 37 partners in 7 categories, on a card that turns over.', 'Every event from 2023 to 2027 on one page, with a filter for the year.', 'AUB Sites allows no plugins and no file uploads, so everything is built in the editor or in custom code.']],
     ['ESS Daily', ['A word game I made for the site: one engineering word a day, six tries, the same word for everyone.', 'There is no server. The word follows from the date, out of a list of 70, so every phone works it out by itself.', 'Colours are given in two passes, so a word with the same letter twice is marked correctly.', 'It keeps your streak in your own browser and copies your result as coloured squares to share.']],
     ['The bug that hid the game', 'On the live page the board never appeared, though it worked on my computer. WordPress had read three characters in my code, two square brackets and an arrow, as the end of a data block, and rewrote one of them. Two extra spaces fixed it.'],
     ['AIM AI Weekend', 'Built for AI Mission at MSFEA, as finished pages first. The files live on Netlify, and a small script in Divi’s theme options brings them into AUB Sites. The forms are part of the page, in place of Microsoft Forms.'],
