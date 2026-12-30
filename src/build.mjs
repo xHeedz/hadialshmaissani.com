@@ -411,7 +411,7 @@ function project(p) {
 /* ------------------------------------------------------------ about */
 // Education drawn on one time line: school first, then the degree term by term, with a line for today.
 function educationMap() {
-  const start = Date.UTC(2024, 8, 1), end = Date.UTC(2028, 5, 1), at = (t) => (((t - start) / (end - start)) * 100).toFixed(2);
+  const start = Date.UTC(2024, 8, 1), end = Date.UTC(2028, 5, 30), at = (t) => (((t - start) / (end - start)) * 100).toFixed(2);
   const years = [2025, 2026, 2027, 2028].map((y) => `<span style="--x:${at(Date.UTC(y, 0, 1))}%">${y}</span>`).join('');
   return `<section class="edu wrap" id="education" data-edu data-from="${start}" data-to="${end}" style="--now:${at(Date.now())}%">
   <h2 class="sec-title">Education</h2>

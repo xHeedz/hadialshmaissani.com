@@ -27,7 +27,7 @@ Personal site of Hadi Shmaissani, an Electrical and Computer Engineering student
 
 - No dashes. No em dash, no en dash, no hyphenated words in visible text. `nod()` in `build.mjs` turns a hyphen between letters into a space; the `KEEP` list (RISC-V, RED-V, NCA-GENL, NCA-AIIO, Cortex-M) keeps its hyphen. Strings in `assets/js/demos.js` do not pass through `nod()`, so edit those by hand. Check with `grep -l "[–—]" site/*.html`.
 - The major is "Electrical and Computer Engineering". Never add Computer Science.
-- The name on the site is Hadi Shmaissani, without "Al" (Hadi's choice). The domain, email addresses and LinkedIn link keep it. The home hero shows it in capitals: HADI SHMAISSANI.
+- The name on the site is Hadi Shmaissani, without "Al" (Hadi's choice). The domain and email addresses keep it. The LinkedIn address is `linkedin.com/in/hadi-shmaissani` (since December 2026). The home hero shows it in capitals: HADI SHMAISSANI.
 - Wording: "Projects" (never "Work"), "What I’m working on", "Awards and honors" (About page only).
 - No Arabic script anywhere, pictures and videos included. English sentences that mention Arabic are fine.
 - Keep the normal cursor.

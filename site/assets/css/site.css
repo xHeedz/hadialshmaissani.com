@@ -1136,7 +1136,7 @@ body[data-page="contact"] .foot { margin-top: 0; } body[data-page="contact"] .fo
   .about { grid-template-columns: 1fr; align-items: start; } .about .portrait { order: -1; }
   .portrait { max-width: 420px; }
   .about-nums ul { grid-template-columns: 1fr 1fr; } .about-nums li:nth-child(3) { border-left: 0; } .about-nums li:nth-child(n + 3) { border-top: 1px solid rgba(17, 18, 22, .22); }
-  .edu-map { --t: 1fr; } .edu-axis { display: none; } .edu li { gap: .9rem; } .edu-track { margin-left: 0; } .edu-exchange .edu-bar span { width: 4rem; white-space: normal; line-height: 1.2; } .edu-school .edu-bar { left: 0; } .edu-school .edu-track::before { display: none; }
+  .edu-map { --t: 1fr; } .edu-axis { display: none; } .edu li { gap: .9rem; } .edu-track { margin-left: 0; } .edu-exchange .edu-bar span { width: 5rem; white-space: normal; line-height: 1.2; } .edu-school .edu-bar { left: 0; } .edu-school .edu-track::before { display: none; }
   .dm { grid-template-columns: 1fr; }
   .dm-stage { border-right: 0; border-bottom: 1px solid var(--line-2); min-height: 300px; }
   .tile-next { grid-template-columns: 1fr; }

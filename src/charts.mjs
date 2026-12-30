@@ -53,6 +53,8 @@ const driver = [
   chart({ title: 'Letting the agent choose when to stop beats a fixed time', sub: 'Both watched for about the same number of seconds on average.',
     body: dots({ min: 50, floor: '50%, guessing', rows: [['Real drivers, agent decides', '31 seconds on average', 86.4, 1], ['Real drivers, fixed time', '30 seconds', 77.7], ['Simulated roads, agent decides', '21 seconds on average', 94.1, 1], ['Simulated roads, fixed time', '21 seconds', 91.5]] }) }),
 ];
+const driverRoads = chart({ title: 'The complete model on other kinds of road', sub: 'Balanced accuracy, and how long it watched each driver on average. Guessing gives 50%.',
+  body: dots({ min: 50, floor: '50%, guessing', rows: [['Simulated roads, new drivers', '89 seconds', 96, 1], ['German motorways', 'rule broken later, 7 seconds', 92.2, 1], ['Delhi and Noida, India', 'rule broken later, 8 seconds', 81.6, 1]] }) });
 const driverSpring = chart({ title: 'A few aggressive drivers change everyone', sub: 'Average score of the normal drivers on the same simulated road, from 0 to 100.',
   body: bars({ max: 50, rows: [['No aggressive drivers', '', 26.3], ['5% aggressive drivers', '', 33.1, 1]] }) });
 const driverWhy = chart({ title: 'Why one driver scored higher on the aggressive trip', sub: 'The same person drove twice: 30.3 driving normally, 42.8 driving aggressively. This is where the difference came from.',
@@ -128,4 +130,4 @@ const armCode = chart({ title: 'Code you have to trust', sub: 'Lines of code tha
 const driverHist = chart({ title: 'Real traffic is mostly calm', sub: 'How many cars got each score, out of 785 recorded on a US freeway. Each one is compared with the cars around it, and a high score stands out.',
   body: bars({ max: 442, unit: '', rows: [['0 to 5', '', 14], ['5 to 10', '', 256], ['10 to 15', '', 442, 1], ['15 to 20', '', 70], ['Over 20', '', 2]] }) });
 
-export const charts = { gantry, pulse, voice, armAttack, armCode, driverHist,  fairBell, fairRoc, driverParts, soc, driver: driver.join(''), driverSpring, driverWhy, driverNoise, edge, automl };
+export const charts = { gantry, pulse, voice, armAttack, armCode, driverHist,  fairBell, fairRoc, driverParts, soc, driver: driver.join(''), driverSpring, driverRoads, driverWhy, driverNoise, edge, automl };

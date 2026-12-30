@@ -7,7 +7,7 @@ export const site = {
   email2: 'hadialshmaissani@gmail.com',
   phone: '+961 76 705 030',
   phoneHref: 'tel:+96176705030',
-  linkedin: 'https://linkedin.com/in/hadi-al-shmaissani',
+  linkedin: 'https://linkedin.com/in/hadi-shmaissani',
   github: 'https://github.com/xHeedz',
   location: 'Beirut, Lebanon',
   updated: 'December 2026',
@@ -46,7 +46,7 @@ export const projects = [
     summary: 'Scoring how aggressively a driver behaves, for autonomous vehicles.',
     overview: 'An autonomous car that assumes everyone follows the rules will not survive Beirut traffic. This index scores a driver from 0 to 100, from four signals any car can see: speed, acceleration, the gap ahead and position in the lane. An agent then watches a driver and decides when it has seen enough to give an answer.',
     points: [
-      'On real drivers it had never seen, the formula alone reached 82.4% balanced accuracy after 60 seconds.',
+      'On real drivers it had never seen, the formula alone reached 82.4% balanced accuracy after 60 seconds. Four more cues and a five minute memory raised it to 90.2%.',
       'The final PPO agent reached 86.4%, after watching for 31 seconds on average.',
       'Tested on UAH-DriveSet recordings, on NGSIM traffic replayed in SUMO, and with nine kinds of sensor error.',
     ],
@@ -382,21 +382,21 @@ export const now = [
   ['Building', 'Emergency response on WhatsApp', 'Developer, EU funded MEDAIGENCY'],
   ['Internship', 'Machine learning', 'Chimera'],
   ['Internship', 'Telecom engineering', 'Alfa, winter break'],
-  ['Competing', 'NXP Cup 2027', 'Autonomous model cars'],
-  ['Next', 'Exchange semester in Barcelona', 'UAB, spring 2027'],
+  ['Competing', 'NXP Cup 2027', 'Self driving model cars, qualified for the next stage'],
+  ['Next', 'Exchange semester in Barcelona', 'UAB, Feb to June 2027'],
 ];
 
 export const experience = [
   ['Machine Learning Intern', 'Chimera', 'Dec 2026 to now', ''],
   ['Telecom Engineering Intern', 'Alfa', 'Dec 2026 to Jan 2027', 'At the Lebanese mobile operator, over the winter break.'],
-  ['Undergraduate Researcher, URVP', '6G heterogeneous networks, Dr. Mohammad Zalghout', 'Fall 2026 to now', 'Working on the mathematical optimization for a paper.'],
-  ['Undergraduate Researcher', 'Privacy and information theory, Dr. Ibrahim Issa', 'Fall 2026 to now', 'Hypothesis testing under local differential privacy, building on the Sort, Partition, Randomize (SPR) paper.'],
+  ['Undergraduate Researcher, URVP', '6G heterogeneous networks, Dr. Mohammad Zalghout', 'Oct 2026 to now', 'Working on the mathematical optimization for a paper.'],
+  ['Undergraduate Researcher', 'Privacy and information theory, Dr. Ibrahim Issa', 'Sep 2026 to now', 'Hypothesis testing under local differential privacy, building on the Sort, Partition, Randomize (SPR) paper.'],
   ['Undergraduate Researcher', 'Autonomous driving, Prof. Naseem Daher', 'Jan 2026 to now', 'Author of the driver aggressiveness index, its validation and the reinforcement learning agents.'],
-  ['Developer', 'MEDAIGENCY, EU funded emergency response', 'Feb 2026 to now', 'Carried the winning WhatsApp build into the project: moved it to the Meta WhatsApp Cloud API on a VPS, added a public health intake flow and a batched report endpoint for dispatch.'],
+  ['Developer', 'MEDAIGENCY, EU funded emergency response, with the Humanitarian Engineering Initiative at AUB', 'Feb 2026 to now', 'Carried the winning WhatsApp build into the project: moved it to the Meta WhatsApp Cloud API on a VPS, added a public health intake flow and a batched report endpoint for dispatch.'],
   ['Teaching Assistant and Coding Coach', 'EECE 330, AUB, with Dr. Ibrahim Issa', 'Fall 2026', 'Weekly sessions and grading, from dynamic arrays, linked lists and trees to heaps, hash tables, graphs and shortest paths. Wrote the C++ setup guide, the session summaries and the review quizzes.'],
-  ['Teaching Assistant', 'FEAA 200, AUB', 'Fall 2025', 'Supported the faculty wide first year Introduction to Engineering and Architecture course.'],
-  ['Operations Manager and Technical Expert', 'Nabd El Madina NGO', '2024 to 2026', 'Ran daily operations for a free community clinic and fitness centre in Beirut: staffing, schedules, supplies, volunteer training and events.'],
-  ['STEM Tutor and Education Coordinator', 'Studify', '2024 to 2026', 'Led the mathematics and physics departments, and tutored introductory programming.'],
+  ['Teaching Assistant', 'FEAA 200, AUB', 'Aug to Dec 2025', 'Supported the faculty wide first year Introduction to Engineering and Architecture course.'],
+  ['Operations Manager and Technical Expert', 'Nabd El Madina NGO', 'Dec 2024 to May 2026', 'Ran daily operations for a free community clinic and fitness centre in Beirut: staffing, schedules, supplies, volunteer training and events.'],
+  ['STEM Tutor and Education Coordinator', 'Studify', 'Dec 2024 to Mar 2026', 'Led the mathematics and physics departments, and tutored introductory programming.'],
 ];
 
 export const honors = [
@@ -406,15 +406,15 @@ export const honors = [
   ['2026', 'Kassem and Zeina Ajami Scholar', 'Donor scholarship, AUB'],
   ['2026', 'Coding Coach Scholarship', 'AUB, for coaching students in EECE 330'],
   ['2024 to now', 'Dean’s Honor List, every term', 'MSFEA, AUB', 'certs/dhl-fall-2024.pdf'],
-  ['2024', '30% merit scholarship', 'AUB, early admission'],
+  ['2024 to now', '30% merit scholarship', 'AUB, early admission'],
   ['2018', 'National Science Fair, winner', 'Fire detector on an Arduino', 'project-science-fair.html'],
   ['2016', 'National Science Fair, winner', 'Water leak detector', 'project-science-fair.html'],
 ];
 
 export const education = [
-  { kind: 'degree', title: 'B.E. Electrical and Computer Engineering', place: 'American University of Beirut', when: '2024 to 2028', from: [2024, 8, 1], to: [2028, 5, 1], note: 'GPA 4.0 through summer 2026. Concentrations in AI and in Control and Robotics.' },
+  { kind: 'degree', title: 'B.E. Electrical and Computer Engineering', place: 'American University of Beirut', when: '2024 to June 2028', from: [2024, 8, 1], to: [2028, 5, 30], note: 'GPA 4.0 through summer 2026. Concentrations in AI and in Control and Robotics.' },
   { kind: 'minor', title: 'Minor in Applied Mathematics', place: 'American University of Beirut', when: 'Coursework complete', from: [2024, 8, 1], to: [2026, 11, 20], note: 'Math so far: analysis, linear algebra, differential equations, discrete mathematics and probability.' },
-  { kind: 'exchange', title: 'Exchange semester, Erasmus+ KA171', place: 'Universitat Autònoma de Barcelona', when: 'Spring 2027', from: [2027, 1, 1], to: [2027, 6, 1] },
+  { kind: 'exchange', title: 'Exchange semester, Erasmus+ KA171', place: 'Universitat Autònoma de Barcelona', when: 'Feb to June\u00a02027', from: [2027, 1, 1], to: [2027, 5, 30] },
   { kind: 'school', title: 'Lebanese Baccalaureate, General Sciences', place: 'Beirut Baptist School', when: '2009 to 2024', note: '18.205 out of 20, high distinction.' },
 ];
 
@@ -430,12 +430,9 @@ export const events = [
   ['Fall 2026', 'LebNet Tech Fellows, Quantum Computing Cohort', 'Completed. Teleportation, Deutsch-Jozsa, Grover and error correction'],
 ];
 
-const LI = 'https://www.linkedin.com/in/hadi-al-shmaissani/recent-activity/articles/';
 export const writing = [
-  ['3ayn', 'Second Place at the Amazon Industry Program, and Why the Hardest Part Was Teaching 3ayn When to Stay Silent', LI],
-  ['ByteMed', 'The Magic Isn’t the Model, It’s the Handshake', LI],
-  ['Research', 'On the driver aggressiveness research', LI],
-  ['Report', 'On ARM or RISC-V for IoT in Lebanon', LI],
+  ['3ayn', '2nd Place, Amazon Industry Program 5.0: The Full Story Behind 3ayn', 'https://www.linkedin.com/pulse/2nd-place-amazon-industry-program-50-full-story-3ayn-al-shmaissani-po9ff/'],
+  ['ByteMed', 'ByteMed From a Patient’s Words to a Clinician’s Chart', 'https://www.linkedin.com/pulse/bytemed-from-patients-words-clinicians-chart-hadi-al-shmaissani-er1zf/'],
   ['AI4Purpose', '1st Place at the MedAIGency Hackathon', 'https://www.linkedin.com/feed/update/urn:li:activity:7427435221706305536/'],
   ['Security', 'From Raw Logs to Actionable Intel: Building an AI Driven Threat Pipeline with n8n', 'https://www.linkedin.com/pulse/from-raw-logs-actionable-intel-building-ai-driven-n8n-al-shmaissani-cj8gf/'],
 ];
@@ -448,7 +445,7 @@ export const about = {
   ],
   facts: [
     ['Based in', 'Ashrafieh, Beirut'],
-    ['Next', 'Exchange at UAB Barcelona, spring 2027'],
+    ['Next', 'Exchange at UAB Barcelona, February to June 2027'],
     ['Languages', 'Arabic (native), English (native level), French (DELF B1), Spanish (beginner)'],
   ],
   orgs: [
@@ -458,7 +455,7 @@ export const about = {
     ['IEEE WIE AUB', 'Member at Large, sub cabinet', 'Since fall 2026. Volunteered at AI4HER, a day about AI for high school girls, in November 2026.'],
     ['Engineering Tutoring Center', 'Operations and Logistics', 'Work study position. I help organise review sessions, contact tutors and professors, and keep track of tutors’ hours.'],
     ['Bridging the Gap', 'Outreach volunteer', 'Control systems workshops for Grades 10 to 12, with Prof. Naseem Daher. I built and tested the circuit and robotic car kits.'],
-    ['AI Mission, MSFEA', 'Web', 'Built the AI Weekend website.'],
+    ['AI Mission, MSFEA', 'Technical Manager', 'I direct the group’s website, and built the one for its AI Weekend.'],
     ['MSFEA Pipeline Initiative', 'Volunteer', 'Three days at the High School Engineering and Design Day, a summer camp run with IEEE WIE, August 2026.'],
     ['AUB Honor Society', 'Member', 'Member since 2025.'],
   ],
@@ -471,7 +468,7 @@ export const about = {
     ['High School Engineering and Design Day, volunteer', '2026', 'certs/aub-volunteering.pdf'],
     ['Dean’s Honor List, fall 2024', '2024', 'certs/dhl-fall-2024.pdf'],
     ['Dean’s Honor List, spring 2025', '2025', 'certs/dhl-spring-2025.pdf'],
-    ['IEEE Python Bootcamp', '2025', 'certs/ieee-python-bootcamp.pdf'],
+    ['IEEE Python Bootcamp', '2024', 'certs/ieee-python-bootcamp.pdf'],
     ['DELF B1, French', '2023', 'certs/delf-b1.jpeg'],
   ],
   workshops: ['Hack The Box and Chimera cybersecurity workshops', 'AWS cloud workshops through IEEE WIE', 'IEEE technical workshops'],
@@ -603,6 +600,8 @@ export const details = {
     { chart: 'driverSpring' },
     ['Results', 'The final version was tested on UAH-DriveSet, recordings of real people who drove the same roads normally, sleepily and aggressively. The driver being tested was never seen in training. Balanced accuracy counts normal and aggressive drivers equally, so guessing gives 50 percent.'],
     { chart: 'driver' },
+    ['On other roads', 'The formula uses fixed limits, so it means less on roads it was not tuned for. The complete model reads 22 inputs and measures each one against the traffic around the car. On real roads it watches the first half of a car’s trip and says if the driver will keep breaking a rule later: following too closely, or going well over the limit.'],
+    { chart: 'driverRoads' },
     ['It gives a reason', 'With each answer comes the signal that pushed the score up, such as following closely or speeding. On one driver’s two trips, most of the difference came from the gap to the car in front.'],
     { chart: 'driverWhy' },
     ['Validation', ['Every simulated vehicle is scored twice by two assessors that never share data: one reads the simulation’s ground truth, the other sees only noisy sensor readings.', 'Nine kinds of sensor error test how the score holds up when the sensors lie.', 'A shockwave factor measures how much braking a driver causes behind them.']],
@@ -648,7 +647,7 @@ export const details = {
     ['My part', 'The FastAPI backend and the Gemini pipeline that turns a conversation into a record.'],
     ['Limits', 'This is a hackathon prototype. Visits are kept in memory, so restarting the server loses them, and the phones and the server have to be on the same network.'],
     ['Event and team', 'Harvard HSIL Hackathon, 7th edition, Beirut hub, 17 to 18 April 2026, on building high value health systems with AI. Team Byte: Marita Gereige, William Chalhoub, Charlie Haddad, Celena Saadeh and me.'],
-    ['Writing', 'I wrote about it on LinkedIn in “The Magic Isn’t the Model, It’s the Handshake”.'],
+    ['Writing', 'I wrote about it on LinkedIn in “ByteMed From a Patient’s Words to a Clinician’s Chart”.'],
   ],
   'automl': [
     ['The challenge', 'A six hour hackathon for EECE 490: one program receives tables it has never seen and must hand back predictions within 60 seconds each. Nothing can be tuned to a specific dataset.'],
@@ -732,10 +731,11 @@ export const details = {
   'arm-riscv': [
     ['The question', 'Should IoT deployments in Lebanon be built on ARM or on RISC-V, where every dollar counts?'],
     ['Two ways to keep a secret', 'A connected device keeps its keys in a part of the chip that normal programs cannot reach. ARM does it with TrustZone, which runs a second, secure operating system. RISC-V has Keystone, which uses one small monitor to separate programs.'],
-    ['Method', 'Emulator benchmarks on QEMU and Spike, and a total cost of ownership model, instead of vendor claims.'],
+    ['Method', 'Emulator benchmarks on QEMU and Spike, and a total cost of ownership model, instead of vendor claims. We added a survey of companies.'],
     { chart: 'armCode' },
     ['Smaller is not safer by itself', 'Less code means fewer places for a mistake. But ARM’s code has been attacked and repaired for years, and in our comparison it still stops more in three of the four kinds of attack.'],
     { chart: 'armAttack' },
+    ['What companies told us', 'Trust, not cost, was the real barrier: 48 percent trusted closed systems more, even with a 30 percent saving on open hardware.'],
     ['Findings', ['RISC-V costs about 6 percent of ARM over the product’s life, with no licence or royalties.', 'Its trusted code base is about 400 times smaller, but only as safe as the team building on it.', 'The recommendation is a blend: RISC-V for prototypes and sensors, ARM for critical systems, because that is what the data supported.']],
     ['Team', 'Rita Maria Kanaan, Gio Salame, Karl Moussawmai and me, for Ms. May Mikati in ENGL 206.'],
   ],
