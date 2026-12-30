@@ -464,6 +464,7 @@ export const about = {
   ],
   certificates: [
     ['1st place, AI4Purpose Hackathon', '2026', 'certs/ai4purpose-first-place.jpg'],
+    ['Getting Into Raspberry Pi workshop, Antonine University', '2026', 'certs/raspberry-pi-workshop.pdf'],
     ['Industry Program 5.0 Bootcamp, IEEE WIE and Amazon', '2026', 'certs/wie-amazon-bootcamp.pdf'],
     ['Harvard HSIL Hackathon, 7th edition', '2026', 'certs/harvard-team-byte.pdf'],
     ['Build It Weekend 8.0', '2026', 'certs/build-it-weekend.jpg'],
