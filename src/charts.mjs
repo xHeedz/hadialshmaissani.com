@@ -44,20 +44,19 @@ const ALONE = [75.5, 76.8, 77.1, 77.6, 78.9, 80, 81.7, 82.4, 84.7, 86.3, 88], CU
 const zip = (a, b) => a.map((x, i) => [x, b[i]]);
 const driver = [
   chart({ title: 'Which version judges drivers best', sub: 'Balanced accuracy on real drivers it had never seen. Guessing gives 50%.',
-    body: dots({ min: 50, floor: '50%, guessing', rows: [['Formula alone', 'watches for 60 seconds', 81.9], ['Formula with four more cues', '60 seconds, no memory', 88], ['Formula, cues and memory', '60 seconds, remembers five minutes', 89.9, 1], ['PPO agent', 'answers when it is sure, after 23 seconds on average', 88.1, 1]] }) }),
-  chart({ title: 'It works on every driver, not only on average', sub: 'Each driver was scored by a version that had never seen them.',
+    body: dots({ min: 50, floor: '50%, guessing', rows: [['Formula alone', 'watches for 60 seconds', 82.4], ['Formula with four more cues', '60 seconds, no memory', 88.8], ['Formula, cues and memory', '60 seconds, remembers five minutes', 90.2, 1], ['PPO agent', 'newest model, 31 seconds on average', 86.4, 1]] }) }),
+  chart({ title: 'It works on every driver, not only on average', sub: 'Each driver was scored by a version that had never seen them. From the fall 2026 report.',
     body: dots({ min: 50, floor: '50%, guessing', rows: [['Driver 1', '', 83.3], ['Driver 2', '', 91], ['Driver 3', '', 93.7], ['Driver 4', '', 93.9], ['Driver 5', '', 90.5], ['Driver 6', '', 84.8]].map((r) => [...r, 1]) }) }),
-  chart({ title: 'The longer it watches, the more often it is right', sub: 'Most of what it learns comes in the first minute.',
+  chart({ title: 'The longer it watches, the more often it is right', sub: 'Most of what it learns comes in the first minute. From the fall 2026 report.',
     body: lines({ xt: 'seconds', yt: 'Balanced accuracy against seconds watched, for the formula alone and with four more cues', xname: 'Seconds watched', x0: 0, x1: 180, y0: 70, y1: 95, ys: [70, 75, 80, 85, 90, 95], xs: [0, 30, 60, 90, 120, 150, 180], series: [{ name: 'With more cues', pts: zip(SEC, CUES), strong: 1 }, { name: 'Formula alone', pts: zip(SEC, ALONE) }] }),
     data: [['Seconds watched', 'Formula alone', 'With more cues'], ...SEC.map((s, i) => [s, `${ALONE[i]}%`, `${CUES[i]}%`])] }),
-  chart({ title: 'Letting the agent choose when to stop beats a fixed time', sub: 'Both were allowed the same number of seconds on average.',
-    body: lines({ xt: 'seconds', yt: 'Balanced accuracy of the agent and of a fixed watching time', xname: 'Average seconds watched', x0: 0, x1: 65, y0: 80, y1: 94, ys: [80, 84, 88, 92], xs: [0, 10, 20, 30, 40, 50, 60], series: [{ name: 'Agent decides', pts: [[8, 85.7], [11, 86.1], [23, 88.1], [62, 91.9]], strong: 1 }, { name: 'Fixed time', pts: [[8, 82.1], [11, 82.4], [23, 85], [62, 89.5]] }] }),
-    data: [['Average seconds', 'Agent decides', 'Fixed time'], [8, '85.7%', '82.1%'], [11, '86.1%', '82.4%'], [23, '88.1%', '85.0%'], [62, '91.9%', '89.5%']] }),
+  chart({ title: 'Letting the agent choose when to stop beats a fixed time', sub: 'Both watched for about the same number of seconds on average.',
+    body: dots({ min: 50, floor: '50%, guessing', rows: [['Real drivers, agent decides', '31 seconds on average', 86.4, 1], ['Real drivers, fixed time', '30 seconds', 77.7], ['Simulated roads, agent decides', '21 seconds on average', 94.1, 1], ['Simulated roads, fixed time', '21 seconds', 91.5]] }) }),
 ];
 const driverSpring = chart({ title: 'A few aggressive drivers change everyone', sub: 'Average score of the normal drivers on the same simulated road, from 0 to 100.',
   body: bars({ max: 50, rows: [['No aggressive drivers', '', 26.3], ['5% aggressive drivers', '', 33.1, 1]] }) });
-const driverWhy = chart({ title: 'Why one driver scored higher on the aggressive trip', sub: 'The same person drove twice: 25.8 driving normally, 36.7 driving aggressively. This is where the difference came from.',
-  body: parts([['Following closer', 64], ['Driving faster', 29], ['Acceleration and lane', 7]]) });
+const driverWhy = chart({ title: 'Why one driver scored higher on the aggressive trip', sub: 'The same person drove twice: 30.3 driving normally, 42.8 driving aggressively. This is where the difference came from.',
+  body: parts([['Following closer', 67], ['Driving faster', 25], ['Acceleration and lane', 8]]) });
 const driverNoise = chart({ title: 'What happens when the sensors lie', sub: 'How often the score keeps the same label, for nine kinds of sensor error. Paler means more labels changed.',
   body: heat({ corner: 'Kind of error', cols: ['Half', 'Normal', 'Double', 'Four times'], lo: 68, hi: 97, rows: [
     ['Random noise', 'readings jump around', 94, 93, 88, 75], ['Bias', 'always off by the same amount', 92, 91, 82, 70], ['Drift', 'the error grows with time', 94, 93, 89, 79], ['Slow noise', 'errors that last a while', 94, 93, 89, 80],
